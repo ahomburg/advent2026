@@ -1,0 +1,410 @@
+/* Gänsespiel – Camper-Hans Edition · eigene Spielstile
+   Baut auf css/camper-hans.css auf (ch-*-Klassen, --ch-*-Tokens). */
+
+#spiel-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--ch-space-md, 16px) var(--ch-space-sm, 12px) var(--ch-space-lg, 28px);
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Kopfzeile: Logo · Titel · Spieler 1 · Würfel · Spieler 2 · Sound ---------- */
+#kopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+#kopf .ch-h1 {
+  margin: 0;
+  font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+  line-height: 1.05;
+}
+.kopf-titel { flex: 1 1 auto; min-width: 120px; }
+.kopf-unter {
+  display: inline-block;
+  font-family: "Nunito", sans-serif;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--ch-forest-dark, #37762B);
+  transform: rotate(-1deg);
+  white-space: nowrap;
+}
+#kopf.nicht-im-spiel .nur-spiel { display: none; }
+#kopf #wuerfel { font-size: 3rem; }
+.ch-sticker-klein img { width: 54px; height: 54px; }
+
+/* Spieler-Karten */
+.spieler-karte {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ch-paper, #FFFDF5);
+  border: 2px solid var(--ch-night, #22333B);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ch-night, #22333B);
+  padding: 4px 10px;
+  width: fit-content;
+  max-width: 100%;
+  transition: transform .15s ease, outline-offset .15s ease, background .15s ease;
+}
+.spieler-karte b {
+  font-size: .95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.token { font-size: 1.25rem; line-height: 1; }
+
+/* Aktiver Spieler: deutlich markiert */
+.spieler-karte.dran {
+  background: var(--ch-sun-soft, #FFF3CE);
+  outline: 3px solid var(--ch-sun-dark, #F0AE1F);
+  outline-offset: 2px;
+  animation: dran-puls 1.4s ease-in-out infinite;
+}
+#karte-1.dran { transform: scale(1.06) rotate(1deg); }
+#karte-0.dran { transform: scale(1.06) rotate(-1deg); }
+@keyframes dran-puls {
+  50% { box-shadow: 3px 3px 0 var(--ch-night, #22333B), 0 0 0 6px var(--ch-sun-soft, #FFF3CE); }
+}
+
+/* Würfel (links) + Button (rechts) */
+#wuerfel-bereich {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Panels ---------- */
+.panel { max-width: 640px; margin: 0 auto; }
+#panel-start .ch-card { display: grid; gap: 12px; }
+.name-zeile { display: grid; gap: 4px; }
+.ch-alert-klein { padding: 8px 12px; font-size: .9rem; }
+
+.regel-klappt { margin-top: 14px; font-size: .92rem; }
+.regel-klappt summary {
+  cursor: pointer; font-weight: 700; font-family: "Lora", serif;
+  color: var(--ch-forest-dark, #37762B);
+}
+.regeln { padding-left: 18px; margin: 10px 0 4px; display: grid; gap: 6px; }
+
+/* Würfel: nur das Auge-Emoji, ohne Box */
+#wuerfel {
+  font-size: 4rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(2px 3px 0 rgba(34, 51, 59, .25));
+  transition: transform .1s ease;
+}
+#wuerfel:active { transform: scale(.94); }
+#wuerfel.wuerfelt { animation: wuerfel-wackeln .5s ease; }
+@keyframes wuerfel-wackeln {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-18deg) scale(1.15); }
+  50% { transform: rotate(14deg); }
+  75% { transform: rotate(-9deg) scale(1.08); }
+  100% { transform: rotate(0); }
+}
+@keyframes wuerfel-wackeln {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-18deg) scale(1.15); }
+  50% { transform: rotate(14deg); }
+  75% { transform: rotate(-9deg) scale(1.08); }
+  100% { transform: rotate(0); }
+}
+
+/* ---------- Hans-Kommentar-Popup ---------- */
+#hans-popup {
+  position: fixed;
+  left: 50%; top: 44%;
+  transform: translate(-50%, -50%) rotate(-1.5deg);
+  z-index: 45;
+  max-width: min(500px, 88vw);
+  background: var(--ch-paper, #FFFDF5);
+  border: 3px solid var(--ch-night, #22333B);
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 var(--ch-night, #22333B);
+  padding: 12px 20px 14px;
+  text-align: center;
+  cursor: pointer;
+  animation: popup-rein .22s ease;
+}
+#hans-popup .hans-popup-titel {
+  display: block;
+  font-family: "Caveat", cursive;
+  font-size: 1.2rem;
+  color: var(--ch-forest-dark, #37762B);
+}
+#hans-popup p {
+  margin: 2px 0 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ch-night, #22333B);
+}
+#hans-popup.gans  { background: var(--ch-forest-soft, #E4F2DC); }
+#hans-popup.pech  { background: var(--ch-fire-soft, #FCE3D9); }
+#hans-popup.glueck { background: var(--ch-sun-soft, #FFF3CE); }
+@keyframes popup-rein {
+  from { transform: translate(-50%, -46%) rotate(-1.5deg) scale(.85); opacity: 0; }
+}
+
+/* ---------- Brett ---------- */
+#brett-aussen { position: relative; margin-bottom: 46px; }
+#brett {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+  background: var(--ch-paper, #FFFDF5);
+  border: 3px solid var(--ch-night, #22333B);
+  border-radius: 20px;
+  box-shadow: var(--ch-shadow-soft, 4px 4px 0 rgba(34,51,59,.15));
+  padding: 10px;
+  position: relative;
+}
+.feld {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--ch-night, #22333B);
+  border-radius: 10px;
+  /* halbtransparente CI-Farben: die Straße scheint hindurch */
+  background: rgba(255, 246, 227, .5);           /* --ch-cream */
+  display: grid;
+  place-items: center;
+  font-size: clamp(.85rem, 3vw, 1.5rem);
+  font-weight: 700;
+  color: var(--ch-night-soft, #4E5D66);
+}
+.feld .nummer {
+  position: absolute; top: 2px; left: 5px;
+  font-size: .72em; font-weight: 700; opacity: .85;
+}
+.feld .symbol { font-size: 1.45em; }
+.feld-gans { background: rgba(228, 242, 220, .6); }              /* --ch-forest-soft */
+.feld-gans .nummer { color: var(--ch-forest-dark, #37762B); }
+.feld-sky   { background: rgba(225, 243, 251, .6); }            /* --ch-sky-soft */
+.feld-lake  { background: rgba(47, 127, 166, .65); color: #fff; } /* --ch-lake */
+.feld-lake .nummer { color: #fff; opacity: .85; }
+.feld-sun   { background: rgba(255, 243, 206, .6); }            /* --ch-sun-soft */
+.feld-wood  { background: rgba(243, 230, 215, .6); }             /* --ch-wood-soft */
+.feld-berry { background: rgba(249, 225, 241, .6); }             /* --ch-berry-soft */
+.feld-fire  { background: rgba(252, 227, 217, .6); }            /* --ch-fire-soft */
+.feld-ziel  { background: rgba(78, 159, 61, .72); color: #fff; border-width: 3px; } /* --ch-forest */
+.feld-ziel .nummer { color: #fff; opacity: .85; }
+.feld-ziel .symbol { font-size: 1.8em; }
+.feld.aktiv-feld { animation: feld-puls .6s ease 2; }
+@keyframes feld-puls {
+  50% { transform: scale(1.12); box-shadow: 0 0 0 4px var(--ch-sun, #FFCB3C); }
+}
+
+/* Start-Banner wie bei einem Wettlauf (Schachbrett + START-Schild) */
+#start-banner {
+  position: absolute;
+  left: 10px;
+  width: min(36%, 230px);
+  bottom: -8px;
+  transform: translateY(100%) rotate(-1deg);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 2;
+}
+#start-banner .schachbrett {
+  flex: 1;
+  height: 15px;
+  border: 2px solid var(--ch-night, #22333B);
+  border-radius: 4px;
+  background:
+    repeating-conic-gradient(var(--ch-night, #22333B) 0 25%, var(--ch-paper, #FFFDF5) 0 50%)
+    0 0 / 12px 12px;
+}
+#start-banner .start-text {
+  font-family: "Lora", serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: .14em;
+  color: var(--ch-night, #22333B);
+  background: var(--ch-paper, #FFFDF5);
+  border: 2px solid var(--ch-night, #22333B);
+  border-radius: 8px;
+  padding: 1px 10px;
+  box-shadow: 2px 2px 0 var(--ch-night, #22333B);
+  white-space: nowrap;
+}
+
+/* Straße, die sich hinter den Feldern vom Zelt ins Ziel schlängelt */
+#strasse {
+  position: absolute;
+  left: -3px; top: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  overflow: visible;
+  pointer-events: none;
+}
+#strasse .strasse-band {
+  fill: none;
+  stroke: var(--ch-night, #22333B);   /* dunkelgrau im CI-Nacht-Ton */
+  stroke-width: 24px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: .85;
+}
+#strasse .strasse-mitte {
+  fill: none;
+  stroke: var(--ch-paper, #FFFDF5);  /* heller Mittelstreifen wie Fahrbahnmarkierung */
+  stroke-width: 4px;
+  stroke-dasharray: 16 14;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Spielfiguren (frei positionierbar, gleiten zwischen Feldern) */
+.figur {
+  position: absolute;
+  width: calc(100% / 9 - 5px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(.8rem, 3vw, 1.5rem);
+  filter: drop-shadow(1px 2px 0 rgba(34,51,59,.4));
+  transition: left .13s linear, top .13s linear;
+  z-index: 3;
+  pointer-events: none;
+}
+.figur::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 2px solid var(--ch-night, #22333B);
+  background: var(--ch-paper, #FFFDF5);
+  opacity: .65;
+  z-index: -1;
+}
+.figur-1 { z-index: 4; }
+
+/* ---------- Overlay / Sieg ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 51, 59, .55);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  padding: 16px;
+}
+.overlay .panel {
+  background: var(--ch-paper, #FFFDF5);
+  border: 3px solid var(--ch-night, #22333B);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--ch-night, #22333B);
+  padding: 22px 26px;
+  text-align: center;
+  max-width: 480px;
+  position: relative;
+}
+.mascot { width: 84px; height: 84px; }
+.stats { font-size: .95rem; margin: 10px 0 16px; }
+
+/* Toasts */
+#toasts {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  z-index: 60;
+  justify-items: center;
+}
+.toast {
+  background: var(--ch-paper, #FFFDF5);
+  border: 2px solid var(--ch-night, #22333B);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ch-night, #22333B);
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: .95rem;
+  animation: toast-rein .25s ease;
+}
+.toast.gans { background: var(--ch-forest-soft, #E4F2DC); }
+.toast.pech { background: var(--ch-fire-soft, #FCE3D9); }
+.toast.glueck { background: var(--ch-sun-soft, #FFF3CE); }
+@keyframes toast-rein {
+  from { transform: translateY(14px); opacity: 0; }
+}
+
+/* Konfetti beim Sieg */
+.konfetti {
+  position: fixed;
+  top: -24px;
+  font-size: 1.1rem;
+  animation: konfetti-fall linear forwards;
+  z-index: 55;
+  pointer-events: none;
+}
+@keyframes konfetti-fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figur { transition: none; }
+  #wuerfel.wuerfelt { animation: none; }
+  .spieler-karte.dran { animation: none; }
+  #hans-popup { animation: none; }
+  .konfetti { display: none; }
+}
+
+/* ---------- Klein / Hochkant ---------- */
+@media (max-width: 620px) {
+  #kopf { gap: 8px; }
+  #kopf .ch-h1 { font-size: 1.15rem; }
+  #wuerfel-bereich { flex: 1 1 100%; justify-content: center; }
+  #wuerfel { font-size: 3rem; }
+  .spieler-karte { padding: 5px 10px; }
+  .token { font-size: 1.3rem; }
+  .ch-sticker-klein img { width: 44px; height: 44px; }
+}
+
+/* ---------- Feinschliff Kopfzeile ---------- */
+/* Flexibler Zwischenraum: zentriert Spieler 1 – Würfel – Spieler 2
+   zwischen Titel und Sound-Button */
+.kopf-spacer { flex: 1 1 0; }
+
+/* Untertitel als Sticker-Box */
+.kopf-unter {
+  background: var(--ch-forest-soft, #E4F2DC);
+  border: 2px solid var(--ch-night, #22333B);
+  border-radius: 999px;
+  padding: 1px 10px;
+  transform: rotate(-1deg);
+}
+
+/* Würfel mit hellem Hintergrund */
+#kopf #wuerfel {
+  background: var(--ch-paper, #FFFDF5);
+  border-radius: 14px;
+  padding: 2px 10px;
+}
+
+/* ---------- Feinschliff: klickbarer Würfel & besser sichtbare Figuren ---------- */
+#wuerfel:hover { transform: scale(1.06); }
+#wuerfel.gesperrt { opacity: .45; cursor: default; }
+#wuerfel.gesperrt:hover { transform: none; }
+
+/* Figuren: weißes Badge mit dickem Rand, pro Spieler farbig */
+.figur::after {
+  inset: 6%;
+  border: 3px solid var(--ch-night, #22333B);
+  background: var(--ch-paper, #FFFDF5);
+  opacity: 1;
+  box-shadow: 1px 2px 0 rgba(34, 51, 59, .45);
+}
+.figur-0::after { border-color: var(--ch-forest, #4E9F3D); }
+.figur-1::after { border-color: var(--ch-berry, #B14E8D); }

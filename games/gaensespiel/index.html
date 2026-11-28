@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gänsespiel – Camper-Hans Edition</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div id="spiel-wrap">
+
+    <!-- Kopfzeile: Logo · Titel · Spieler 1 · Würfel · Spieler 2 · Sound -->
+    <header id="kopf" class="nicht-im-spiel">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">G&auml;nsespiel</h1>
+        <span class="kopf-unter">&#9978; Camper-Hans Edition</span>
+      </div>
+      <div class="spieler-karte nur-spiel" id="karte-0">
+        <span class="token token-0">🚐</span>
+        <b id="hud-name-0">–</b>
+      </div>
+      <div id="wuerfel-bereich" class="nur-spiel">
+        <div id="wuerfel" aria-label="Zum Würfeln klicken" title="Zum Würfeln klicken" role="button" tabindex="0">&#x2680;</div>
+      </div>
+      <div class="spieler-karte nur-spiel" id="karte-1">
+        <span class="token token-1">🥾</span>
+        <b id="hud-name-1">–</b>
+      </div>
+      <div class="kopf-spacer" aria-hidden="true"></div>
+      <button class="ch-btn ch-btn-ghost ch-btn-sm" id="btn-ton" title="Ton an/aus">&#128266;</button>
+    </header>
+
+    <!-- Start: Namenseingabe -->
+    <div id="panel-start" class="panel">
+      <div class="ch-card ch-card-sun">
+        <h2 class="ch-h2">Wer zieht heute los?</h2>
+        <p class="ch-lead">Das traditionelle G&auml;nsespiel f&uuml;r <em>zwei</em> Spieler: W&uuml;rfelt euch &uuml;bers Brett, lasst euch von G&auml;nsen schubsen und weicht Sturm, See und Moskitos aus. Wer zuerst <em>genau</em> am Lagerfeuer landet, gewinnt!</p>
+        <div class="name-zeile">
+          <label class="ch-label" for="name1">🚐&nbsp; Camper Nr. 1</label>
+          <input class="ch-input" id="name1" maxlength="20" placeholder="z. B. Hans" autocomplete="off">
+        </div>
+        <div class="name-zeile">
+          <label class="ch-label" for="name2">🥾&nbsp; Camper Nr. 2</label>
+          <input class="ch-input" id="name2" maxlength="20" placeholder="z. B. Liesel" autocomplete="off">
+        </div>
+        <div id="start-fehler" class="hidden ch-alert ch-alert-warning ch-alert-klein">
+          <p class="ch-alert-title">Ups!</p>
+          Hans braucht von beiden einen Namen – tragt ihn einfach ein.
+        </div>
+        <button class="ch-btn ch-btn-primary ch-btn-lg" id="btn-start">Zelt auf, los geht's!</button>
+      </div>
+      <details class="regel-klappt ch-card">
+        <summary>Spielregeln &amp; Felder-Kunde</summary>
+        <ul class="regeln">
+          <li>🦢 <b>Gänse-Felder (9, 18, 27, 36, 45, 54):</b> Die Gänse schubsen dich mit derselben Augenzahl nochmal weiter – Gänse-Ketten inklusive!</li>
+          <li>🌉 <b>Brücke (6):</b> Rüber über den Bach – vor zu Feld 12.</li>
+          <li>🔭 <b>Gänse-Turbo (8):</b> Fernglas aufgeknipst – nochmal würfeln!</li>
+          <li>🍡 <b>Marshmallow-Regen (14):</b> Süßer Treffer – vor zu Feld 18 (danach schieben die Gänse!).</li>
+          <li>🔥 <b>Lagerfeuer (19):</b> Stockbrot muss garen – 1 Zug aussetzen.</li>
+          <li>🐝 <b>Bienenstock (22):</b> Wutbrummeln! Zurück zu Feld 17.</li>
+          <li>🥤 <b>Picknick-Rast (26):</b> Limo &amp; Kekse – nochmal würfeln!</li>
+          <li>🚣 <b>Kenter-Boot (31):</b> Ab ins Wasser – 2 Züge aussetzen.</li>
+          <li>🦫 <b>Biberdamm-Stau (34):</b> Holz weggeräumt erst – 1 Zug aussetzen.</li>
+          <li>🌭 <b>Grillduft (40):</b> Hmm, Würstchen! Vor zu Feld 45 (Gänse-Kette!).</li>
+          <li>🌲 <b>Dunkelwald (42):</b> Verlaufen! Zurück zu Feld 30.</li>
+          <li>🌧️ <b>Regenschauer (47):</b> Zelt sichern – zurück zu Feld 43.</li>
+          <li>🦟 <b>Moskito-Alarm (52):</b> Jucken &amp; kratzen – 2 Züge aussetzen.</li>
+          <li>⛰️ <b>Bergpfad (56):</b> Steile Abkürzung – vor zu Feld 60!</li>
+          <li>⛈️ <b>Sturm (58):</b> Zelt umgeflogen – zurück zum Start-Banner!</li>
+          <li>↩️ <b>Zurück zum Zelt:</b> Landest du auf dem anderen Spieler, muss der zurück zum Start.</li>
+          <li>🎯 <b>Ziel (63):</b> Wer zu viel würfelt, federt zurück. Genau landen heißt gewinnen!</li>
+        </ul>
+      </details>
+    </div>
+
+    <!-- Spielansicht -->
+    <div id="spiel" class="hidden">
+
+      <!-- Spielbrett: 63 Felder im Zickzack, Start-Banner unten -->
+      <div id="brett-aussen">
+        <div id="start-banner" title="Zeltplatz – hier startet ihr">
+          <span class="schachbrett"></span>
+          <span class="start-text">START</span>
+          <span class="schachbrett"></span>
+        </div>
+        <div id="brett"></div>
+      </div>
+    </div>
+
+    <!-- Hans kommentiert: zentriertes Popup, immer nur der letzte Kommentar -->
+    <div id="hans-popup" class="hidden" role="status" title="Zum Wegklicken">
+      <span class="hans-popup-titel">Hans kommentiert</span>
+      <p id="hans-popup-text"></p>
+    </div>
+
+    <!-- Sieg -->
+    <div id="overlay-sieg" class="overlay hidden">
+      <div class="panel">
+        <span class="ch-sticker ch-sticker-right ch-float"><img src="images/logos/logo-hans-portrait.png" alt="Camper Hans" class="mascot"></span>
+        <h2 class="ch-h2">Lagerfeuer erreicht! 🔥🏕️</h2>
+        <p class="ch-hand" id="sieger-spruch"></p>
+        <div class="stats" id="sieg-stats"></div>
+        <button class="ch-btn ch-btn-primary" id="btn-nochmal">Nochmal spielen!</button>
+      </div>
+    </div>
+
+    <div id="toasts"></div>
+  </div>
+
+  <script src="js/logic.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

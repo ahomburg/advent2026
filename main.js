@@ -453,19 +453,23 @@
     const video = el('advent-modal-video');
     const yt = el('advent-modal-yt');
     const ytId = youtubeId(t.video);
-    if (t.typ === 'video' && t.video) {
+    if ((t.typ === 'video' || t.typ === 'youtube') && t.video) {
       videoWrap.style.display = '';
       if (ytId) {
         /* YouTube: per iframe einbetten (ein <video>-Tag kann YouTube nicht abspielen).
+           typ "youtube": normale Embed-URL aus der Config (https://www.youtube.com/embed/…?si=…).
+           typ "video": Embedding aus der Video-ID bauen (nocookie-Variante).
            Ohne Referer/Origin verweigert YouTube die Wiedergabe mit Fehler 153 –
            deshalb origin-Parameter mitsenden, sobald die Seite über http(s) läuft. */
         video.pause();
         video.removeAttribute('src');
         video.style.display = 'none';
         yt.style.display = '';
-        let src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&rel=0';
+        let src = t.typ === 'youtube'
+          ? String(t.video)
+          : 'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&rel=0';
         if (location.protocol === 'http:' || location.protocol === 'https:') {
-          src += '&origin=' + encodeURIComponent(location.origin);
+          src += (src.indexOf('?') === -1 ? '?' : '&') + 'origin=' + encodeURIComponent(location.origin);
         }
         if (yt.getAttribute('src') !== src) yt.src = src;
       } else {

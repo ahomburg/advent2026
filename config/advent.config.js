@@ -50,9 +50,10 @@ window.ADVENT_CONFIG = {
      typ: "link" (externer Link) | "spiel" (eingebettetes Spiel, z. B. games/hans-and-run)
           | "raetsel" (Frage + Antwort) | "witz" (Text) | "aktion" (Mitmach-Aktion ohne Link)
           | "video" (Video direkt im Türchen: lokale Datei oder YouTube-Link)
+          | "youtube" (YouTube-Video als normale Embed-URL, z. B. https://www.youtube.com/embed/VIDEOID?si=…)
      Pflicht: nummer, titel, typ, emoji, sticker
-     Optional: url + urlText, spiel (Pfad zur Spiel-HTML), video (lokale Datei in assets/
-               oder YouTube-Link wie https://www.youtube.com/watch?v=…), text,
+     Optional: url + urlText, spiel (Pfad zur Spiel-HTML), video (lokale Datei in assets/,
+               YouTube-Link wie https://www.youtube.com/watch?v=… oder Embed-URL bei typ "youtube"), text,
                frage + antwort, hansSpruch, farbe
      farbe: "sun" | "sky" | "forest" | "fire" | "wood" | "berry" */
   tuerchen: [
@@ -72,18 +73,21 @@ window.ADVENT_CONFIG = {
       antwort: "„mus“ – die Maus! 🐭 Merke: murus = die Mauer, mus = die Maus – nicht verwechseln! 😄 Bonus-Wissen: „musculus“ heißt auf Deutsch „Mäuschen“ und „Muskel“ in einem! 💪",
       hansSpruch: "„Caseum amo!“ – selbst auf Lateinisch ist Käse das Größte!" },
 
-    { nummer: 4,  typ: "video",  titel: "Belohnungs-Video",        emoji: "🎬", sticker: "🎬", farbe: "sky",
-      video: "https://www.youtube.com/watch?v=ys8qlRH3X9o",
-      text: "Als Belohnung für Tür 4 gibt es ein besonderes Video – direkt hier im Türchen, Popcorn inklusive! 🍿",
+    { nummer: 4,  typ: "youtube",  titel: "Belohnungs-Video",        emoji: "🎬", sticker: "🎬", farbe: "sky",
+      video: "https://www.youtube.com/embed/1BOiFRfp9vo?si=oxPAHsxacxknUagX",
+      text: "Als Belohnung für Tür 4 gibt es ein besonderes Katzen-Video – Miau! 🍿",
       hansSpruch: "Die beste Belohnung? Ein Video, das man nicht wegklicken kann!" },
 
-    { nummer: 5,  typ: "link",   titel: "KI zeichnen lassen",     emoji: "🎨", sticker: "🎨", farbe: "sky",
-      url: "https://quickdraw.withgoogle.com", urlText: "Quick Draw starten",
-      text: "Zeichne z. B. „Camper“ – erkennt die KI deinen Strich?" },
+    { nummer: 5,  typ: "spiel", titel: "Gänsespiel – Camper-Hans Edition", emoji: "🦢", sticker: "🦢", farbe: "forest",
+      spiel: "games/gaensespiel/index.html",
+      urlText: "▶ Gänsespiel spielen",
+      text: "Das traditionelle Gänsespiel für zwei Spieler – Camper-Hans-Style: Tragt eure Namen ein, würfelt euch übers Brettl, lasst euch von Gänse-Feldern nochmal schubsen und passt auf vor Sturm, Kenter-Boot und Moskitos! Wer zuerst genau am Lagerfeuer landet, gewinnt. 🦢⛺",
+      hansSpruch: "Würfelglück und Zeltduft – mehr braucht ein Camper nicht!" },
 
-    { nummer: 6,  typ: "raetsel", titel: "Karten-Rätsel",          emoji: "🗺️", sticker: "🗺️",
-      frage: "Ich habe Städte, aber keine Häuser. Wälder, aber keine Bäume. Wasser, aber keine Fische. Was bin ich?",
-      antwort: "Eine Landkarte!" },
+    { nummer: 6,  typ: "link",   titel: "Das gute Geschenk",     emoji: "💝", sticker: "🌍", farbe: "berry",
+      url: "https://www.worldvision.de/spenden/das-gute-geschenk", urlText: "Gutes Geschenk aussuchen",
+      text: "Heute dürft ihr euch etwas ganz Besonderes aussuchen: Sucht euch auf der Seite von World Vision ein „Gutes Geschenk“ aus – zum Beispiel Hühner, einen Ziegenbock oder Saatgut für eine Familie auf der anderen Seite der Welt. Mama und Papa zahlen! 🐐🌱",
+      hansSpruch: "Das schönste Geschenk ist eines, das zweimal Freude macht!" },
 
     { nummer: 7,  typ: "link",   titel: "Malen mit Freunden",     emoji: "🖌️", sticker: "🖌️", farbe: "berry",
       url: "https://skribbl.io", urlText: "skribbl.io öffnen",

@@ -77,7 +77,8 @@ advent2026/
 ├── config/
 │   └── advent.config.js        – CONFIG: hier die Goodies/Links eintragen
 ├── games/
-│   └── hans-and-run/           – komplettes Spiel (eigenständig lauffähig, wird per iframe bei `typ: "spiel"` eingebettet)
+│   ├── hans-and-run/           – komplettes Spiel (eigenständig lauffähig, wird per iframe bei `typ: "spiel"` eingebettet)
+│   └── gaensespiel/            – traditionelles Gänsespiel für 2 Spieler, Camper-Hans-Edition (Türchen 5, inkl. `test-smoke.js`)
 ├── images/                     – Logos, Hans-Figuren, Hintergründe (aus der CI)
 └── README.md
 ```
