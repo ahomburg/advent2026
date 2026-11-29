@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Weihnachtsmarkt – Quer durchs Gedränge</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ch-body">
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-item" id="hud-time">0:00</div>
+        <div class="hud-item" id="hud-score">✨ 0</div>
+      </div>
+      <div class="hud-center">
+        <div id="progress"><div id="progress-fill"></div><span id="progress-star">⭐</span></div>
+        <div id="hud-hint">Zum Marktende durchs Gedränge!</div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-item" id="hud-bumps">💥 0</div>
+        <div class="hud-item" id="hud-crowd">👥 144</div>
+      </div>
+    </div>
+
+    <!-- Glühwein-Kick Anzeige -->
+    <div id="kick" class="hidden">☕ Glühwein-Kick!</div>
+
+    <!-- Start-Overlay -->
+    <div id="overlay-start" class="overlay">
+      <div class="ch-card ch-card-sun ch-card-tight overlay-card">
+        <span class="ch-sticker ch-float"><span class="mascot-emoji">⛺</span></span>
+        <h1 class="ch-h1">Weihnachtsmarkt <span class="xmas-tag">🎄 Quer durchs Gedränge</span></h1>
+        <p class="intro">Abendlicher Glanz, Lichterketten soweit das Auge reicht – und dazwischen
+          <strong>furchtbar viele Menschen</strong>. Schlängle dich vom Markteingang bis zu Hans'
+          Camper am anderen Ende. Du prallst an Leuten ab – also such die Lücken!</p>
+        <p class="intro"><strong>✨ Punkte gibt's fürs Sammeln:</strong> ☕ Glühwein 25 (mit Turbo-Kick),
+          🌭 Bratwurst 20, 🍪 Kekse 15, ⭐ Zimtstern 40 – und wer <strong>unter 45 Sekunden</strong>
+          ankommt, kassiert dafür extra <strong>5 Punkte pro Sekunde</strong>.
+          💥 Jeder Rempler kostet 3 Punkte – und die Angerempelten mosern ordentlich!</p>
+        <div class="badges">
+          <span class="ch-badge ch-badge-forest">3D First-Person</span>
+          <span class="ch-badge ch-badge-berry">Echtes Gedränge</span>
+          <span class="ch-badge ch-badge-sun">✨ Punktejagd</span>
+          <span class="ch-badge">☕ Glühwein-Kick</span>
+        </div>
+        <div class="ch-card ch-card-tight controls-hint">
+          <table class="controls">
+            <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></td><td>Laufen &amp; umsehen</td></tr>
+            <tr><td><kbd>Maus</kbd></td><td>Umsehen (Klick fängt die Maus, alternativ ziehen)</td></tr>
+            <tr><td><kbd>Shift</kbd></td><td>Rennen</td></tr>
+          </table>
+        </div>
+        <p id="best-line" class="best hidden"></p>
+        <button id="btn-start" class="ch-btn ch-btn-forest">🎄 Los geht's!</button>
+        <p class="tiny">Am Handy: linke Bildschirmhälfte = laufen (Joystick), rechte = umsehen.</p>
+      </div>
+    </div>
+
+    <!-- Ziel-Overlay -->
+    <div id="overlay-win" class="overlay hidden">
+      <div class="ch-card ch-card-forest ch-card-tight overlay-card">
+        <span class="ch-sticker ch-float"><span class="mascot-emoji">☕</span></span>
+        <h2 class="ch-h2">Geschafft – Hans wartet schon am Feuer! 🔥</h2>
+        <div id="win-stats" class="win-stats"></div>
+        <p id="win-best" class="best"></p>
+        <p class="hans-spruch">„Besser durchs Gedränge als durchgestanden – ich sag's ja immer:
+          Rangieren ist die halbe Camper-Kunst!" – Hans</p>
+        <button id="btn-again" class="ch-btn ch-btn-sun">🔁 Nochmal durch den Markt!</button>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="ch-card ch-card-tight overlay-card">
+        <h2 class="ch-h2">Pause ⏸</h2>
+        <p>Drücke <kbd>P</kbd> zum Weiterspielen.</p>
+      </div>
+    </div>
+
+    <!-- Ton-Status -->
+    <div id="mute-flag" class="hidden">🔇 Ton aus (M)</div>
+  </div>
+  <script src="js/game.js"></script>
+</body>
+</html>

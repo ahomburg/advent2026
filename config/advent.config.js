@@ -93,9 +93,11 @@ window.ADVENT_CONFIG = {
       url: "https://skribbl.io", urlText: "skribbl.io öffnen",
       text: "Kostenlos im Browser: Einer malt, die anderen raten. Chaos garantiert!" },
 
-    { nummer: 8,  typ: "link",   titel: "Gaming-Musik",           emoji: "🎵", sticker: "🎧",
-      url: "https://www.youtube.com/results?search_query=gaming+music+mix+2026", urlText: "Playlist anhören",
-      text: "Lofi oder epische Gaming-Musik – such dir was aus!" },
+    { nummer: 8,  typ: "spiel",  titel: "Weihnachtsmarkt – Quer durchs Gedränge", emoji: "🎪", sticker: "🎄", farbe: "sun",
+      spiel: "games/weihnachtsmarkt/index.html",
+      urlText: "▶ Zum Weihnachtsmarkt!",
+      text: "3D-First-Person: Schlängle dich bei Nacht durch den Weihnachtsmarkt – quer durchs Gedränge, vorbei an Buden, Lichterketten und geschmückten Tannen, bis zu Hans' Camper. Du prallst an Menschen ab – die mosern dann ordentlich! ✨ Punkte gibt's für ☕ Glühwein (mit Turbo-Kick), 🌭 Bratwurst, 🍪 Kekse und ⭐ Zimtsterne – und wer schnell ankommt, kassiert Zeit-Bonus.",
+      hansSpruch: "Im Gedränge gilt dasselbe wie beim Rangieren: Lücke suchen, lächeln, durch!" },
 
     { nummer: 9,  typ: "link",   titel: "Die verrückte Welt von neal.fun", emoji: "🔬", sticker: "🪐", farbe: "sky",
       url: "https://neal.fun", urlText: "neal.fun entdecken",
