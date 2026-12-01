@@ -16,7 +16,7 @@ window.ADVENT_CONFIG = {
 
   /* TESTMODUS: true = alle 24 Türchen sofort offen (zum Vorab-Testen).
      Vor dem 1. Dezember wieder auf false stellen! */
-  testmodus: true,
+  testmodus: false,
 
   /* Titel, der im Kopf der Seite angezeigt wird */
   titel: "Advents-Camping mit Hans",
