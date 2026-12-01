@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hans Climb Racing – X-mas Edition: das winterliche Hügel-Rennen mit Camper Hans, Schnee und echter Physik. Ein Browsergame im Camper-Hans-Stil.">
+  <title>Hans Climb Racing – X-mas Edition ❄️</title>
+  <link rel="stylesheet" href="css/camper-hans.css">
+  <link rel="icon" type="image/png" href="images/logos/logo-hans-emblem.png">
+  <style>
+    /* Spielspezifische Layout-Styles – Werte ausschließlich aus den --ch-*-Variablen */
+    /* Sticky-Header bei Sprungmarken (#spiel, #bestenliste, …) mit einrechnen */
+    html { scroll-padding-top: var(--ch-space-2xl); }
+    .game-stage {
+      position: relative;
+      margin: 0 auto;
+      max-width: 100%;
+    }
+    .game-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--ch-sky);
+      border: 3px solid var(--ch-night);
+      border-radius: var(--ch-radius-lg);
+      box-shadow: var(--ch-shadow-soft);
+      touch-action: none;
+    }
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(34, 51, 59, 0.45);
+      border-radius: var(--ch-radius-lg);
+      padding: var(--ch-space-md);
+      z-index: 5;
+    }
+    .game-overlay[hidden] { display: none; }
+    .game-overlay .ch-card {
+      max-width: 560px;
+      text-align: center;
+    }
+    .game-controls-row {
+      display: flex;
+      gap: var(--ch-space-sm);
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: var(--ch-space-sm);
+    }
+    .pedal {
+      flex: 1 1 200px;
+      max-width: 260px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .fuel-row {
+      display: flex;
+      align-items: center;
+      gap: var(--ch-space-xs);
+      margin-top: var(--ch-space-sm);
+    }
+    .fuel-row .ch-progress { flex: 1; }
+    #fuel-bar { transition: width 200ms linear; }
+    #fuel-bar.low {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--ch-campfire) 0 10px,
+        var(--ch-campfire-dark) 10px 20px
+      );
+    }
+    .controls-list {
+      text-align: left;
+      display: inline-block;
+      margin: var(--ch-space-xs) 0;
+    }
+    .controls-list li { margin: var(--ch-space-3xs) 0; }
+    .key {
+      display: inline-block;
+      border: 2px solid var(--ch-night);
+      border-radius: var(--ch-radius-sm);
+      background: var(--ch-paper);
+      box-shadow: var(--ch-shadow-soft);
+      padding: 0 var(--ch-space-2xs);
+      font-weight: 700;
+      font-family: var(--ch-font-body);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #fuel-bar { transition: none; }
+    }
+    /* Bestenliste */
+    .lb-list { list-style: none; margin: 0; padding: 0; }
+    .lb-entry {
+      display: flex;
+      align-items: center;
+      gap: var(--ch-space-xs);
+      padding: var(--ch-space-2xs) var(--ch-space-xs);
+      border-bottom: 2px solid var(--ch-forest-soft);
+    }
+    .lb-entry:last-child { border-bottom: none; }
+    .lb-entry b { font-family: var(--ch-font-body); }
+    .lb-entry .lb-result { margin-left: auto; color: var(--ch-night-soft); }
+    .lb-fresh {
+      background: var(--ch-sun-soft);
+      border-radius: var(--ch-radius-sm);
+    }
+    .lb-empty { color: var(--ch-night-soft); padding: var(--ch-space-2xs) 0; }
+    /* Werkstatt */
+    .store-preview {
+      width: 100%;
+      height: auto;
+      background: var(--ch-cream);
+      border: 2px solid var(--ch-night);
+      border-radius: var(--ch-radius-md);
+    }
+  </style>
+</head>
+<body class="ch-body">
+
+  <header class="ch-header">
+    <div class="ch-header-inner">
+      <a class="ch-logo" href="#">
+        <img src="images/logos/logo-hans-emblem.png" alt="Camper Hans Logo">
+        <b>Camper</b> Hans
+      </a>
+      <nav class="ch-nav">
+        <a href="#spiel" class="ch-active">Rennen</a>
+        <a href="#bestenliste">Bestenliste</a>
+        <a href="#werkstatt">Werkstatt</a>
+        <a href="#anleitung">Anleitung</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ch-container" style="padding-top: var(--ch-space-md)">
+
+    <section id="spiel">
+      <h1 class="ch-h2 ch-text-center">Hans <em>Climb</em> Racing <span class="ch-badge ch-badge-sun" style="transform: rotate(-2deg)">❄️ X-mas Edition</span></h1>
+      <p class="ch-lead ch-text-center">Gas geben, Schneehügel erklimmen, Marshmallows einsammeln – und den Camper hübsch oben behalten!</p>
+
+      <div class="ch-card ch-card-tight" style="margin-top: var(--ch-space-md)">
+
+        <div class="ch-hud" id="hud">
+          <span class="ch-stat"><span id="stat-dist">0</span> m<small>Distanz</small></span>
+          <span class="ch-stat"><span id="stat-mallow">0</span><small>Marshmallows</small></span>
+          <span class="ch-stat"><span id="stat-best">0</span> m<small>Bestmarke</small></span>
+          <span class="ch-badge ch-badge-forest" id="badge-status">Bereit</span>
+          <button class="ch-btn ch-btn-ghost ch-btn-sm" id="btn-pause" type="button">Pause</button>
+          <button class="ch-btn ch-btn-ghost ch-btn-sm" id="btn-mute" type="button" aria-pressed="false">🔊 Ton an</button>
+          <button class="ch-btn ch-btn-ghost ch-btn-sm" id="btn-reset-best" type="button" title="Bestmarke zurücksetzen">⟲ Bestmarke</button>
+        </div>
+
+        <div class="fuel-row" aria-label="Tankanzeige">
+          <span class="ch-badge ch-badge-fire">⛽ Tank</span>
+          <div class="ch-progress" role="progressbar" aria-label="Tankfüllung" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="fuel-progress">
+            <span class="ch-progress-bar" id="fuel-bar" style="width:100%"></span>
+          </div>
+        </div>
+
+        <div class="game-stage" style="margin-top: var(--ch-space-sm)">
+          <canvas id="game" class="game-canvas" width="1280" height="720">
+            Dein Browser unterstützt kein Canvas – Hans wäre sehr enttäuscht.
+          </canvas>
+
+          <!-- Start-Overlay -->
+          <div class="game-overlay" id="overlay-start">
+            <div class="ch-card ch-card-sky">
+              <span class="ch-badge ch-badge-sun" style="transform: rotate(-2deg)">❄️ Neu</span>
+              <h2 class="ch-h3">Zelt auf, <em>Motor</em> an – winterklar!</h2>
+              <img class="ch-hans ch-hans-sm" src="images/character/hans-standing.png" alt="Hans steht bereit">
+              <p>Bring Hans' Camper durch den Schnee die Hügel hoch und sammle Marshmallows und Beeren.
+                 Aber denk dran: Fahren mit leerem Tank ist kein Camping – das ist Wandern. 🏕️</p>
+              <ul class="controls-list">
+                <li><span class="key">→</span> oder <span class="key">D</span> = Gas geben</li>
+                <li><span class="key">←</span> oder <span class="key">A</span> = Bremsen / rückwärts</li>
+                <li>In der Luft: gleiche Tasten balancieren den Camper!</li>
+                <li><span class="key">P</span> = Pause · <span class="key">R</span> = Neustart</li>
+              </ul>
+              <p class="ch-hand">Hans sagt: Kopf oben, Gas unten!</p>
+              <button class="ch-btn ch-btn-primary ch-btn-lg" id="btn-start" type="button">Losrennen!</button>
+            </div>
+          </div>
+
+          <!-- Pause-Overlay -->
+          <div class="game-overlay" id="overlay-pause" hidden>
+            <div class="ch-card ch-card-sun">
+              <h2 class="ch-h3">Tea <em>Time</em>!</h2>
+              <p>Hans kocht gerade einen Kaffee am virtuellen Lagerfeuer. Das Rennen wartet auf dich.</p>
+              <button class="ch-btn ch-btn-primary" id="btn-resume" type="button">Weiter geht's!</button>
+            </div>
+          </div>
+
+          <!-- Game-Over-Overlay -->
+          <div class="game-overlay" id="overlay-over" hidden>
+            <div class="ch-card ch-card-fire">
+              <div class="ch-alert ch-alert-error" style="text-align:left">
+                <p class="ch-alert-title" id="over-title">Ups!</p>
+                <span id="over-text">Hans ist umgekippt.</span>
+              </div>
+              <img class="ch-portrait ch-portrait-sm" src="images/logos/logo-hans-portrait.png" alt="Camper Hans">
+              <p id="over-stats" class="ch-lead"></p>
+              <span class="ch-badge ch-badge-sun" id="badge-record" hidden>Neue Bestmarke!</span>
+
+              <!-- Bestenlisten-Eintrag (nur bei Qualifikation sichtbar) -->
+              <div id="entry-box" hidden class="ch-mt-sm">
+                <p class="ch-lead" id="entry-rank"></p>
+                <label class="ch-label" for="entry-name">Dein Name für die Bestenliste</label>
+                <input class="ch-input" id="entry-name" maxlength="16" placeholder="Hans" autocomplete="off">
+                <button class="ch-btn ch-btn-primary ch-btn-sm ch-mt-sm" id="btn-save-entry" type="button">Eintragen</button>
+              </div>
+
+              <p class="ch-hand" id="over-quote"></p>
+              <button class="ch-btn ch-btn-primary ch-btn-lg" id="btn-restart" type="button">Nochmal!</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Steuerung (Touch & Maus) -->
+        <div class="game-controls-row">
+          <button class="ch-btn ch-btn-sun pedal" id="pedal-brake" type="button">🛑 Bremse</button>
+          <button class="ch-btn ch-btn-primary pedal" id="pedal-gas" type="button">💨 Gas</button>
+        </div>
+        <p class="ch-text-muted ch-text-center" style="margin-top: var(--ch-space-xs)">
+          Tastatur: <span class="key">→</span>/<span class="key">D</span> Gas · <span class="key">←</span>/<span class="key">A</span> Bremse
+        </p>
+      </div>
+    </section>
+
+    <section id="bestenliste" class="ch-mt-lg">
+      <h2 class="ch-h2">Bestenliste – die <em>5</em> schnellsten Camper</h2>
+      <div class="ch-card">
+        <ol class="lb-list" id="lb-list"></ol>
+        <p class="ch-text-muted" style="margin-top: var(--ch-space-sm)">
+          Schaffst du es unter die Top 5, darfst du dich nach dem Rennen eintragen. 🏆
+        </p>
+        <button class="ch-btn ch-btn-ghost ch-btn-sm" id="btn-clear-board" type="button">Bestenliste leeren</button>
+      </div>
+    </section>
+
+    <section id="werkstatt" class="ch-mt-lg">
+      <h2 class="ch-h2">Werkstatt – fahr <em>cooler</em> rum</h2>
+      <p class="ch-lead">Deine gesammelten Marshmallows bleiben über alle Runden hinweg erhalten. Tausche sie gegen neue Fahrzeuge!</p>
+      <div class="ch-hud">
+        <span class="ch-stat"><span id="wallet-total">0</span><small>Marshmallows gesamt</small></span>
+      </div>
+      <div class="ch-grid ch-grid-4" id="store-grid"></div>
+    </section>
+
+    <section id="anleitung" class="ch-mt-lg">
+      <h2 class="ch-h2">So funktioniert das <em>Hügel-Rennen</em></h2>
+      <div class="ch-grid ch-grid-3">
+        <div class="ch-card">
+          <span class="ch-badge">Steuerung</span>
+          <h3 class="ch-h3">Camper im Griff</h3>
+          <p class="ch-lead">Gas gibt Vortrieb, die Bremse bremst – und in der Luft drehen beide Tasten den Camper, damit du nicht auf dem Dach landest.</p>
+        </div>
+        <div class="ch-card ch-card-sky">
+          <span class="ch-badge ch-badge-wood">Sammeln</span>
+          <h3 class="ch-h3">Marshmallows &amp; Beeren</h3>
+          <p class="ch-lead">Weiße Marshmallows bringen Punkte, pinke Beeren gleich fünf! Und die roten Kanister füllen den Tank wieder auf.</p>
+        </div>
+        <div class="ch-card ch-card-sun">
+          <span class="ch-badge ch-badge-fire">Achtung</span>
+          <h3 class="ch-h3">Hans' Kopf &amp; Camper-Decke</h3>
+          <p class="ch-lead">Berührt Hans' Kopf den Boden oder kippt der Camper auf das Dach – Rennen vorbei. Auf Hügeln: dosiere das Gas, sonst schaukelt dir der Camper hinten über!</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="ch-footer" style="margin-top: var(--ch-space-xl)">
+    <div class="ch-footer-cols">
+      <div>
+        <h4>Hans Climb Racing – X-mas Edition</h4>
+        <p>Ein winterliches Browsergame im Camper-Hans-Stil, gebaut mit echter 2D-Physik.</p>
+      </div>
+      <div>
+        <h4>Mehr Hans</h4>
+        <p><a href="#">Spiele</a> · <a href="#">Lagerfeuer-Geschichten</a></p>
+      </div>
+    </div>
+    <p class="ch-footer-copy">Bis bald am Lagerfeuer! — Hans</p>
+  </footer>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

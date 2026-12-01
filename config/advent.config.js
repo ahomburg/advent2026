@@ -16,7 +16,7 @@ window.ADVENT_CONFIG = {
 
   /* TESTMODUS: true = alle 24 Türchen sofort offen (zum Vorab-Testen).
      Vor dem 1. Dezember wieder auf false stellen! */
-  testmodus: false,
+  testmodus: true,
 
   /* Titel, der im Kopf der Seite angezeigt wird */
   titel: "Advents-Camping mit Hans",
@@ -89,9 +89,11 @@ window.ADVENT_CONFIG = {
       text: "Heute dürft ihr euch etwas ganz Besonderes aussuchen: Sucht euch auf der Seite von World Vision ein „Gutes Geschenk“ aus – zum Beispiel Hühner, einen Ziegenbock oder Saatgut für eine Familie auf der anderen Seite der Welt. Mama und Papa zahlen! 🐐🌱",
       hansSpruch: "Das schönste Geschenk ist eines, das zweimal Freude macht!" },
 
-    { nummer: 7,  typ: "link",   titel: "Malen mit Freunden",     emoji: "🖌️", sticker: "🖌️", farbe: "berry",
-      url: "https://skribbl.io", urlText: "skribbl.io öffnen",
-      text: "Kostenlos im Browser: Einer malt, die anderen raten. Chaos garantiert!" },
+    { nummer: 7,  typ: "spiel",  titel: "Hans Climb Racing – X-mas Edition", emoji: "🚐", sticker: "🛷", farbe: "forest",
+      spiel: "games/hans-climb-racing/index.html",
+      urlText: "▶ X-mas Edition starten",
+      text: "Hans gibt Gas – mitten im Winter! 🚐❄️ Fahre über verschneite Hügel, sammle Marshmallows 🍬 und Beeren, tanke rote Kanister ⛽ – und kipp nicht aufs Dach! Deine Bestmarke wird gespeichert, und in der Werkstatt kannst du Marshmallows gegen neue Fahrzeuge tauschen.",
+      hansSpruch: "Vollgas durch den Schnee – und den Kopf nie am Boden!" },
 
     { nummer: 8,  typ: "spiel",  titel: "Weihnachtsmarkt – Quer durchs Gedränge", emoji: "🎪", sticker: "🎄", farbe: "sun",
       spiel: "games/weihnachtsmarkt/index.html",
@@ -105,7 +107,7 @@ window.ADVENT_CONFIG = {
 
     { nummer: 10, typ: "raetsel", titel: "Loch-Rätsel",            emoji: "🕳️", sticker: "🕳️",
       frage: "Je mehr du davon nimmst, desto größer wird es. Was ist das?",
-      antwort: "Ein Loch!" },
+      antwort: "Ein Loch! (KI ist so unfassbar dumm!)" },
 
     { nummer: 11, typ: "link",   titel: "Tier-Videos",            emoji: "🐶", sticker: "🦊",
       url: "https://www.youtube.com/results?search_query=lustige+tiere+2026", urlText: "Videos anschauen",

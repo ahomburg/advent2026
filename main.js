@@ -541,7 +541,7 @@
     this.textContent = sichtbar ? 'Lösung verstecken' : 'Lösung anzeigen';
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { spielSchliessen(); modalSchliessen(); finaleSchliessen(); }
+    if (e.key === 'Escape') { spielSchliessen(); modalSchliessen(); finaleSchliessen(); datenschutzSchliessen(); }
   });
 
   /* ---------- Spiel-Overlay (eingebettete Spiele, z. B. games/hans-and-run) ---------- */
@@ -599,6 +599,17 @@
   el('advent-schnee-btn').addEventListener('click', function () {
     schneeSetzen(!state.schnee);
   });
+
+  /* ---------- Datenschutz-Hinweis (Footer-Link) ---------- */
+
+  const dsOverlay = el('advent-datenschutz-overlay');
+  function datenschutzSchliessen() { dsOverlay.classList.remove('advent-visible'); }
+  el('advent-datenschutz-link').addEventListener('click', function (e) {
+    e.preventDefault();
+    dsOverlay.classList.add('advent-visible');
+  });
+  el('advent-datenschutz-close').addEventListener('click', datenschutzSchliessen);
+  dsOverlay.addEventListener('click', function (e) { if (e.target === dsOverlay) datenschutzSchliessen(); });
 
   /* ---------- Start ---------- */
 

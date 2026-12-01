@@ -58,6 +58,9 @@ Zwei Möglichkeiten:
   (bei jedem Jahr gleich), Konfetti + Pop-Sound beim Öffnen, Schneefall per Default an (Schalter ❄️ in der Kopfzeile)
   im Header, Sammelalbum mit 24 Stickern (localStorage), Finale-Überraschung mit
   Konfetti-Sturm und Fanfare, wenn alle 24 offen sind.
+- **Datenschutz auf einen Blick:** Footer-Link öffnet einen Hinweis-Dialog – die Seite
+  setzt keine Cookies, speichert Fortschritte und Spielstände nur lokal (localStorage),
+  YouTube-Videos laufen per `youtube-nocookie.com`-Einbettung.
 - **Hans wandert mit:** Unter dem Türchen-Raster läuft Hans (CI-Figur
   `hans-walking.png` mit Lauf-Animation) bei jedem geöffneten Türchen ein Stück
   weiter Richtung Lagerfeuer.
@@ -79,7 +82,8 @@ advent2026/
 ├── games/
 │   ├── hans-and-run/           – komplettes Spiel (eigenständig lauffähig, wird per iframe bei `typ: "spiel"` eingebettet)
 │   ├── gaensespiel/            – traditionelles Gänsespiel für 2 Spieler, Camper-Hans-Edition (Türchen 5, inkl. `test-smoke.js`)
-│   └── weihnachtsmarkt/         – 3D-First-Person-Spiel "Quer durchs Gedränge", eigene WebGL-Engine (Türchen 8, inkl. `test-smoke.js`)
+│   ├── weihnachtsmarkt/         – 3D-First-Person-Spiel "Quer durchs Gedränge", eigene WebGL-Engine (Türchen 8, inkl. `test-smoke.js`)
+│   └── hans-climb-racing/       – 2D-Physik-Rennspiel "Hans Climb Racing – X-mas Edition" (Türchen 7, inkl. `test-smoke.js`)
 ├── images/                     – Logos, Hans-Figuren, Hintergründe (aus der CI)
 └── README.md
 ```
