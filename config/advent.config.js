@@ -16,7 +16,7 @@ window.ADVENT_CONFIG = {
 
   /* TESTMODUS: true = alle 24 Türchen sofort offen (zum Vorab-Testen).
      Vor dem 1. Dezember wieder auf false stellen! */
-  testmodus: true,
+  testmodus: false,
 
   /* Titel, der im Kopf der Seite angezeigt wird */
   titel: "Advents-Camping mit Hans",
@@ -78,7 +78,7 @@ window.ADVENT_CONFIG = {
       urlText: "▶ Gänsespiel spielen",
       text: "Das traditionelle Gänsespiel für zwei Spieler – Camper-Hans-Style: Tragt eure Namen ein, würfelt euch übers Brettl, lasst euch von Gänse-Feldern nochmal schubsen und passt auf vor Sturm, Kenter-Boot und Moskitos! Wer zuerst genau am Lagerfeuer landet, gewinnt. 🦢⛺",
       hansSpruch: "Würfelglück und Zeltduft – mehr braucht ein Camper nicht!" },
-      
+
     { nummer: 5,  typ: "youtube",  titel: "Belohnungs-Video",        emoji: "🎬", sticker: "🎬", farbe: "sky",
       video: "https://www.youtube.com/embed/1BOiFRfp9vo?si=oxPAHsxacxknUagX",
       text: "Als Belohnung für Tür 4 gibt es ein besonderes Katzen-Video – Miau! 🍿",
