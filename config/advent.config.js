@@ -73,16 +73,16 @@ window.ADVENT_CONFIG = {
       antwort: "„mus“ – die Maus! 🐭 Merke: murus = die Mauer, mus = die Maus – nicht verwechseln! 😄 Bonus-Wissen: „musculus“ heißt auf Deutsch „Mäuschen“ und „Muskel“ in einem! 💪",
       hansSpruch: "„Caseum amo!“ – selbst auf Lateinisch ist Käse das Größte!" },
 
-    { nummer: 4,  typ: "youtube",  titel: "Belohnungs-Video",        emoji: "🎬", sticker: "🎬", farbe: "sky",
-      video: "https://www.youtube.com/embed/1BOiFRfp9vo?si=oxPAHsxacxknUagX",
-      text: "Als Belohnung für Tür 4 gibt es ein besonderes Katzen-Video – Miau! 🍿",
-      hansSpruch: "Die beste Belohnung? Ein Video, das man nicht wegklicken kann!" },
-
-    { nummer: 5,  typ: "spiel", titel: "Gänsespiel – Camper-Hans Edition", emoji: "🦢", sticker: "🦢", farbe: "forest",
+    { nummer: 4,  typ: "spiel", titel: "Gänsespiel – Camper-Hans Edition", emoji: "🦢", sticker: "🦢", farbe: "forest",
       spiel: "games/gaensespiel/index.html",
       urlText: "▶ Gänsespiel spielen",
       text: "Das traditionelle Gänsespiel für zwei Spieler – Camper-Hans-Style: Tragt eure Namen ein, würfelt euch übers Brettl, lasst euch von Gänse-Feldern nochmal schubsen und passt auf vor Sturm, Kenter-Boot und Moskitos! Wer zuerst genau am Lagerfeuer landet, gewinnt. 🦢⛺",
       hansSpruch: "Würfelglück und Zeltduft – mehr braucht ein Camper nicht!" },
+      
+    { nummer: 5,  typ: "youtube",  titel: "Belohnungs-Video",        emoji: "🎬", sticker: "🎬", farbe: "sky",
+      video: "https://www.youtube.com/embed/1BOiFRfp9vo?si=oxPAHsxacxknUagX",
+      text: "Als Belohnung für Tür 4 gibt es ein besonderes Katzen-Video – Miau! 🍿",
+      hansSpruch: "Die beste Belohnung? Ein Video, das man nicht wegklicken kann!" },
 
     { nummer: 6,  typ: "link",   titel: "Das gute Geschenk",     emoji: "💝", sticker: "🌍", farbe: "berry",
       url: "https://www.worldvision.de/spenden/das-gute-geschenk", urlText: "Gutes Geschenk aussuchen",
