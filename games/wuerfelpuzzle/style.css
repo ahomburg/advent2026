@@ -1,0 +1,108 @@
+/* Würfelpuzzle 3D – Camper-Hans Edition */
+
+.hidden { display: none; }
+
+.spiel-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--ch-space-md) var(--ch-space-sm) var(--ch-space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ch-space-sm);
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-sm);
+  width: 100%;
+}
+.kopf-titel { flex: 1; text-align: center; }
+.kopf-titel .ch-h1 { margin: 0; font-size: clamp(1.75rem, 4.5vw, 2.5rem); }
+.kopf-unter {
+  font-family: var(--ch-font-hand);
+  font-size: 1.15rem;
+  color: var(--ch-wood);
+}
+.ch-sticker-klein img { height: 56px; width: auto; }
+.kopf-badges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-2xs);
+  align-items: flex-end;
+  flex: none;
+}
+
+.ziel-text { text-align: center; margin: 0; }
+
+.brett-bereich { position: relative; width: 100%; display: flex; justify-content: center; }
+
+.brett {
+  display: block;
+  width: 100%;
+  height: min(64vh, 560px);
+  min-height: 340px;
+  background: radial-gradient(ellipse at 50% 30%, #2C4149 0%, #22333B 55%, #1A282E 100%);
+  border: 4px solid var(--ch-night);
+  border-radius: var(--ch-radius-md);
+  box-shadow: var(--ch-shadow-sticker);
+  touch-action: none;
+  cursor: grab;
+}
+.brett.greift { cursor: grabbing; }
+
+.teil-info {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ch-space-2xs);
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--ch-font-hand);
+  font-size: 1.05rem;
+  color: var(--ch-cream);
+  background: rgba(34, 51, 59, 0.72);
+  padding: 2px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.teil-info .chip {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  vertical-align: baseline;
+  margin-right: 0.35em;
+}
+
+.sieg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, 90%);
+  text-align: center;
+  z-index: 5;
+  box-shadow: var(--ch-shadow-sticker);
+  border: 3px solid var(--ch-night);
+}
+.sieg-titel { font-size: 1.5rem; font-weight: bold; margin: 0 0 var(--ch-space-2xs); }
+.sieg-text { margin: 0 0 var(--ch-space-2xs); }
+.sieg-hand { font-size: 1.2rem; color: var(--ch-campfire-dark); margin: 0 0 var(--ch-space-xs); }
+
+.kontrollen {
+  display: flex;
+  gap: var(--ch-space-xs);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 560px) {
+  .kopf-badges { display: none; }
+  .brett { height: 58vh; }
+}

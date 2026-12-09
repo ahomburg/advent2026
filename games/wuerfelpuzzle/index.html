@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Würfelpuzzle 3D – Camper-Hans Edition</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Würfelpuzzle <em>3D</em></h1>
+        <span class="kopf-unter">🧊 Sieben Teile – ein Würfel</span>
+      </div>
+      <div class="kopf-badges">
+        <span id="fortschritt-anzeige" class="ch-badge ch-badge-sun">🎯 0 / 27</span>
+        <span id="zeit-anzeige" class="ch-badge ch-badge-sky">⏱️ 0:00</span>
+        <span id="zug-anzeige" class="ch-badge ch-badge-forest">🧲 0 Züge</span>
+      </div>
+    </header>
+
+    <p class="ch-lead ziel-text">Sieben knifflige Teile ergeben zusammen den <em>3×3×3-Würfel</em> im Gitter-Rahmen! <b>Teil greifen und ziehen</b> · <b>Mausrad</b> oder <b>⬆/⬇</b> = höher/tiefer · <b>R</b> = drehen · <b>F</b> = kippen · <b>Rechtsklick</b> beim Ziehen = drehen · <b>Hintergrund ziehen</b> = Ansicht drehen.</p>
+
+    <div class="brett-bereich">
+      <canvas id="brett" class="brett" aria-label="3D-Puzzlebrett"></canvas>
+      <p id="teil-info" class="teil-info">Kein Teil gewählt – klick eins an!</p>
+      <div id="sieg" class="ch-card ch-card-sun sieg hidden">
+        <p class="sieg-titel">🎉 Würfel komplett!</p>
+        <p id="sieg-text" class="sieg-text"></p>
+        <p class="ch-hand sieg-hand">Hans sagt: Sieben Teile, ein Würfel – das ist Camping-Physik!</p>
+        <button id="btn-nochmal" class="ch-btn ch-btn-primary" type="button">Nochmal mischen!</button>
+      </div>
+    </div>
+
+    <div class="kontrollen">
+      <button id="btn-mischen" class="ch-btn ch-btn-primary" type="button">🔀 Neu mischen</button>
+      <button id="btn-drehen" class="ch-btn ch-btn-ghost" type="button" title="Gewähltes Teil nach rechts drehen (R)">↻ Drehen</button>
+      <button id="btn-kippen" class="ch-btn ch-btn-ghost" type="button" title="Gewähltes Teil kippen (F)">⤺ Kippen</button>
+      <button id="btn-hoch" class="ch-btn ch-btn-ghost" type="button" title="Gewähltes Teil eine Ebene höher">⬆ Hoch</button>
+      <button id="btn-runter" class="ch-btn ch-btn-ghost" type="button" title="Gewähltes Teil eine Ebene tiefer">⬇ Runter</button>
+      <button id="btn-hilfe" class="ch-btn ch-btn-ghost" type="button" title="Eine gültige Lösung kurz andeuten">💡 Lösung</button>
+      <button id="btn-ton" class="ch-btn ch-btn-ghost ch-btn-sm" type="button" aria-label="Ton an/aus">🔊 Ton</button>
+    </div>
+
+  </div>
+
+<script src="js/logic.js"></script>
+<script src="js/spiel.js"></script>
+</body>
+</html>

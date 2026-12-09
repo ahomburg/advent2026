@@ -129,9 +129,11 @@ window.ADVENT_CONFIG = {
       text: "Hans’ weihnachtlicher Camper ist zerbrochen – in 15 Kacheln! 🧩 Schiebe sie geschickt hin und her, bis der Camper mit Lichterkette, Weihnachtsbaum und Schneemann wieder komplett ist. Mit Zug- und Zeitanzeige, Nummern-Hilfe und Vorschau des Ziels – und immer lösbar, versprochen!",
       hansSpruch: "Vom Kachel-Schieben wird man warm – fast wie am Lagerfeuer!" },
 
-    { nummer: 14, typ: "link",   titel: "Programmieren lernen",   emoji: "💻", sticker: "💻",
-      url: "https://code.org/games", urlText: "Zu den Code-Games",
-      text: "Spiele dich durch Minecraft, Star Wars & Co. und lerne dabei programmieren!" },
+    { nummer: 14, typ: "spiel", titel: "Würfelpuzzle 3D – Camper-Hans Edition", emoji: "🧊", sticker: "🧊", farbe: "sky",
+      spiel: "games/wuerfelpuzzle/index.html",
+      urlText: "▶ Jetzt puzzeln",
+      text: "Sieben knifflige 3D-Teile – zusammengesetzt ergeben sie einen perfekten Würfel! 🧊 Greif die Teile mit der Maus, dreh sie geschickt im Raum und stapel sie in den Gitter-Rahmen. Mit drehbarer Ansicht, Höhen-Regler, Fortschritts-Zähler und einer Lösungshilfe für Nervige Momente.",
+      hansSpruch: "Sieben Wirbel, ein Würfel – das ist doch wie Zeltpfosten-Aufbau im Dunkeln!" },
 
     { nummer: 15, typ: "raetsel", titel: "Münz-Rätsel",            emoji: "🪙", sticker: "🪙",
       frage: "Was hat einen Kopf und einen Schwanz, aber keine Beine?",
