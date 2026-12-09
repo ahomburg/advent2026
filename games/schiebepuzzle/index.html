@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Schiebepuzzle – Camper-Hans Weihnachtsmotive</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Schiebepuzzle</h1>
+        <span class="kopf-unter">🧩 Hans’ Camper unterm Sternenhimmel</span>
+      </div>
+      <img class="vorschau" src="motiv.svg" alt="Zielbild: Weihnachtlicher Camper mit Baum und Schneemann">
+    </header>
+
+    <p class="ch-lead ziel-text">Schieb die 15 Kacheln so hin und her, bis Hans’ <em>weihnachtlicher Camper</em> wieder komplett ist! Tipp: Kacheln in derselben Reihe oder Spalte wie die Lücke rutschen auf einen Klick komplett durch.</p>
+
+    <div class="spiel-kopf">
+      <span id="zug-anzeige" class="ch-badge ch-badge-forest">🧲 0 Züge</span>
+      <span id="zeit-anzeige" class="ch-badge ch-badge-sky">⏱️ 0:00</span>
+    </div>
+
+    <div class="brett-bereich">
+      <div id="brett" class="brett"></div>
+      <div id="sieg" class="ch-card ch-card-sun sieg hidden">
+        <p class="sieg-titel">🎉 Geschafft!</p>
+        <p id="sieg-text" class="sieg-text"></p>
+        <p class="ch-hand sieg-hand">Hans sagt: Vom Schieben wird man warm – fast wie am Lagerfeuer!</p>
+        <button id="btn-nochmal" class="ch-btn ch-btn-primary" type="button">Nochmal mischen!</button>
+      </div>
+    </div>
+
+    <div class="kontrollen">
+      <button id="btn-mischen" class="ch-btn ch-btn-primary" type="button">🔀 Neu mischen</button>
+      <button id="btn-nummern" class="ch-btn ch-btn-ghost ch-btn-sm" type="button">🔢 Nummern zeigen</button>
+    </div>
+
+  </div>
+
+<script>
+/* ============================================================
+   Schiebepuzzle (15-Puzzle) 4x4 – Camper-Hans Edition
+   Das Motiv (motiv.svg) wird per background-position in die
+   Kacheln geschnitten: Kachel v zeigt den Ausschnitt (v%4, v/4).
+   ============================================================ */
+
+const LEER = 15;
+let brett = [];
+let zuege = 0;
+let geloest = false;
+let startZeit = null;
+let zeitTimer = null;
+let nummernAn = false;
+
+const brettEl = document.getElementById('brett');
+const zugEl = document.getElementById('zug-anzeige');
+const zeitEl = document.getElementById('zeit-anzeige');
+const siegEl = document.getElementById('sieg');
+
+/* ---------- Kernlogik ---------- */
+function solvedBrett() {
+  const b = [];
+  for (let i = 0; i < 16; i++) b.push(i);
+  return b;
+}
+
+function istGeloest(b) {
+  for (let i = 0; i < LEER; i++) if (b[i] !== i) return false;
+  return true;
+}
+
+/* Kachel an Position pos in Richtung der Lücke schieben
+   (gleiche Reihe oder Spalte: alle dazwischen rutschen mit).
+   Liefert true, wenn sich etwas bewegt hat. */
+function verschiebe(pos) {
+  const leerPos = brett.indexOf(LEER);
+  if (pos === leerPos) return false;
+  const zr = Math.floor(leerPos / 4), zc = leerPos % 4;
+  const kr = Math.floor(pos / 4), kc = pos % 4;
+  if (kr !== zr && kc !== zc) return false;
+
+  const schritt = kr === zr ? Math.sign(kc - zc) : 4 * Math.sign(kr - zr);
+  let p = leerPos;
+  while (p !== pos) {
+    brett[p] = brett[p + schritt];
+    p += schritt;
+  }
+  brett[pos] = LEER;
+  return true;
+}
+
+function klickAufFeld(pos) {
+  if (geloest) return;
+  if (verschiebe(pos)) {
+    zuege++;
+    if (startZeit === null) startZeit = Date.now();
+    pruefeSieg();
+    render();
+  }
+}
+
+function pruefeSieg() {
+  geloest = istGeloest(brett);
+}
+
+/* ---------- Mischen: nur legale Züge -> immer lösbar ---------- */
+function mische() {
+  brett = solvedBrett();
+  geloest = false;
+  zuege = 0;
+  startZeit = null;
+  clearInterval(zeitTimer);
+  zeitTimer = null;
+  zeigeZeit(0);
+
+  let letzteLeerPos = -1;
+  for (let n = 0; n < 300; n++) {
+    const leerPos = brett.indexOf(LEER);
+    const zr = Math.floor(leerPos / 4), zc = leerPos % 4;
+    const nachbarn = [];
+    if (zr > 0) nachbarn.push(leerPos - 4);
+    if (zr < 3) nachbarn.push(leerPos + 4);
+    if (zc > 0) nachbarn.push(leerPos - 1);
+    if (zc < 3) nachbarn.push(leerPos + 1);
+    /* Nicht direkt zurück schieben – sonst löst sich die Mischung selbst auf */
+    const kandidaten = nachbarn.filter(p => p !== letzteLeerPos);
+    const ziel = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+    brett[leerPos] = brett[ziel];
+    brett[ziel] = LEER;
+    letzteLeerPos = leerPos;
+  }
+  if (istGeloest(brett)) mische();
+  render();
+}
+
+/* ---------- Zeit ---------- */
+function zeigeZeit(sekunden) {
+  const m = Math.floor(sekunden / 60), s = sekunden % 60;
+  zeitEl.textContent = '⏱️ ' + m + ':' + String(s).padStart(2, '0');
+}
+
+function starteUhr() {
+  if (zeitTimer === null) {
+    zeitTimer = setInterval(() => {
+      if (startZeit !== null) zeigeZeit(Math.floor((Date.now() - startZeit) / 1000));
+    }, 1000);
+  }
+}
+
+function stoppeUhr() {
+  clearInterval(zeitTimer);
+  zeitTimer = null;
+  if (startZeit !== null) zeigeZeit(Math.floor((Date.now() - startZeit) / 1000));
+}
+
+/* ---------- Darstellung ---------- */
+function render() {
+  brettEl.innerHTML = '';
+  brettEl.classList.toggle('nummer', nummernAn);
+  brett.forEach((wert, pos) => {
+    const k = document.createElement('button');
+    k.type = 'button';
+    k.className = 'kachel' + (wert === LEER ? ' leer' : '');
+    if (wert !== LEER) {
+      const c = wert % 4, r = Math.floor(wert / 4);
+      k.style.backgroundImage = "url('motiv.svg')";
+      k.style.backgroundSize = '400% 400%';
+      k.style.backgroundPosition = (c * 100 / 3) + '% ' + (r * 100 / 3) + '%';
+      const n = document.createElement('span');
+      n.className = 'kachel-nummer';
+      n.textContent = wert + 1;
+      k.appendChild(n);
+    }
+    k.addEventListener('click', () => klickAufFeld(pos));
+    brettEl.appendChild(k);
+  });
+  zugEl.textContent = '🧲 ' + zuege + (zuege === 1 ? ' Zug' : ' Züge');
+
+  if (geloest && zuege > 0) {
+    stoppeUhr();
+    const sekunden = startZeit !== null ? Math.floor((Date.now() - startZeit) / 1000) : 0;
+    siegEl.classList.remove('hidden');
+    document.getElementById('sieg-text').textContent =
+      'Der Camper ist wieder komplett – in ' + zuege + (zuege === 1 ? ' Zug' : ' Zügen') +
+      ' und ' + Math.floor(sekunden / 60) + ':' + String(sekunden % 60).padStart(2, '0') + ' Minuten.';
+  } else {
+    siegEl.classList.add('hidden');
+  }
+}
+
+/* ---------- Events ---------- */
+document.getElementById('btn-mischen').addEventListener('click', mische);
+document.getElementById('btn-nochmal').addEventListener('click', mische);
+document.getElementById('btn-nummern').addEventListener('click', function () {
+  nummernAn = !nummernAn;
+  this.textContent = nummernAn ? '🙈 Nummern verbergen' : '🔢 Nummern zeigen';
+  render();
+});
+
+/* Start: direkt gemischt loslegen */
+mische();
+</script>
+</body>
+</html>

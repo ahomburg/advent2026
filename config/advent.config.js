@@ -123,9 +123,11 @@ window.ADVENT_CONFIG = {
       text: "Hans öffnet sein Kuriositäten-Museum der deutschen Sprache! 💬 5 Fragen zu den verrücktesten Redewendungen: Was bedeutet es, wenn dich der Blitz beim Scheißen treffen soll? Woher kommt „Schwein gehabt“? Und warum versteht man nur Bahnhof? Mit Herkunfts-Geschichten, einer Bonus-Emoji-Frage und 1× Hans-Flüsterhilfe – hier lernt man beim Rätseln wirklich etwas!",
       hansSpruch: "Sprichwörtlich gesagt: Diese Tür ist goldwert – äh, schweinert!" },
 
-    { nummer: 13, typ: "link",   titel: "Telefon zeichnen",       emoji: "📞", sticker: "📞", farbe: "berry",
-      url: "https://garticphone.com", urlText: "Gartic Phone spielen",
-      text: "Wie „Stille Post“ mit Zeichnen: Was kommt am Ende raus?" },
+    { nummer: 13, typ: "spiel", titel: "Schiebepuzzle – Hans’ Weihnachtsmobil", emoji: "🧩", sticker: "🚐", farbe: "berry",
+      spiel: "games/schiebepuzzle/index.html",
+      urlText: "▶ Schiebepuzzle starten",
+      text: "Hans’ weihnachtlicher Camper ist zerbrochen – in 15 Kacheln! 🧩 Schiebe sie geschickt hin und her, bis der Camper mit Lichterkette, Weihnachtsbaum und Schneemann wieder komplett ist. Mit Zug- und Zeitanzeige, Nummern-Hilfe und Vorschau des Ziels – und immer lösbar, versprochen!",
+      hansSpruch: "Vom Kachel-Schieben wird man warm – fast wie am Lagerfeuer!" },
 
     { nummer: 14, typ: "link",   titel: "Programmieren lernen",   emoji: "💻", sticker: "💻",
       url: "https://code.org/games", urlText: "Zu den Code-Games",

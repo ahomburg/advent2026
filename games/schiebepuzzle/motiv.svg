@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Weihnachtlicher Camper bei Nacht – Camper-Hans-Farben -->
+
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2850"/>
+      <stop offset="0.6" stop-color="#3b4d8f"/>
+      <stop offset="1" stop-color="#5a6db0"/>
+    </linearGradient>
+    <linearGradient id="schnee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7fafd"/>
+      <stop offset="1" stop-color="#dde8f2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Himmel -->
+  <rect x="0" y="0" width="600" height="600" fill="url(#himmel)"/>
+
+  <!-- Sterne -->
+  <g fill="#ffffff" opacity="0.9">
+    <circle cx="60" cy="60" r="2.2"/>
+    <circle cx="150" cy="100" r="2.6"/>
+    <circle cx="210" cy="50" r="2"/>
+    <circle cx="260" cy="140" r="1.8"/>
+    <circle cx="330" cy="70" r="2.2"/>
+    <circle cx="390" cy="130" r="2"/>
+    <circle cx="560" cy="60" r="2.2"/>
+    <circle cx="580" cy="150" r="1.6"/>
+    <circle cx="70" cy="220" r="1.8"/>
+    <circle cx="540" cy="250" r="1.5"/>
+    <circle cx="180" cy="170" r="1.6"/>
+  </g>
+
+  <!-- Schneeflocken -->
+  <g fill="#ffffff">
+    <circle cx="100" cy="130" r="4" opacity="0.5"/>
+    <circle cx="340" cy="180" r="5" opacity="0.5"/>
+    <circle cx="480" cy="230" r="4" opacity="0.5"/>
+    <circle cx="160" cy="250" r="3.5" opacity="0.4"/>
+    <circle cx="570" cy="300" r="3" opacity="0.4"/>
+    <circle cx="30" cy="320" r="4" opacity="0.5"/>
+    <circle cx="250" cy="90" r="3" opacity="0.4"/>
+    <circle cx="430" cy="60" r="3.5" opacity="0.45"/>
+  </g>
+
+  <!-- Mond -->
+  <circle cx="500" cy="95" r="44" fill="#ffcb3c" opacity="0.25"/>
+  <circle cx="500" cy="95" r="34" fill="#ffcb3c"/>
+
+  <!-- Schneehügel -->
+  <ellipse cx="300" cy="440" rx="360" ry="45" fill="url(#schnee)"/>
+  <rect x="0" y="440" width="600" height="160" fill="url(#schnee)"/>
+
+  <!-- Weihnachtsbaum -->
+  <rect x="95" y="462" width="20" height="40" fill="#6e431f"/>
+  <polygon points="105,205 65,315 145,315" fill="#4e9f3d"/>
+  <polygon points="105,265 55,390 155,390" fill="#37762b"/>
+  <polygon points="105,330 38,480 172,480" fill="#4e9f3d"/>
+  <polygon points="105,172 111,184 124,186 114,194 117,207 105,199 93,207 96,194 86,186 99,184" fill="#ffcb3c"/>
+  <circle cx="88" cy="300" r="7" fill="#e8623c"/>
+  <circle cx="122" cy="352" r="7" fill="#ffcb3c"/>
+  <circle cx="85" cy="425" r="7" fill="#b14e8d"/>
+  <circle cx="128" cy="448" r="7" fill="#6fc3e8"/>
+
+  <!-- Geschenke -->
+  <rect x="58" y="498" width="46" height="36" fill="#b14e8d"/>
+  <rect x="77" y="498" width="8" height="36" fill="#ffcb3c"/>
+  <rect x="54" y="492" width="54" height="10" rx="4" fill="#8e3b70"/>
+  <rect x="115" y="506" width="36" height="28" fill="#6fc3e8"/>
+  <rect x="130" y="506" width="6" height="28" fill="#e8623c"/>
+
+  <!-- Lichterkette am Camper-Dach -->
+  <path d="M215,262 Q280,300 350,268 Q420,302 500,266" fill="none" stroke="#22333b" stroke-width="2.5"/>
+  <circle cx="235" cy="283" r="6" fill="#ffcb3c"/>
+  <circle cx="278" cy="296" r="6" fill="#4fc3f7"/>
+  <circle cx="322" cy="291" r="6" fill="#b14e8d"/>
+  <circle cx="366" cy="296" r="6" fill="#4fc3f7"/>
+  <circle cx="408" cy="288" r="6" fill="#ffcb3c"/>
+  <circle cx="448" cy="279" r="6" fill="#b14e8d"/>
+
+  <!-- Camper (Kastenform) -->
+  <rect x="210" y="252" width="290" height="22" rx="11" fill="#c6451f"/>
+  <rect x="210" y="266" width="290" height="152" rx="16" fill="#e8623c"/>
+  <rect x="222" y="286" width="70" height="56" rx="8" fill="#fff3ce" stroke="#22333b" stroke-width="3"/>
+  <rect x="306" y="286" width="70" height="56" rx="8" fill="#fff3ce" stroke="#22333b" stroke-width="3"/>
+  <rect x="404" y="280" width="56" height="66" rx="8" fill="#fff3ce" stroke="#22333b" stroke-width="3"/>
+  <line x1="394" y1="276" x2="394" y2="412" stroke="#c6451f" stroke-width="4"/>
+
+  <!-- Kranz am Heckfenster -->
+  <circle cx="432" cy="313" r="15" fill="none" stroke="#4e9f3d" stroke-width="8"/>
+  <circle cx="426" cy="327" r="5" fill="#e8623c"/>
+  <circle cx="438" cy="327" r="5" fill="#e8623c"/>
+
+  <!-- Scheinwerfer & Stoßstange -->
+  <circle cx="498" cy="390" r="7" fill="#ffcb3c" stroke="#22333b" stroke-width="2"/>
+  <rect x="206" y="408" width="298" height="14" rx="7" fill="#8b5a2b"/>
+
+  <!-- Räder -->
+  <ellipse cx="265" cy="442" rx="42" ry="8" fill="#c6d4e4"/>
+  <ellipse cx="445" cy="442" rx="42" ry="8" fill="#c6d4e4"/>
+  <circle cx="265" cy="420" r="27" fill="#22333b"/>
+  <circle cx="265" cy="420" r="11" fill="#8b5a2b"/>
+  <circle cx="445" cy="420" r="27" fill="#22333b"/>
+  <circle cx="445" cy="420" r="11" fill="#8b5a2b"/>
+
+  <!-- Schneemann rechts -->
+  <circle cx="535" cy="540" r="30" fill="#ffffff" stroke="#dbe6f2" stroke-width="3"/>
+  <circle cx="535" cy="495" r="23" fill="#ffffff" stroke="#dbe6f2" stroke-width="3"/>
+  <circle cx="535" cy="462" r="17" fill="#ffffff" stroke="#dbe6f2" stroke-width="3"/>
+  <rect x="521" y="474" width="28" height="8" rx="4" fill="#e8623c"/>
+  <rect x="543" y="478" width="8" height="18" rx="3" fill="#c6451f"/>
+  <circle cx="529" cy="459" r="2.2" fill="#22333b"/>
+  <circle cx="541" cy="459" r="2.2" fill="#22333b"/>
+  <polygon points="535,464 551,467 535,470" fill="#f0ae1f"/>
+  <circle cx="535" cy="492" r="2.6" fill="#22333b"/>
+  <circle cx="535" cy="502" r="2.6" fill="#22333b"/>
+  <line x1="512" y1="492" x2="490" y2="478" stroke="#6e431f" stroke-width="4" stroke-linecap="round"/>
+  <line x1="558" y1="492" x2="580" y2="478" stroke="#6e431f" stroke-width="4" stroke-linecap="round"/>
+  <rect x="519" y="446" width="32" height="5" rx="2" fill="#22333b"/>
+  <rect x="527" y="432" width="16" height="15" fill="#22333b"/>
+</svg>
