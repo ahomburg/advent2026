@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tic Tac Toe – Camper-Hans Chaos-Edition</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Tic&nbsp;Tac&nbsp;Toe</h1>
+        <span class="kopf-unter">⚡ Camper-Hans Chaos-Edition</span>
+      </div>
+    </header>
+
+    <p class="ch-lead regel-hinweis">Sonderregel am Lagerfeuer: <em>Jeder 3. Zug</em> löst ein zufälliges Chaos-Ereignis aus!</p>
+
+    <div class="modes" role="group" aria-label="Spielmodus">
+      <button id="mode2p" class="ch-btn ch-btn-sun active" type="button">👥 2 Spieler</button>
+      <button id="modeAI" class="ch-btn ch-btn-sun" type="button">🤖 Gegen Computer</button>
+    </div>
+
+    <div class="ch-card ch-card-tight scoreboard">
+      <span>❌ X: <b id="scoreX">0</b></span>
+      <span>🤝 Unentschieden: <b id="scoreD">0</b></span>
+      <span>⭕ O: <b id="scoreO">0</b></span>
+    </div>
+
+    <div id="board" aria-label="Spielfeld"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="log" aria-label="Ereignis-Log"></div>
+    <button id="reset" class="ch-btn ch-btn-primary ch-btn-lg" type="button">Neue Runde</button>
+
+  </div>
+
+<script>
+const boardEl = document.getElementById('board');
+const statusEl = document.getElementById('status');
+const logEl = document.getElementById('log');
+const LINES = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+let board, current, moveCount, gameOver, vsAI;
+let scores = { X: 0, O: 0, D: 0 };
+
+function init() {
+  board = Array(9).fill('');
+  current = 'X';
+  moveCount = 0;
+  gameOver = false;
+  statusEl.textContent = 'Spieler X ist am Zug';
+  logEl.innerHTML = '';
+  render();
+}
+
+function render(highlight = []) {
+  boardEl.innerHTML = '';
+  board.forEach((v, i) => {
+    const c = document.createElement('button');
+    c.className = 'cell' + (v ? ' ' + v.toLowerCase() : '') +
+      (highlight.includes(i) ? ' win' : '');
+    c.textContent = v;
+    c.disabled = gameOver || v !== '';
+    c.addEventListener('click', () => onCellClick(i));
+    boardEl.appendChild(c);
+  });
+  document.getElementById('scoreX').textContent = scores.X;
+  document.getElementById('scoreO').textContent = scores.O;
+  document.getElementById('scoreD').textContent = scores.D;
+}
+
+function winner(b) {
+  for (const line of LINES) {
+    const [a, c, d] = line;
+    if (b[a] && b[a] === b[c] && b[a] === b[d]) return { player: b[a], line };
+  }
+  return null;
+}
+
+function log(msg, isEvent = false) {
+  const div = document.createElement('div');
+  div.textContent = msg;
+  if (isEvent) div.className = 'event';
+  logEl.prepend(div);
+}
+
+function onCellClick(i) {
+  if (gameOver || board[i] !== '') return;
+  place(i, current);
+  moveCount++;
+
+  let w = winner(board);
+  if (w || moveCount === 9) return endRound(w);
+
+  if (moveCount % 3 === 0) chaosEvent();
+
+  w = winner(board);
+  if (w || board.every(v => v !== '')) return endRound(w);
+
+  current = current === 'X' ? 'O' : 'X';
+  statusEl.textContent = 'Spieler ' + current + ' ist am Zug';
+  if (vsAI && current === 'O' && !gameOver) setTimeout(aiMove, 400);
+}
+
+function place(i, p) {
+  board[i] = p;
+  render();
+}
+
+function chaosEvent() {
+  const events = [flipStone, removeStone, bonusStone];
+  const ev = events[Math.floor(Math.random() * events.length)];
+  ev();
+}
+
+function flipStone() {
+  const occupied = board.map((v, i) => v ? i : -1).filter(i => i >= 0);
+  if (!occupied.length) return;
+  const i = occupied[Math.floor(Math.random() * occupied.length)];
+  const old = board[i];
+  board[i] = old === 'X' ? 'O' : 'X';
+  log('⚡ CHAOS: Ein Stein kippt um! Feld ' + (i + 1) + ' wechselt von ' + old + ' zu ' + board[i], true);
+  flashCell(i);
+  render();
+}
+
+function removeStone() {
+  const occupied = board.map((v, i) => v ? i : -1).filter(i => i >= 0);
+  if (!occupied.length) return;
+  const i = occupied[Math.floor(Math.random() * occupied.length)];
+  const old = board[i];
+  board[i] = '';
+  log('⚡ CHAOS: Ein ' + old + '-Stein explodiert! Feld ' + (i + 1) + ' ist leer', true);
+  flashCell(i);
+  render();
+}
+
+function bonusStone() {
+  const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i >= 0);
+  if (!empty.length) return;
+  const i = empty[Math.floor(Math.random() * empty.length)];
+  board[i] = current;
+  log('⚡ CHAOS: Doppelwurf! Spieler ' + current + ' bekommt einen Extrazug auf Feld ' + (i + 1), true);
+  flashCell(i);
+  render();
+}
+
+function flashCell(i) {
+  const cells = boardEl.children;
+  if (cells[i]) {
+    cells[i].classList.add('chaos');
+    setTimeout(() => cells[i] && cells[i].classList.remove('chaos'), 450);
+  }
+}
+
+function endRound(w) {
+  gameOver = true;
+  if (w) {
+    scores[w.player]++;
+    statusEl.textContent = '🎉 Spieler ' + w.player + ' gewinnt!';
+    log('🎉 Spieler ' + w.player + ' gewinnt die Runde');
+    render(w.line);
+  } else {
+    scores.D++;
+    statusEl.textContent = '🤝 Unentschieden!';
+    log('🤝 Unentschieden');
+    render();
+  }
+}
+
+function aiMove() {
+  if (gameOver) return;
+  let bestScore = -Infinity, bestMove = -1;
+  for (let i = 0; i < 9; i++) {
+    if (board[i] === '') {
+      board[i] = 'O';
+      const s = minimax(board, 0, false);
+      board[i] = '';
+      if (s > bestScore) { bestScore = s; bestMove = i; }
+    }
+  }
+  if (bestMove >= 0) onCellClick(bestMove);
+}
+
+function minimax(b, depth, isMax) {
+  const w = winner(b);
+  if (w) return w.player === 'O' ? 10 - depth : depth - 10;
+  if (b.every(v => v !== '')) return 0;
+  if (isMax) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) if (b[i] === '') {
+      b[i] = 'O';
+      best = Math.max(best, minimax(b, depth + 1, false));
+      b[i] = '';
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) if (b[i] === '') {
+      b[i] = 'X';
+      best = Math.min(best, minimax(b, depth + 1, true));
+      b[i] = '';
+    }
+    return best;
+  }
+}
+
+document.getElementById('reset').addEventListener('click', init);
+document.getElementById('mode2p').addEventListener('click', () => setMode(false));
+document.getElementById('modeAI').addEventListener('click', () => setMode(true));
+
+function setMode(ai) {
+  vsAI = ai;
+  document.getElementById('mode2p').classList.toggle('active', !ai);
+  document.getElementById('modeAI').classList.toggle('active', ai);
+  init();
+}
+
+vsAI = false;
+init();
+</script>
+</body>
+</html>

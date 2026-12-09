@@ -16,7 +16,7 @@ window.ADVENT_CONFIG = {
 
   /* TESTMODUS: true = alle 24 Türchen sofort offen (zum Vorab-Testen).
      Vor dem 1. Dezember wieder auf false stellen! */
-  testmodus: false,
+  testmodus: true,
 
   /* Titel, der im Kopf der Seite angezeigt wird */
   titel: "Advents-Camping mit Hans",
@@ -101,20 +101,27 @@ window.ADVENT_CONFIG = {
       text: "3D-First-Person: Schlängle dich bei Nacht durch den Weihnachtsmarkt – quer durchs Gedränge, vorbei an Buden, Lichterketten und geschmückten Tannen, bis zu Hans' Camper. Du prallst an Menschen ab – die mosern dann ordentlich! ✨ Punkte gibt's für ☕ Glühwein (mit Turbo-Kick), 🌭 Bratwurst, 🍪 Kekse und ⭐ Zimtsterne – und wer schnell ankommt, kassiert Zeit-Bonus.",
       hansSpruch: "Im Gedränge gilt dasselbe wie beim Rangieren: Lücke suchen, lächeln, durch!" },
 
-    { nummer: 9,  typ: "link",   titel: "Die verrückte Welt von neal.fun", emoji: "🔬", sticker: "🪐", farbe: "sky",
-      url: "https://neal.fun", urlText: "neal.fun entdecken",
-      text: "Wikipedia-Rankings, Sternenhimmel-Simulator und mehr – alles interaktiv!" },
+    { nummer: 9,  typ: "spiel", titel: "Dialekt-Quiz – Woher redet Hans da?", emoji: "🗣️", sticker: "🥨", farbe: "sky",
+      spiel: "games/dialektquiz/index.html",
+      urlText: "▶ Dialekt-Jagd starten",
+      text: "Hans tingelt mit dem Camper durch ganz Deutschland – und kommt überall mit einem anderen Zungenschlag ins Lager! ⚡ Errate bei 8 Fragen pro Runde, woher sein Camping-Spruch kommt: Bayerisch, Schwäbisch, Sächsisch, Kölsch, Ruhrpott, Hessisch, Berlinerisch, Pfälzisch, Österreichisch, Nordsee-Platt, Fränkisch oder Schweizerdütsch? Mit 1× Hans-Flüsterhilfe und Dialekt-Kunde nach jeder Antwort!",
+      hansSpruch: "Griaß God, Moin un servas – so klingt Camping in ganz Deutschland!" },
 
     { nummer: 10, typ: "raetsel", titel: "Loch-Rätsel",            emoji: "🕳️", sticker: "🕳️",
       frage: "Je mehr du davon nimmst, desto größer wird es. Was ist das?",
       antwort: "Ein Loch! (KI ist so unfassbar dumm!)" },
 
-    { nummer: 11, typ: "link",   titel: "Tier-Videos",            emoji: "🐶", sticker: "🦊",
-      url: "https://www.youtube.com/results?search_query=lustige+tiere+2026", urlText: "Videos anschauen",
-      text: "Lustige Tiere – garantiert gute Laune!" },
+    { nummer: 11, typ: "spiel", titel: "Tic Tac Toe – Chaos-Edition", emoji: "❌", sticker: "⚡", farbe: "sky",
+      spiel: "games/tictactoe/index.html",
+      urlText: "▶ Tic Tac Toe spielen",
+      text: "Tic Tac Toe – aber wild! ⚡ Sonderregel: Jeder 3. Zug löst ein Chaos-Ereignis aus – Steine kippen um, explodieren oder es gibt einen Extrastein dazu. Spiel zu zweit oder gegen den Computer!",
+      hansSpruch: "Am Lagerfeuer kippt schon mal ein Stein – Kopf hoch!" },
 
-    { nummer: 12, typ: "witz",   titel: "Geist im Klassenzimmer", emoji: "👻", sticker: "👻", farbe: "sun",
-      text: "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht!" },
+    { nummer: 12, typ: "spiel", titel: "Verrückte Redewendungen", emoji: "💬", sticker: "⚡", farbe: "sun",
+      spiel: "games/redewendungen/index.html",
+      urlText: "▶ Sprach-Expedition starten",
+      text: "Hans öffnet sein Kuriositäten-Museum der deutschen Sprache! 💬 5 Fragen zu den verrücktesten Redewendungen: Was bedeutet es, wenn dich der Blitz beim Scheißen treffen soll? Woher kommt „Schwein gehabt“? Und warum versteht man nur Bahnhof? Mit Herkunfts-Geschichten, einer Bonus-Emoji-Frage und 1× Hans-Flüsterhilfe – hier lernt man beim Rätseln wirklich etwas!",
+      hansSpruch: "Sprichwörtlich gesagt: Diese Tür ist goldwert – äh, schweinert!" },
 
     { nummer: 13, typ: "link",   titel: "Telefon zeichnen",       emoji: "📞", sticker: "📞", farbe: "berry",
       url: "https://garticphone.com", urlText: "Gartic Phone spielen",

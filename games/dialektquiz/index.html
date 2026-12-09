@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dialekt-Quiz – Camper-Hans Edition</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Dialekt-Quiz</h1>
+        <span class="kopf-unter">🗣️ Rätsel-Special: Camper-Hans Edition</span>
+      </div>
+    </header>
+
+    <!-- Start -->
+    <section id="panel-start" class="panel">
+      <div class="ch-card ch-card-sun">
+        <h2 class="ch-h2">Woher <em>redet</em> Hans da?</h2>
+        <p class="ch-lead">Hans tingelt mit dem Camper durch ganz Deutschland – und kommt überall mit einem <em>anderen</em> Zungenschlag ins Lager. Errate, aus welcher Ecke sein Camping-Spruch kommt!</p>
+        <ul class="regeln">
+          <li>🃏 <b>8 Fragen pro Runde</b> – jedes Mal neu gemischt aus 12 Dialekten.</li>
+          <li>🎯 Eine Antwort pro Frage – danach zeigt Hans die Auflösung mit Übersetzung.</li>
+          <li>🤔 <b>1&times; Hans-Flüsterhilfe</b> pro Runde: Er schmeißt zwei falsche Antworten raus.</li>
+          <li>🔊 Bei manchen Browsern kann Hans den Dialekt sogar <em>vorlesen</em>.</li>
+        </ul>
+        <p class="ch-hand hinweis-hand">Von „Griaß God“ bis „Moin mien Fründ“ – los geht die Dialekt-Jagd!</p>
+        <button id="btn-start" class="ch-btn ch-btn-primary ch-btn-lg" type="button">🔍 Los geht die Dialekt-Jagd!</button>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="panel-quiz" class="panel hidden">
+      <div class="quiz-kopf">
+        <span id="frage-nummer" class="ch-badge ch-badge-forest">Frage 1</span>
+        <span id="punkte" class="ch-badge ch-badge-sun">⭐ 0 Punkte</span>
+      </div>
+
+      <div class="ch-card ch-card-sky spruch-karte">
+        <p class="sprecher">Hans ruft über den Campingplatz:</p>
+        <p id="dialekt-text" class="dialekt"></p>
+        <button id="btn-vorlesen" class="ch-btn ch-btn-ghost ch-btn-sm" type="button" hidden>🔊 Dialekt vorlesen</button>
+      </div>
+
+      <div id="optionen" class="optionen"></div>
+
+      <button id="btn-hinweis" class="ch-btn ch-btn-ghost ch-btn-sm" type="button">🤔 Hans flüstert (1&times; pro Runde)</button>
+
+      <div id="feedback" class="ch-card feedback hidden">
+        <p id="feedback-bewertung" class="feedback-bewertung"></p>
+        <p id="feedback-uebersetzung" class="feedback-uebersetzung"></p>
+        <p id="feedback-erklaerung" class="feedback-erklaerung"></p>
+        <button id="btn-weiter" class="ch-btn ch-btn-primary" type="button">Weiter ➡️</button>
+      </div>
+    </section>
+
+    <!-- Ergebnis -->
+    <section id="panel-ende" class="panel hidden">
+      <div class="ch-card ch-card-forest">
+        <h2 class="ch-h2">Runde <em>vorbei!</em></h2>
+        <p id="ergebnis-punkte" class="ergebnis-punkte"></p>
+        <p id="ergebnis-rang" class="ch-hand ergebnis-rang"></p>
+        <p id="ergebnis-hinweis" class="ch-lead"></p>
+        <button id="btn-nochmal" class="ch-btn ch-btn-primary ch-btn-lg" type="button">Nochmal – neu mischen!</button>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+/* ============================================================
+   Dialekt-Quiz – Camper-Hans Edition
+   12 Dialekte, alle Camping-Sprüche frei erfunden, aber
+   dialect-typisch. 8 Fragen pro Runde, gemischt.
+   ============================================================ */
+
+const FRAGEN = [
+  {
+    region: "Bayern",
+    emoji: "🥨",
+    dialekt: "Griaß God! Wer hot denn do die Maß obn am Camper obgschtellt?",
+    hochdeutsch: "Grüß Gott! Wer hat denn dort das Bier oben am Camper abgestellt?",
+    erklaerung: "Griaß God = Grüß Gott, do = dort, Maß = ein Liter Bier. Bayerisch klingt gemütlich und endet gern auf -a: oans, zwoa, g'schaft!",
+    optionen: ["Bayern", "Sachsen", "Hessen", "Nordseeküste"]
+  },
+  {
+    region: "Schwaben",
+    emoji: "🍜",
+    dialekt: "Heid machemr a Grillbeet am See – aber schaffa musch du, gell?",
+    hochdeutsch: "Heute machen wir ein Grillfeuer am See – aber arbeiten musst du, oder?",
+    erklaerung: "Heid = heute, machemr = machen wir, schaffa = arbeiten. Das berühmte schwäbische „gell?“ klebt an fast jedem Satzende.",
+    optionen: ["Schwaben", "Bayern", "Ruhrgebiet", "Schweiz"]
+  },
+  {
+    region: "Sachsen",
+    emoji: "🎿",
+    dialekt: "Masch ma eher midm Zeld afbaun, sunst is die Nachd ald umm un wir säzn noch em nassen Gras!",
+    hochdeutsch: "Mach mal schneller mit dem Zeltaufbau, sonst ist die Nacht schon um und wir sitzen noch im nassen Gras!",
+    erklaerung: "Masch = machst, sunst = sonst, ald = schon, umm = um. Sächsisch dehnt die Vokale herrlich – und das T im „Zeld“ schwingt leise mit.",
+    optionen: ["Sachsen", "Berlin", "Franken", "Pfalz"]
+  },
+  {
+    region: "Köln (Kölsch)",
+    emoji: "🍺",
+    dialekt: "Kütt, kütt! Dann packe mer ens ons Zeld op un maache e Föhr aam Rhing!",
+    hochdeutsch: "Komm, komm! Dann bauen wir mal unser Zelt auf und machen ein Feuer am Rhein!",
+    erklaerung: "Kütt = komm, ons = unser, Föhr = Feuer. Im Kölsch wird fast alles mit Ö gesprochen – und alles klingt wie Karneval.",
+    optionen: ["Köln (Kölsch)", "Ruhrgebiet", "Nordseeküste", "Hessen"]
+  },
+  {
+    region: "Ruhrgebiet",
+    emoji: "⚒️",
+    dialekt: "Komm, maachen wer uns ett Föhr an – kriegsse det Zelt alleine uff?",
+    hochdeutsch: "Komm, machen wir mal ein Feuer an – kriegst du das Zelt alleine auf?",
+    erklaerung: "maachen wer = machen wir, kriegsse = kriegst du, ett = etwas. Im Pott fällt das T am Wortende einfach hinten runter.",
+    optionen: ["Ruhrgebiet", "Sachsen", "Schweiz", "Bayern"]
+  },
+  {
+    region: "Hessen",
+    emoji: "🍎",
+    dialekt: "Aaalso donn jed’s uns guud: Heit ovend gibbs Äbbelwoi am Lagerfeier, is doch ebbes Herrlisches!",
+    hochdeutsch: "Also dann geht es uns gut: Heute Abend gibt es Apfelwein am Lagerfeuer, ist doch etwas Herrliches!",
+    erklaerung: "Äbbelwoi = Apfelwein, ebbes = etwas, gibbs = gibt es. Hessisch schummelt sich durchs Wort: aus Apfel wird schlicht Äbbel!",
+    optionen: ["Hessen", "Pfalz", "Franken", "Berlin"]
+  },
+  {
+    region: "Berlin",
+    emoji: "🐻",
+    dialekt: "Ick bau det Zelt uff un du grillst de Bulette – det is doch ma janz det Richtije!",
+    hochdeutsch: "Ich baue das Zelt auf und du grillst die Frikadelle – das ist mal genau das Richtige!",
+    erklaerung: "Ick = ich, det = das, Bulette = Frikadelle, janz = ganz. In Berlin wird aus dem G ein J: janz, jemütlich, jut.",
+    optionen: ["Berlin", "Ruhrgebiet", "Sachsen", "Nordseeküste"]
+  },
+  {
+    region: "Pfalz",
+    emoji: "🍷",
+    dialekt: "Kumm ens mid, mir schdelle uns Zelt uf un esa Saumage mitänanner am Füür!",
+    hochdeutsch: "Komm mal mit, wir stellen unser Zelt auf und essen Saumagen miteinander am Feuer!",
+    erklaerung: "ens = mal, mir = wir, esa = essen, mid = mit. In der Pfalz klingt alles nach Weinfest – und der Saumagen ist heilig.",
+    optionen: ["Pfalz", "Franken", "Schweiz", "Schwaben"]
+  },
+  {
+    region: "Österreich",
+    emoji: "🇦🇹",
+    dialekt: "Servas! Wauns Zelt aufbaust, kriagst a Marillenknödl – des wiad a Gaudi!",
+    hochdeutsch: "Servus! Wenn du das Zelt aufbaust, bekommst du einen Marillenknödel – das wird ein Spaß!",
+    erklaerung: "Servas = Servus, wauns = wenn es, Marille = Aprikose, Gaudi = Spaß. Österreich verkleinert alles liebevoll: Zeltli, Feuerli, Radl.",
+    optionen: ["Österreich", "Bayern", "Schweiz", "Sachsen"]
+  },
+  {
+    region: "Nordseeküste (Platt)",
+    emoji: "⛵",
+    dialekt: "Moin mien Fründ! Wi slaat uns Telt up un kaken Aal up’t Füür!",
+    hochdeutsch: "Moin, mein Freund! Wir schlagen unser Zelt auf und kochen Aal übers Feuer!",
+    erklaerung: "slaat up = schlagen auf, kaken = kochen, Telt = Zelt. Plattdeutsch klingt wie Wind überm Deich – direkt und mit viel See drin.",
+    optionen: ["Nordseeküste (Platt)", "Berlin", "Köln (Kölsch)", "Pfalz"]
+  },
+  {
+    region: "Franken",
+    emoji: "🥨",
+    dialekt: "A bissla wos gejd imma: ädds Worschtbrod mim Schäuferle vorm Zeld!",
+    hochdeutsch: "Ein bisschen was geht immer: etwas Wurstbrot mit Schäuferle vor dem Zelt!",
+    erklaerung: "A bissla = ein bisschen, ädds = etwas, Schäuferle = Schweineschulter. Fränkisch knuspert die Konsonanten – und man isst dabei famos.",
+    optionen: ["Franken", "Sachsen", "Schwaben", "Hessen"]
+  },
+  {
+    region: "Schweiz",
+    emoji: "🇨🇭",
+    dialekt: "Grüezi mitenand! Mir schlahnd s’Zältli uuf und mached es Füürli aa – gäll, das isch mal es schöns Zelten!",
+    hochdeutsch: "Grüezi miteinander! Wir schlagen das Zelten auf und machen ein Feuerchen an – nicht wahr, das ist mal ein schönes Zelten!",
+    erklaerung: "Zältli = kleines Zelt, Füürli = kleines Feuer, gäll = gell/nicht wahr. Die Schweiz verkleinert alles mit „-li“ und bleibt dabei freundlich.",
+    optionen: ["Schweiz", "Österreich", "Bayern", "Schwaben"]
+  }
+];
+
+const ANZAHL_PRO_RUNDE = 8;
+
+let fragenRunde = [], idx = 0, punkte = 0, hinweisGenutzt = false, beantwortet = false;
+
+const panelStart = document.getElementById('panel-start');
+const panelQuiz = document.getElementById('panel-quiz');
+const panelEnde = document.getElementById('panel-ende');
+
+/* ---------- Helfer ---------- */
+function mische(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function zeigePanel(name) {
+  panelStart.classList.toggle('hidden', name !== 'start');
+  panelQuiz.classList.toggle('hidden', name !== 'quiz');
+  panelEnde.classList.toggle('hidden', name !== 'ende');
+}
+
+function el(id) { return document.getElementById(id); }
+
+/* ---------- Ablauf ---------- */
+function startQuiz() {
+  fragenRunde = mische(FRAGEN).slice(0, ANZAHL_PRO_RUNDE);
+  idx = 0;
+  punkte = 0;
+  hinweisGenutzt = false;
+  zeigePanel('quiz');
+  zeigeFrage();
+}
+
+function zeigeFrage() {
+  beantwortet = false;
+  const f = fragenRunde[idx];
+  el('frage-nummer').textContent = 'Frage ' + (idx + 1) + ' von ' + fragenRunde.length;
+  el('punkte').textContent = '⭐ ' + punkte + ' Punkt' + (punkte === 1 ? '' : 'e');
+  el('dialekt-text').textContent = '„' + f.dialekt + '“';
+
+  const optEl = el('optionen');
+  optEl.innerHTML = '';
+  mische(f.optionen).forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'ch-btn ch-btn-sun opt';
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', () => antwort(name, b));
+    optEl.appendChild(b);
+  });
+
+  const fb = el('feedback');
+  fb.classList.add('hidden');
+  fb.classList.remove('ch-card-forest', 'ch-card-fire');
+
+  el('btn-hinweis').disabled = hinweisGenutzt;
+  el('btn-hinweis').textContent = hinweisGenutzt
+    ? '🤔 Hans hat schon geflüstert'
+    : '🤔 Hans flüstert (1× pro Runde)';
+}
+
+function antwort(name, button) {
+  if (beantwortet) return;
+  beantwortet = true;
+  const f = fragenRunde[idx];
+  const richtig = name === f.region;
+  if (richtig) punkte++;
+
+  el('punkte').textContent = '⭐ ' + punkte + ' Punkt' + (punkte === 1 ? '' : 'e');
+
+  el('optionen').querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === f.region) b.classList.add('opt-richtig');
+    else if (b === button) b.classList.add('opt-falsch');
+  });
+
+  const fb = el('feedback');
+  fb.classList.remove('hidden');
+  fb.classList.add(richtig ? 'ch-card-forest' : 'ch-card-fire');
+  el('feedback-bewertung').textContent = richtig
+    ? '✅ Genau! Das ist ' + f.region + ' ' + f.emoji
+    : '❌ Leider nicht! Richtig wäre: ' + f.region + ' ' + f.emoji;
+  el('feedback-uebersetzung').textContent = 'Hans übersetzt: ' + f.hochdeutsch;
+  el('feedback-erklaerung').textContent = f.erklaerung;
+  el('btn-weiter').textContent = (idx + 1 < fragenRunde.length) ? 'Weiter ➡️' : 'Zum Ergebnis 🎉';
+}
+
+function nutzeHinweis() {
+  if (hinweisGenutzt || beantwortet || !fragenRunde.length) return;
+  hinweisGenutzt = true;
+  const f = fragenRunde[idx];
+  const schaltflächen = Array.from(el('optionen').querySelectorAll('button')).filter(b => !b.disabled);
+  const falsch = mische(schaltflächen.filter(b => b.textContent !== f.region));
+  /* Zwei falsche deaktivieren – die richtige Antwort bleibt, plus eine Köder-Antwort */
+  falsch.slice(0, 2).forEach(b => {
+    b.disabled = true;
+    b.classList.add('opt-raus');
+  });
+  el('btn-hinweis').disabled = true;
+  el('btn-hinweis').textContent = '🤔 Hans hat schon geflüstert';
+}
+
+function weiter() {
+  if (!beantwortet) return;
+  idx++;
+  if (idx < fragenRunde.length) zeigeFrage();
+  else zeigeErgebnis();
+}
+
+function rangFuer(p) {
+  if (p === fragenRunde.length) return '🏆 Dialekt-Detektiv vom Dienst! Vom Allgäu bis Altona – du kennst jedes Gell, Ick und Moin!';
+  if (p >= 6) return '🥈 Stark! Fast ein echter Landsmann – beim nächsten Camping-Treffen darfst du die Würste ausgeben.';
+  if (p >= 4) return '🥉 Solide! Du hörst schon, aus welcher Ecke der Wind weht – solange es nicht regnet.';
+  return '⛺ Halblangsam, aber zeltfest! Hans erklärt dir den Rest am Lagerfeuer – und dann nochmal von vorn!';
+}
+
+function zeigeErgebnis() {
+  zeigePanel('ende');
+  el('ergebnis-punkte').textContent = 'Du hast ' + punkte + ' von ' + fragenRunde.length + ' Dialekten erkannt.';
+  el('ergebnis-rang').textContent = rangFuer(punkte);
+  el('ergebnis-hinweis').textContent = (punkte < fragenRunde.length
+    ? 'Tipps von Hans: „gell?“ ist schwäbisch, „Ick“ berlinerisch, „-li“ schweizerisch, „ens“ pfälzisch – und „Moin“ überall im Norden!'
+    : 'Hans ist sprachlos vor Freude. Einfach perfekt!');
+}
+
+/* ---------- Vorlesen (falls der Browser es kann) ---------- */
+const kannVorlesen = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+if (kannVorlesen) {
+  const b = el('btn-vorlesen');
+  b.hidden = false;
+  b.addEventListener('click', () => {
+    if (!fragenRunde.length) return;
+    const u = new SpeechSynthesisUtterance(fragenRunde[idx].dialekt);
+    u.lang = 'de-DE';
+    u.rate = 0.85; /* langsam – schließlich Dialekt! */
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- Events ---------- */
+el('btn-start').addEventListener('click', startQuiz);
+el('btn-weiter').addEventListener('click', weiter);
+el('btn-hinweis').addEventListener('click', nutzeHinweis);
+el('btn-nochmal').addEventListener('click', startQuiz);
+</script>
+</body>
+</html>

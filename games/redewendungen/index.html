@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Redewendungs-Quiz – Camper-Hans Edition</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Verrückte Redewendungen</h1>
+        <span class="kopf-unter">💬 Kuriositäten-Museum im Camper</span>
+      </div>
+    </header>
+
+    <!-- Start -->
+    <section id="panel-start" class="panel">
+      <div class="ch-card ch-card-sun">
+        <h2 class="ch-h2">Hans’ <em>Sprichwort-</em>Sammlung</h2>
+        <p class="ch-lead">Die deutsche Sprache ist ein einziges Kuriositäten-Kabinett: Da steppt der Bär, man hat Schwein, versteht nur Bahnhof – und manchmal soll einen sogar <em>der Blitz beim Scheißen treffen</em>. Hans hat die kuriosesten Redewendungen aufgesammelt und packt sie dir ins Zelt!</p>
+        <ul class="regeln">
+          <li>💬 <b>5 Fragen</b> zu Bedeutung und Herkunft verrückter deutscher Redewendungen.</li>
+          <li>📚 Nach jeder Antwort erklärt Hans die Geschichte dahinter – hier lernt man etwas!</li>
+          <li>🤔 <b>1&times; Hans-Flüsterhilfe</b> pro Runde: Er schmeißt zwei falsche Antworten raus.</li>
+          <li>🐻 Zum Schluss wartet eine Bonus-Frage für echte Sprach-Detektive …</li>
+        </ul>
+        <p class="ch-hand hinweis-hand">Sattel fest, Schuhwerk an – los geht die Sprach-Expedition!</p>
+        <button id="btn-start" class="ch-btn ch-btn-primary ch-btn-lg" type="button">💬 Sprach-Expedition starten!</button>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="panel-quiz" class="panel hidden">
+      <div class="quiz-kopf">
+        <span id="frage-nummer" class="ch-badge ch-badge-forest">Frage 1</span>
+        <span id="punkte" class="ch-badge ch-badge-sun">⭐ 0 Punkte</span>
+      </div>
+
+      <div class="ch-card ch-card-sky spruch-karte">
+        <p id="frage-text" class="frage-text"></p>
+        <p id="anzeige-text" class="anzeige"></p>
+      </div>
+
+      <div id="optionen" class="optionen"></div>
+
+      <button id="btn-hinweis" class="ch-btn ch-btn-ghost ch-btn-sm" type="button">🤔 Hans flüstert (1&times; pro Runde)</button>
+
+      <div id="feedback" class="ch-card feedback hidden">
+        <p id="feedback-bewertung" class="feedback-bewertung"></p>
+        <p id="feedback-erklaerung" class="feedback-erklaerung"></p>
+        <p id="feedback-hans" class="feedback-hans"></p>
+        <button id="btn-weiter" class="ch-btn ch-btn-primary" type="button">Weiter ➡️</button>
+      </div>
+    </section>
+
+    <!-- Ergebnis -->
+    <section id="panel-ende" class="panel hidden">
+      <div class="ch-card ch-card-forest">
+        <h2 class="ch-h2">Expedition <em>beendet!</em></h2>
+        <p id="ergebnis-punkte" class="ergebnis-punkte"></p>
+        <p id="ergebnis-rang" class="ch-hand ergebnis-rang"></p>
+        <p id="ergebnis-hinweis" class="ch-lead"></p>
+        <button id="btn-nochmal" class="ch-btn ch-btn-primary ch-btn-lg" type="button">Nochmal – von vorn!</button>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+/* ============================================================
+   Redewendungs-Quiz – Camper-Hans Edition
+   5 Fragen zu kuriosen deutschen Redewendungen: Bedeutung,
+   Herkunft und Geschichten dahinter.
+   ============================================================ */
+
+const FRAGEN = [
+  {
+    anzeige: "„Der Blitz soll dich beim Scheißen treffen!“",
+    frage: "Was ist das überhaupt?",
+    optionen: [
+      "Ein uralter, drastischer Fluch",
+      "Ein Trinkspruch unter Bergsteigern",
+      "Eine bergmännische Begrüßung",
+      "Der Titel eines alten Volkslieds"
+    ],
+    richtig: "Ein uralter, drastischer Fluch",
+    erklaerung: "Ein drastischer Verwünschungs-Schwur aus alter Zeit: Beim Notgeschäft auf freiem Feld war man völlig ungeschützt – genau dort sollte einen der Blitz erwischen. Klingt heute urkomisch, war aber toternst gemeint. Gott sei Dank nehmen Blitze keine Aufträge an. 😉",
+    hans: "Hans sagt: Am Lagerfeuer flucht man moderat – lieber Holz hacken statt wettern!"
+  },
+  {
+    anzeige: "„Du hast wohl Schwein gehabt!“",
+    frage: "Woher kommt die Redewendung?",
+    optionen: [
+      "Vom Schützenfest: Der schlechteste Schütze bekam die Sau als Spottpreis",
+      "Von Bauern, deren Schweine Gold im Acker fanden",
+      "Vom ersten Lottoschein, der „Glücksschwein“ hieß",
+      "Von einem Zirkusschwein, das immer gewann"
+    ],
+    richtig: "Vom Schützenfest: Der schlechteste Schütze bekam die Sau als Spottpreis",
+    erklaerung: "Auf mittelalterlichen Schützenfesten bekam der schlechteste Schütze als Trost- und Spottpreis eine lebende Sau. Pech beim Schießen – aber ein ganzes Schwein als Beute! Deshalb heißt „Schwein gehabt“ bis heute: Glück im Unglück, ein fetter Zufallstreffer. 🐷",
+    hans: "Hans sagt: Wer beim Grillen das letzte Würstchen abbekommt, hatte auch Schwein!"
+  },
+  {
+    anzeige: "„Ich verstehe nur Bahnhof.“",
+    frage: "Wie ist die Redewendung entstanden?",
+    optionen: [
+      "Kriegsmüde Soldaten im Ersten Weltkrieg wollten nur noch heim zum Bahnhof",
+      "Eisenbahner benutzten sie als Geheimcode unter sich",
+      "Der erste deutsche Radiomoderator stotterte dauernd",
+      "Reisende verstanden die Lautsprecherdurchsagen im Hauptbahnhof nicht"
+    ],
+    richtig: "Kriegsmüde Soldaten im Ersten Weltkrieg wollten nur noch heim zum Bahnhof",
+    erklaerung: "Im Ersten Weltkrieg waren Soldaten so kriegsmüde, dass sie auf Befehle nur noch genervt antworteten: „Ich versteh’ nur Bahnhof“ – gemeint war: Ich will nach Hause, ab zum Bahnhof! Heute sagt man es, wenn man gar nichts versteht. 🚂",
+    hans: "Hans sagt: Beim Rückwärts-Einparken des Campers versteht er auch nur Bahnhof."
+  },
+  {
+    anzeige: "„Hast du Tomaten auf den Augen?!“",
+    frage: "Was bedeutet das?",
+    optionen: [
+      "Etwas Offensichtliches einfach übersehen",
+      "Vor Müdigkeit kaum noch wach sein",
+      "Rot anlaufen vor Aufregung",
+      "Um Tränen kämpfen müssen"
+    ],
+    richtig: "Etwas Offensichtliches einfach übersehen",
+    erklaerung: "Tomaten auf den Augen haben heißt: Man übersieht etwas, das direkt vor der Nase liegt. Warum ausgerechnet Tomaten? Vermutlich, weil sie groß, rot und auffällig sind – und trotzdem „nicht gesehen“ werden. Verwandter Ausruf: „Du stehst ja auf dem Schlauch!“ 🍅",
+    hans: "Hans sagt: Wer die Marshmallows direkt neben dem Feuer vergisst, hat ganz klar Tomaten auf den Augen!"
+  },
+  {
+    anzeige: "🐻 💃 🎉",
+    frage: "Bonus-Frage für Sprach-Detektive: Welche Redewendung versteckt sich hinter den Emojis?",
+    optionen: [
+      "Da steppt der Bär",
+      "Jetzt geht’s um die Wurst",
+      "Den Vogel abschießen",
+      "Auf den Hund kommen"
+    ],
+    richtig: "Da steppt der Bär",
+    erklaerung: "„Da steppt der Bär“ heißt: Hier wird ausgelassen gefeiert, hier ist richtig was los! Der Ursprung: Tanzende Bären auf Jahrmärkten und im Zirkus – wo der Bär „stept“, ist die Party garantiert. 🐻",
+    hans: "Hans sagt: Im Camper steppt der Bär, sobald das erste Stockbrot überm Feuer ist!"
+  }
+];
+
+let idx = 0, punkte = 0, hinweisGenutzt = false, beantwortet = false;
+
+const panelStart = document.getElementById('panel-start');
+const panelQuiz = document.getElementById('panel-quiz');
+const panelEnde = document.getElementById('panel-ende');
+
+/* ---------- Helfer ---------- */
+function mische(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function zeigePanel(name) {
+  panelStart.classList.toggle('hidden', name !== 'start');
+  panelQuiz.classList.toggle('hidden', name !== 'quiz');
+  panelEnde.classList.toggle('hidden', name !== 'ende');
+}
+
+function el(id) { return document.getElementById(id); }
+
+/* ---------- Ablauf ---------- */
+function startQuiz() {
+  idx = 0;
+  punkte = 0;
+  hinweisGenutzt = false;
+  zeigePanel('quiz');
+  zeigeFrage();
+}
+
+function zeigeFrage() {
+  beantwortet = false;
+  const f = FRAGEN[idx];
+  el('frage-nummer').textContent = 'Frage ' + (idx + 1) + ' von ' + FRAGEN.length;
+  el('punkte').textContent = '⭐ ' + punkte + ' Punkt' + (punkte === 1 ? '' : 'e');
+  el('frage-text').textContent = f.frage;
+  el('anzeige-text').textContent = f.anzeige;
+
+  const optEl = el('optionen');
+  optEl.innerHTML = '';
+  mische(f.optionen).forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'ch-btn ch-btn-sun opt';
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', () => antwort(name, b));
+    optEl.appendChild(b);
+  });
+
+  const fb = el('feedback');
+  fb.classList.add('hidden');
+  fb.classList.remove('ch-card-forest', 'ch-card-fire');
+
+  el('btn-hinweis').disabled = hinweisGenutzt;
+  el('btn-hinweis').textContent = hinweisGenutzt
+    ? '🤔 Hans hat schon geflüstert'
+    : '🤔 Hans flüstert (1× pro Runde)';
+}
+
+function antwort(name, button) {
+  if (beantwortet) return;
+  beantwortet = true;
+  const f = FRAGEN[idx];
+  const richtig = name === f.richtig;
+  if (richtig) punkte++;
+
+  el('punkte').textContent = '⭐ ' + punkte + ' Punkt' + (punkte === 1 ? '' : 'e');
+
+  el('optionen').querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === f.richtig) b.classList.add('opt-richtig');
+    else if (b === button) b.classList.add('opt-falsch');
+  });
+
+  const fb = el('feedback');
+  fb.classList.remove('hidden');
+  fb.classList.add(richtig ? 'ch-card-forest' : 'ch-card-fire');
+  el('feedback-bewertung').textContent = richtig
+    ? '✅ Richtig! „' + f.richtig + '“'
+    : '❌ Leider daneben! Richtig ist: „' + f.richtig + '“';
+  el('feedback-erklaerung').textContent = f.erklaerung;
+  el('feedback-hans').textContent = f.hans;
+  el('btn-weiter').textContent = (idx + 1 < FRAGEN.length) ? 'Weiter ➡️' : 'Zum Ergebnis 🎉';
+}
+
+function nutzeHinweis() {
+  if (hinweisGenutzt || beantwortet) return;
+  hinweisGenutzt = true;
+  const f = FRAGEN[idx];
+  const schaltflächen = Array.from(el('optionen').querySelectorAll('button')).filter(b => !b.disabled);
+  const falsch = mische(schaltflächen.filter(b => b.textContent !== f.richtig));
+  falsch.slice(0, 2).forEach(b => {
+    b.disabled = true;
+    b.classList.add('opt-raus');
+  });
+  el('btn-hinweis').disabled = true;
+  el('btn-hinweis').textContent = '🤔 Hans hat schon geflüstert';
+}
+
+function weiter() {
+  if (!beantwortet) return;
+  idx++;
+  if (idx < FRAGEN.length) zeigeFrage();
+  else zeigeErgebnis();
+}
+
+function rangFuer(p) {
+  if (p === FRAGEN.length) return '🏆 Sprichwort-Sammler vom Dienst! Du kennst die kuriosesten Ecken der deutschen Sprache – Respekt, Alter Schwager!';
+  if (p === 4) return '🥈 Fast perfekt! Nur eine Redewendung hat sich im Wald verlaufen.';
+  if (p === 3) return '🥉 Solide! Du bist sprichwörtlich auf dem Weg – Halblang, kleiner Camper.';
+  return '⛺ Noch nicht ganz wach? Vielleicht hast du Tomaten auf den Augen – am besten gleich nochmal versuchen!';
+}
+
+function zeigeErgebnis() {
+  zeigePanel('ende');
+  el('ergebnis-punkte').textContent = 'Du hast ' + punkte + ' von ' + FRAGEN.length + ' Redewendungen geknackt.';
+  el('ergebnis-rang').textContent = rangFuer(punkte);
+  el('ergebnis-hinweis').textContent = (punkte < FRAGEN.length
+    ? 'Merksatz von Hans: „Schwein gehabt“ heißt Glück im Unglück, „nur Bahnhof verstehen“ heißt gar nichts verstehen – und den Blitz-Fluch spricht man besser nie laut aus. 😄'
+    : 'Hans ist sprachlos vor Freude. Absolute Sprach-Knappheit – äh, Sprach-Meisterschaft!');
+}
+
+/* ---------- Events ---------- */
+el('btn-start').addEventListener('click', startQuiz);
+el('btn-weiter').addEventListener('click', weiter);
+el('btn-hinweis').addEventListener('click', nutzeHinweis);
+el('btn-nochmal').addEventListener('click', startQuiz);
+</script>
+</body>
+</html>

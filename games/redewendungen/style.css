@@ -1,0 +1,83 @@
+/* Redewendungs-Quiz – Camper-Hans Edition */
+
+.hidden { display: none; }
+
+.spiel-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: var(--ch-space-md) var(--ch-space-sm) var(--ch-space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-sm);
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-sm);
+  text-align: center;
+}
+.kopf-titel { flex: 1; }
+.kopf-titel .ch-h1 { margin: 0; font-size: clamp(1.6rem, 4.2vw, 2.4rem); }
+.kopf-unter {
+  font-family: var(--ch-font-hand);
+  font-size: 1.2rem;
+  color: var(--ch-wood);
+}
+.ch-sticker-klein img { height: 56px; width: auto; }
+
+.regeln {
+  margin: var(--ch-space-xs) 0;
+  padding-left: 1.2em;
+  color: var(--ch-night);
+  display: grid;
+  gap: var(--ch-space-2xs);
+}
+.hinweis-hand { font-size: 1.3rem; color: var(--ch-campfire-dark); }
+
+.quiz-kopf {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ch-space-xs);
+}
+
+.spruch-karte { text-align: center; }
+.frage-text {
+  font-family: var(--ch-font-hand);
+  color: var(--ch-wood-dark);
+  margin-bottom: var(--ch-space-2xs);
+  font-size: 1.15rem;
+}
+.anzeige {
+  font-family: var(--ch-font-hand);
+  font-size: clamp(1.5rem, 4.5vw, 2.1rem);
+  color: var(--ch-night);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.optionen {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ch-space-2xs);
+}
+.opt { min-height: 52px; font-size: 1rem; text-align: left; }
+.opt-richtig { background: var(--ch-forest) !important; color: #fff !important; }
+.opt-falsch  { background: var(--ch-campfire) !important; color: #fff !important; }
+.opt-raus    { opacity: 0.35; text-decoration: line-through; }
+
+.feedback { text-align: left; }
+.feedback-bewertung { font-weight: bold; margin: 0 0 var(--ch-space-2xs); font-size: 1.05rem; }
+.feedback-erklaerung { margin: 0 0 var(--ch-space-2xs); font-size: 0.95rem; }
+.feedback-hans {
+  font-family: var(--ch-font-hand);
+  font-size: 1.15rem;
+  color: var(--ch-wood-dark);
+  margin: 0 0 var(--ch-space-sm);
+}
+
+.ergebnis-punkte { font-size: 1.25rem; font-weight: bold; }
+.ergebnis-rang { font-size: 1.5rem; color: var(--ch-campfire-dark); }
+
+#panel-ende { text-align: center; }
+#panel-ende .ch-btn { margin-top: var(--ch-space-xs); }
