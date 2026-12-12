@@ -1,8 +1,8 @@
-/* Integrations-Test: komplette Spielrunden mit Zufallswürfeln durchspielen
+/* Integrations-Test: komplette 2-Spieler-Partien mit Zufallswürfeln
    Aufruf: node test-runde.js
-   Führt mehrere komplette Partien (Mensch mit Zufallsentscheidungen gegen
-   Bots) durch und prüft, dass das Spiel immer regulär endet – ohne
-   steckenzubleiben oder zu crashen. */
+   Spielt mehrere komplette Partien (beide Spieler mit Zufallsentscheidungen)
+   durch und prüft, dass jede regulär endet – ohne zu crashen oder
+   steckenzubleiben. */
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -34,6 +34,7 @@ function makeEl(tag) {
     children: [],
     className: "",
     textContent: "",
+    value: "",
     disabled: false,
     hidden: false,
     type: "",
@@ -70,41 +71,53 @@ const ctx = vm.createContext(sandbox);
 vm.runInContext(m[1], ctx, { filename: "monopolycamperhans-runde.js" });
 
 const api = vm.runInContext(`({
-  initSpiel, ziehe, kaufe, lehneKaufAb, karteWeiter, zugBeenden, getState
+  initSpiel, ziehe, kaufe, lehneKaufAb, karteWeiter, zugBeenden, getState,
+  baueFeld, buildbar
 })`, ctx);
 
 /* ---------- komplette Partien spielen ---------- */
 const MAX_SCHRITTE = 6000;
 
-function spielePartie(botAnzahl, nr) {
-  api.initSpiel(botAnzahl);
+function spielePartie(nr) {
+  documentStub.getElementById("name-1"); // Stubs für die Namensfelder anlegen
+  documentStub.getElementById("name-2");
+  els["name-1"].value = "Camper";
+  els["name-2"].value = "Rentier";
+  api.initSpiel();
   let schritte = 0;
   while (schritte < MAX_SCHRITTE) {
     const st = api.getState();
     if (st.phase === "ende") return schritte;
     switch (st.phase) {
-      case "bereit":  api.ziehe(); break;
-      case "kauf":   Math.random() < 0.85 ? api.kaufe() : api.lehneKaufAb(); break;
-      case "karte":  api.karteWeiter(); break;
-      case "zugende": api.zugBeenden(); break;
+      case "bereit":   api.ziehe(); break;
+      case "kauf":    Math.random() < 0.85 ? api.kaufe() : api.lehneKaufAb(); break;
+      case "karte":    api.karteWeiter(); break;
+      case "zugende": {
+        // ab und zu bauen, wenn möglich
+        for (let i = 0; i < 16 && Math.random() < 0.5; i++) {
+          if (api.buildbar(i, st.aktiver)) api.baueFeld(i);
+        }
+        api.zugBeenden();
+        break;
+      }
       default: return -1; // unbekannte Phase = hängen geblieben
     }
     schritte++;
   }
-  return -2; // Runde-Kappe gegriffen, aber Spiel lief nicht zu Ende? (RUNDEN-Kappe müsste greifen)
+  return -2; // nicht regulär beendet
 }
 
 console.log("Komplette Partien:");
-[1, 2, 3, 2, 3].forEach((bots, i) => {
-  const ergebnis = spielePartie(bots, i + 1);
+for (let i = 1; i <= 5; i++) {
+  const ergebnis = spielePartie(i);
   const st = api.getState();
-  const sieger = vm.runInContext("SPIELER.filter(s => !s.pleite).map(s => s.name)", ctx);
   if (ergebnis >= 0) {
-    pruefe(true, `Partie ${i + 1} (${bots} Bot(s)) endete regulär nach ${ergebnis} Aktionen in Runde ${st.RUNDEN} – Sieger-Feld: ${sieger.join(", ")}`);
+    const stand = vm.runInContext("SPIELER.map(s => s.name + ': ' + s.geld + (s.pleite ? ' (pleite)' : ''))", ctx);
+    pruefe(true, `Partie ${i} endete regulär nach ${ergebnis} Aktionen in Runde ${st.RUNDEN} – ${stand.join(" · ")}`);
   } else {
-    pruefe(false, `Partie ${i + 1} (${bots} Bot(s)) ist hängen geblieben (Code ${ergebnis})`);
+    pruefe(false, `Partie ${i} ist hängen geblieben (Code ${ergebnis})`);
   }
-});
+}
 
 /* ---------- Ergebnis ---------- */
 console.log(fehler === 0 ? "\nAlle Runden-Tests bestanden ✅" : "\n" + fehler + " Runden-Test(s) fehlgeschlagen ❌");

@@ -15,27 +15,27 @@
       <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
       <div class="kopf-titel">
         <h1 class="ch-h1">Weihnachts-Monopoly</h1>
-        <span class="kopf-unter">🎩 Die Camper-Hans-Edition – Los geht’s am Lagerfeuer!</span>
+        <span class="kopf-unter">🎩 Die Camper-Hans-Edition für 2 Spieler!</span>
       </div>
     </header>
 
     <!-- Start -->
     <section id="panel-start" class="panel">
       <div class="ch-card ch-card-sun">
-        <h2 class="ch-h2">Kauf dir den <em>Weihnachtsmarkt!</em></h2>
-        <p class="ch-lead">Monopoly mit Camper Hans: Kaufe Plätzchenplätze, Glühweinbuden und Camping-Wiesen, baue Tannen 🎄 und Hütten 🏕️ – und ruiniere deine Gegner mit saftigen Mieten. Derjenige, der als Letzter Taler hat, gewinnt!</p>
+        <h2 class="ch-h2">Wer spielt <em>gegeneinander?</em></h2>
+        <p class="ch-lead">Kompaktes Monopoly mit Camper Hans: Kaufen, Tannen 🎄 und Hütten 🏕️ bauen, saftige Mieten kassieren – und der andere zahlt! Wer pleite ist, verliert.</p>
         <ul class="regeln">
-          <li>🎲 Würfle mit deinem Camper 🚐 um das Brett – über LOS gibt es <b>200 Taler Gehalt</b>.</li>
-          <li>🎄 Wer eine komplette Farb-Gruppe besitzt, darf <b>Tannen</b> bauen (5 Tannen = <b>Hütte</b>) – die Miete schnellt in die Höhe!</li>
-          <li>🎁 Ereignis- ❄️ und Gemeinschaftskarten 🎁 überraschen dich – mal gut, mal gemein.</li>
-          <li>⛺ Im Auszeit-Zelt musst du Pasch würfeln oder 50 Taler Kaution zahlen.</li>
+          <li>🎲 Abwechselnd würfeln – über LOS gibt es <b>200 Taler Gehalt</b>.</li>
+          <li>🎄 Wer eine komplette Farb-Gruppe besitzt, darf <b>Tannen</b> bauen (5. Stufe = <b>Hütte</b>) – die Miete schnellt nach oben!</li>
+          <li>🎁 Ereignis- ❄️ und Gemeinschaftskarten 🎁 überraschen – mal gut, mal gemein.</li>
+          <li>⛺ Im Auszeit-Zelt hilft nur Pasch würfeln oder 50 Taler Kaution.</li>
         </ul>
-        <p class="ch-hand hinweis-hand">Wie viele Gegner trauen sich gegen dich?</p>
-        <div class="start-buttons">
-          <button id="btn-start-1" class="ch-btn ch-btn-primary" type="button">🦌 1 Gegner</button>
-          <button id="btn-start-2" class="ch-btn ch-btn-primary" type="button">🦌⛄ 2 Gegner</button>
-          <button id="btn-start-3" class="ch-btn ch-btn-primary" type="button">🦌⛄🐧 3 Gegner</button>
+        <div class="start-form">
+          <label class="start-label rot">🚐 <b>Spieler 1:</b> <input id="name-1" type="text" maxlength="14" value="Spieler 1"></label>
+          <label class="start-label blau">🦌 <b>Spieler 2:</b> <input id="name-2" type="text" maxlength="14" value="Spieler 2"></label>
         </div>
+        <p class="ch-hand hinweis-hand">Namen eintragen – dann lehnt euch gemütlich zurück!</p>
+        <button id="btn-start" class="ch-btn ch-btn-primary ch-btn-lg" type="button">🎲 Spiel starten!</button>
       </div>
     </section>
 
@@ -69,7 +69,7 @@
             <div id="log" class="log"></div>
           </div>
 
-          <p class="legende">🎄 = Tanne (Haus) &nbsp;·&nbsp; 🏕️ = Hütte (Hotel) &nbsp;·&nbsp; Los = +200 Taler</p>
+          <p class="legende">🎄 = Tanne · 🏕️ = Hütte · Los = +200 Taler</p>
         </div>
 
       </div>
@@ -99,63 +99,34 @@
 <script>
 /* ============================================================
    Weihnachts-Monopoly – Camper Hans Edition
-   Klassisches Monopoly: 40 Felder, Würfeln, Kaufen, Mieten,
-   Tannen & Hütten, Karten, Auszeit-Zelt, Bot-Gegner.
+   Kompakte 2-Spieler-Edition: 16 Felder (5×5-Brett), Würfeln,
+   Kaufen, Mieten, Tannen & Hütten, Karten, Auszeit-Zelt.
    ============================================================ */
 
-/* ---------- Spielfeld ---------- */
+/* ---------- Spielfeld (16 Felder, im Uhrzeigersinn) ---------- */
 const GRUPPEN = [
-  { farbe: '#8a5a2b', haus: 50 },   // Braunecke
-  { farbe: '#7ec8e3', haus: 50 },   // Himmelblau
-  { farbe: '#d63384', haus: 100 },  // Rosa
-  { farbe: '#f39c12', haus: 100 },  // Orange
-  { farbe: '#d32f2f', haus: 150 },  // Rot
-  { farbe: '#e6b800', haus: 150 },  // Gelb
-  { farbe: '#27ae60', haus: 200 },  // Grün
+  { farbe: '#8a5a2b', haus: 50 },   // Braun
+  { farbe: '#d32f2f', haus: 100 },  // Rot
   { farbe: '#1a56c4', haus: 200 }   // Dunkelblau
 ];
 
 const FELDER = [
-  { t:'los',        name:'LOS', icon:'🔥' },
-  { t:'str',        name:'Tannenallee',        p:60,  g:0, m:[2,10,30,90,160,250] },
-  { t:'gemeinschaft', name:'Gemeinschaft', icon:'🎁' },
-  { t:'str',        name:'Lichterweg',        p:60,  g:0, m:[4,20,60,180,320,450] },
-  { t:'steuer',     name:'Keksdosen-Steuer',  betrag:100 },
-  { t:'bahn',       name:'Hans’ Werkstatt',   p:200 },
-  { t:'str',        name:'Maronenweg',        p:100, g:1, m:[6,30,90,270,400,550] },
-  { t:'ereignis',   name:'Ereignis', icon:'❄️' },
-  { t:'str',        name:'Zimtstraße',        p:100, g:1, m:[6,30,90,270,400,550] },
-  { t:'str',        name:'Plätzchenplatz',    p:120, g:1, m:[8,40,100,300,450,600] },
-  { t:'auszeit',    name:'Auszeit-Zelt', icon:'⛺' },
-  { t:'str',        name:'Pfefferkuchengasse', p:140, g:2, m:[10,50,150,450,625,750] },
-  { t:'werk',       name:'Stromanschluss',   p:150 },
-  { t:'str',        name:'Kerzenweg',        p:140, g:2, m:[10,50,150,450,625,750] },
-  { t:'str',        name:'Sternchenstraße',  p:160, g:2, m:[12,60,180,500,700,900] },
-  { t:'bahn',       name:'Skilift',          p:200 },
-  { t:'str',        name:'Rentier-Rast',     p:180, g:3, m:[14,70,200,550,750,950] },
-  { t:'gemeinschaft', name:'Gemeinschaft', icon:'🎁' },
-  { t:'str',        name:'Iglu-Allee',       p:180, g:3, m:[14,70,200,550,750,950] },
-  { t:'str',        name:'Kakao-Gasse',      p:200, g:3, m:[16,80,220,600,800,1000] },
-  { t:'rast',       name:'Rastplatz', icon:'🅿️' },
-  { t:'str',        name:'Weihnachtsmarkt',  p:220, g:4, m:[18,90,270,640,870,1050] },
-  { t:'ereignis',   name:'Ereignis', icon:'❄️' },
-  { t:'str',        name:'Glühweinbude',     p:220, g:4, m:[18,90,270,640,870,1050] },
-  { t:'str',        name:'Bratwurstplatz',   p:240, g:4, m:[20,100,300,720,900,1100] },
-  { t:'bahn',       name:'Wanderparkplatz',  p:200 },
-  { t:'str',        name:'Lagerfeuer-Lichtung', p:260, g:5, m:[22,110,330,800,990,1270] },
-  { t:'str',        name:'Sternenhain',      p:260, g:5, m:[22,110,330,800,990,1270] },
-  { t:'werk',       name:'WLAN & Dusche',    p:150 },
-  { t:'str',        name:'Moschito-Sumpf',   p:280, g:5, m:[24,120,360,850,1025,1400] },
-  { t:'gefaengnis', name:'Zurück ins Zelt!', icon:'🚨' },
-  { t:'str',        name:'Almhütten-Weg',    p:300, g:6, m:[26,130,390,900,1100,1450] },
-  { t:'str',        name:'Edelweiß-Hang',    p:300, g:6, m:[26,130,390,900,1100,1450] },
-  { t:'gemeinschaft', name:'Gemeinschaft', icon:'🎁' },
-  { t:'str',        name:'Gipfelblick',      p:320, g:6, m:[28,150,450,1000,1200,1500] },
-  { t:'bahn',       name:'Rasthof Nordpol',  p:200 },
-  { t:'ereignis',   name:'Ereignis', icon:'❄️' },
-  { t:'str',        name:'Silvester-Boulevard', p:350, g:7, m:[35,175,500,1100,1300,1650] },
-  { t:'steuer',     name:'Zoll: Lebkuchen',  betrag:100 },
-  { t:'str',        name:'Hans’ Traumcamping-Platz', p:400, g:7, m:[50,200,600,1400,1700,2000] }
+  { t:'los',          name:'LOS', icon:'🔥' },                                    // 0
+  { t:'str',          name:'Tannenallee',       p:60,  g:0, m:[4,20,60,180,320,450] },      // 1
+  { t:'ereignis',     name:'Ereignis', icon:'❄️' },                                // 2
+  { t:'str',          name:'Lichterweg',       p:60,  g:0, m:[4,20,60,180,320,450] },      // 3
+  { t:'auszeit',      name:'Auszeit-Zelt', icon:'⛺' },                               // 4 (Gefängnis)
+  { t:'str',          name:'Glühweinbude',     p:120, g:1, m:[8,40,100,300,450,600] },     // 5
+  { t:'bahn',         name:'Hans’ Werkstatt',  p:150 },                                // 6
+  { t:'str',          name:'Weihnachtsmarkt',  p:140, g:1, m:[10,50,150,450,625,750] },    // 7
+  { t:'rast',         name:'Rastplatz', icon:'🅿️' },                                  // 8
+  { t:'bahn',         name:'Skilift',          p:150 },                                // 9
+  { t:'str',          name:'Silvester-Boulevard', p:250, g:2, m:[26,130,390,900,1100,1450] }, // 10
+  { t:'gemeinschaft', name:'Gemeinschaft', icon:'🎁' },                              // 11
+  { t:'gefaengnis',   name:'Zurück ins Zelt!', icon:'🚨' },                           // 12
+  { t:'str',          name:'Hans’ Traumcamping-Platz', p:320, g:2, m:[50,200,600,1400,1700,2000] }, // 13
+  { t:'steuer',       name:'Keksdosen-Steuer', betrag:100 },                          // 14
+  { t:'steuer',       name:'Zoll: Lebkuchen', betrag:100 }                            // 15
 ];
 
 /* ---------- Karten ---------- */
@@ -167,7 +138,7 @@ const EREIGNIS = [
   { text:'Hans nimmt dich auf die Ladefläche mit: Rücke vor bis Hans’ Werkstatt.',
     aktion: s => { geheZuBahn(s); feldErgebnis(); } },
   { text:'Rudi Rentier zieht dich den Hang hinauf: Rücke vor bis zum Skilift.',
-    aktion: s => { geheZu(s, 15); feldErgebnis(); } },
+    aktion: s => { geheZuName(s, 'Skilift'); feldErgebnis(); } },
   { text:'Dem Weihnachtsmann ist der Schlitten kaputtgegangen – du hilfst beim Verladen: +150 Taler.',
     aktion: s => { s.geld += 150; } },
   { text:'Falsch geparkt! Der Camper steht mitten auf dem Weihnachtsmarkt: Gehe direkt ins Auszeit-Zelt – ohne Gehalt!',
@@ -179,12 +150,12 @@ const EREIGNIS = [
   { text:'Gemütlich zurück: Der Duft von Glühwein lockt dich bis LOS.',
     aktion: s => { geheZu(s, 0); feldErgebnis(); } },
   { text:'Glühwein-Notstand! Eile vor zur Glühweinbude!',
-    aktion: s => { geheZu(s, 22); feldErgebnis(); } }
+    aktion: s => { geheZuName(s, 'Glühweinbude'); feldErgebnis(); } }
 ];
 
 const GEMEINSCHAFT = [
   { text:'Erstes Weihnachtsgeld von Oma: +100 Taler.', aktion: s => { s.geld += 100; } },
-  { text:'Geburtstag im Zelt! Jeder Spieler schenkt dir 20 Taler.', aktion: s => { vonAllen(s, 20); } },
+  { text:'Geburtstag im Zelt! Der andere Spieler schenkt dir 20 Taler.', aktion: s => { vonAllen(s, 20); } },
   { text:'Ski-Kurs für Anfänger: Zahle 150 Taler.', aktion: s => { zahle(s, 150); } },
   { text:'Du erbst den berühmten Keksdosen-Bestand: +100 Taler.', aktion: s => { s.geld += 100; } },
   { text:'Zweiter Platz beim Iglu-Bau-Wettbewerb: +10 Taler.', aktion: s => { s.geld += 10; } },
@@ -195,14 +166,14 @@ const GEMEINSCHAFT = [
   { text:'Alle zieht es zum Weihnachtsmarkt: Rücke vor bis LOS.', aktion: s => { geheZu(s, 0); feldErgebnis(); } }
 ];
 
-const BOTS = [
-  { name: 'Rudi Rentier', emoji: '🦌', farbe: '#1565c0' },
-  { name: 'Frosty',       emoji: '⛄', farbe: '#2e7d32' },
-  { name: 'Pingu',        emoji: '🐧', farbe: '#f9a825' }
+const FIGUREN = [
+  { name: 'Spieler 1', emoji: '🚐', farbe: '#d32f2f' },
+  { name: 'Spieler 2', emoji: '🦌', farbe: '#1565c0' }
 ];
-const MENSCH = { name: 'Du', emoji: '🚐', farbe: '#d32f2f' };
 const WUERFEL = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-const MAX_RUNDEN = 60;
+const START_GELD = 1500;
+const MAX_RUNDEN = 30;
+const ZELT_POS = 4;
 
 /* ---------- Zustand ---------- */
 let SPIELER = [];
@@ -214,7 +185,6 @@ let doppel = false;
 let aktuelleKarte = null;
 let LOG = [];
 let RUNDEN = 1;
-let botAnzahl = 2;
 
 const panelStart = document.getElementById('panel-start');
 const panelSpiel = document.getElementById('panel-spiel');
@@ -246,17 +216,24 @@ function zeigePanel(name) {
 }
 
 function getState() {
-  return { aktiver, phase, doppel, paschZaehler, RUNDEN, botAnzahl };
+  return { aktiver, phase, doppel, paschZaehler, RUNDEN };
 }
 
 /* ---------- Spielstart ---------- */
-function initSpiel(anzBots) {
-  botAnzahl = anzBots;
-  SPIELER = [{ id: 0, name: MENSCH.name, emoji: MENSCH.emoji, farbe: MENSCH.farbe, geld: 1500, pos: 0, auszeit: false, auszeitRunden: 0, pleite: false, istBot: false }];
-  for (let i = 0; i < anzBots; i++) {
-    const b = BOTS[i];
-    SPIELER.push({ id: i + 1, name: b.name, emoji: b.emoji, farbe: b.farbe, geld: 1500, pos: 0, auszeit: false, auszeitRunden: 0, pleite: false, istBot: true });
-  }
+function initSpiel() {
+  const name1 = (el('name-1').value || '').trim() || FIGUREN[0].name;
+  const name2 = (el('name-2').value || '').trim() || FIGUREN[1].name;
+  SPIELER = FIGUREN.map((fig, i) => ({
+    id: i,
+    name: i === 0 ? name1 : name2,
+    emoji: fig.emoji,
+    farbe: fig.farbe,
+    geld: START_GELD,
+    pos: 0,
+    auszeit: false,
+    auszeitRunden: 0,
+    pleite: false
+  }));
   FELDER.forEach(f => { f.besitzer = null; f.tannen = 0; });
   aktiver = 0;
   phase = 'bereit';
@@ -266,46 +243,50 @@ function initSpiel(anzBots) {
   aktuelleKarte = null;
   LOG = [];
   RUNDEN = 1;
-  log('🔥 Alle starten am Lagerfeuer mit 1.500 Talern. Auf gutes Gelingen!');
+  log(`🔥 ${SPIELER[0].name} (🚐) gegen ${SPIELER[1].name} (🦌) – jeder startet mit ${fmt(START_GELD)} Talern. Auf gutes Gelingen!`);
   zeigePanel('spiel');
   versteckeModal();
   renderAlles();
-  planBotZug();
 }
 
 /* ---------- Bewegung ---------- */
 function bewegeUm(s, augen) {
   const alt = s.pos;
-  s.pos = (s.pos + augen) % 40;
-  if (alt + augen >= 40) {
+  s.pos = (s.pos + augen) % FELDER.length;
+  if (alt + augen >= FELDER.length) {
     s.geld += 200;
     log(`${s.emoji} ${s.name} passiert LOS und sammelt 200 Taler. 🔥`);
   }
 }
 
 function geheZu(s, ziel) {
-  if (ziel <= s.pos && ziel !== s.pos) {
+  if (ziel < s.pos) {
     s.geld += 200;
     log(`${s.emoji} ${s.name} passiert LOS und sammelt 200 Taler. 🔥`);
   }
   s.pos = ziel;
 }
 
+function geheZuName(s, feldname) {
+  const idx = FELDER.findIndex(f => f.name === feldname);
+  if (idx >= 0) geheZu(s, idx);
+}
+
 function geheZurueck(s, felder) {
-  s.pos = (s.pos - felder + 40) % 40;
+  s.pos = (s.pos - felder + FELDER.length) % FELDER.length;
 }
 
 function geheZuBahn(s) {
   let ziel = s.pos;
-  for (let i = 1; i <= 40; i++) {
-    const kandidat = (s.pos + i) % 40;
+  for (let i = 1; i <= FELDER.length; i++) {
+    const kandidat = (s.pos + i) % FELDER.length;
     if (FELDER[kandidat].t === 'bahn') { ziel = kandidat; break; }
   }
   geheZu(s, ziel);
 }
 
 function geheInsZelt(s) {
-  s.pos = 10;
+  s.pos = ZELT_POS;
   s.auszeit = true;
   s.auszeitRunden = 0;
   doppel = false;
@@ -321,10 +302,6 @@ function gruppeKomplett(spielerIdx, g) {
 function mieteFuer(feldIdx, wurfSumme) {
   const f = FELDER[feldIdx];
   if (f.besitzer == null) return 0;
-  if (f.t === 'werk') {
-    const anzahl = FELDER.filter(x => x.t === 'werk' && x.besitzer === f.besitzer).length;
-    return (anzahl === 2 ? 10 : 4) * wurfSumme;
-  }
   if (f.t === 'bahn') {
     const anzahl = FELDER.filter(x => x.t === 'bahn' && x.besitzer === f.besitzer).length;
     return 25 * Math.pow(2, anzahl - 1);
@@ -345,7 +322,7 @@ function zahle(s, betrag, empfaenger) {
     if (empfaenger != null) SPIELER[empfaenger].geld += rest;
     s.pleite = true;
     FELDER.forEach(f => { if (f.besitzer === s.id) { f.besitzer = null; f.tannen = 0; } });
-    log(`${s.emoji} ${s.name} ist pleite! Der Camper muss verkauft werden … 😢`);
+    log(`${s.emoji} ${s.name} kann nicht zahlen und ist pleite! Der Camper muss verkauft werden … 😢`);
     pruefeEnde();
   } else {
     s.geld -= betrag;
@@ -421,14 +398,9 @@ function feldErgebnis() {
   switch (f.t) {
     case 'str':
     case 'bahn':
-    case 'werk':
       if (f.besitzer == null) {
-        if (s.istBot) {
-          if (botKauft(s, f)) { kaufe(); } else { phase = 'zugende'; }
-        } else {
-          phase = 'kauf';
-          zeigeKaufModal(f);
-        }
+        phase = 'kauf';
+        zeigeKaufModal(f);
       } else if (f.besitzer !== s.id && !SPIELER[f.besitzer].pleite) {
         const miete = mieteFuer(s.pos, letzterWurf[0] + letzterWurf[1]);
         log(`${SPIELER[f.besitzer].emoji} ${SPIELER[f.besitzer].name} besitzt das Feld – Miete: ${fmt(miete)} Taler.`);
@@ -464,14 +436,8 @@ function karteZiehen(typ) {
   aktuelleKarte = karte;
   const titel = typ === 'ereignis' ? '❄️ Ereignis-Karte' : '🎁 Gemeinschafts-Karte';
   log(`${titel}: ${karte.text}`);
-  if (SPIELER[aktiver].istBot) {
-    if (karte.aktion) karte.aktion(SPIELER[aktiver]);
-    aktuelleKarte = null;
-    if (phase !== 'ende' && phase !== 'kauf') phase = 'zugende';
-  } else {
-    phase = 'karte';
-    zeigeKartenModal(titel, karte);
-  }
+  phase = 'karte';
+  zeigeKartenModal(titel, karte);
 }
 
 function karteWeiter() {
@@ -521,21 +487,7 @@ function baueFeld(feldIdx) {
   f.tannen++;
   log(`${SPIELER[aktiver].emoji} ${SPIELER[aktiver].name} baut auf ${f.name}: ${f.tannen === 5 ? '🏕️ Hütte!' : '🎄'.repeat(f.tannen)}`);
   renderAlles();
-  if (!el('modal').classList.contains('hidden') && el('modal').dataset.modus === 'bauen') renderBuildModal();
-}
-
-function botKauft(s, f) {
-  return s.geld >= f.p + 100 || (f.p <= 100 && s.geld >= f.p);
-}
-
-function botBaut(s) {
-  let gebaut = 0;
-  for (let i = 0; i < FELDER.length && gebaut < 2; i++) {
-    if (buildbar(i, s.id) && s.geld - GRUPPEN[FELDER[i].g].haus >= 250) {
-      baueFeld(i);
-      gebaut++;
-    }
-  }
+  if (!el('modal').classList.contains('hidden') && el('modal').dataset && el('modal').dataset.modus === 'bauen') renderBuildModal();
 }
 
 /* ---------- Zug beenden ---------- */
@@ -568,36 +520,8 @@ function zugBeenden() {
   if (next <= aktiver) RUNDEN++;
   aktiver = next;
   phase = 'bereit';
-  if (RUNDEN > MAX_RUNDEN) {
-    pruefeEnde();
-  } else {
-    planBotZug();
-  }
+  if (RUNDEN > MAX_RUNDEN) pruefeEnde();
   renderAlles();
-}
-
-/* ---------- Bots ---------- */
-function planBotZug() {
-  if (phase !== 'bereit') return;
-  const s = SPIELER[aktiver];
-  if (s && s.istBot && !s.pleite) setTimeout(botZug, 900);
-}
-
-function botZug() {
-  if (phase === 'ende') return;
-  const s = SPIELER[aktiver];
-  if (!s || !s.istBot || phase !== 'bereit') return;
-  if (s.auszeit && s.geld >= 200 && Math.random() < 0.5) {
-    zahle(s, 50);
-    if (!s.pleite) { s.auszeit = false; s.auszeitRunden = 0; }
-  }
-  if (phase !== 'bereit') return;
-  ziehe();
-  if (phase === 'kauf') { if (botKauft(s, FELDER[s.pos])) kaufe(); else lehneKaufAb(); }
-  if (phase === 'zugende') {
-    botBaut(s);
-    zugBeenden();
-  }
 }
 
 /* ---------- Spielende ---------- */
@@ -606,11 +530,8 @@ function pruefeEnde() {
   const aktiv = SPIELER.filter(s => !s.pleite);
   let grund = null;
   let sieger = null;
-  if (!SPIELER[0] || SPIELER[0].pleite) {
-    grund = 'Du bist pleite – der Camper ist weg!';
-    sieger = aktiv.slice().sort((a, b) => b.geld - a.geld)[0];
-  } else if (aktiv.length === 1) {
-    grund = 'Alle Gegner sind pleite!';
+  if (aktiv.length === 1) {
+    grund = `${SPIELER.find(s => s.pleite).name} ist pleite! 💀`;
     sieger = aktiv[0];
   } else if (RUNDEN > MAX_RUNDEN) {
     grund = `Der Glühwein wird kalt – nach ${MAX_RUNDEN} Runden ist Schluss!`;
@@ -618,8 +539,7 @@ function pruefeEnde() {
   }
   if (sieger) {
     phase = 'ende';
-    const gewonnen = sieger.id === 0;
-    el('ende-titel').textContent = `${sieger.emoji} ${sieger.name} ${gewonnen ? 'gewinnt!' : 'gewinnt …'} ${gewonnen ? '🏆' : ''}`;
+    el('ende-titel').textContent = `${sieger.emoji} ${sieger.name} gewinnt! 🏆`;
     el('ende-text').textContent = grund + ' Endstand: ' + SPIELER.map(s => `${s.emoji} ${s.name}: ${fmt(s.geld)} Taler`).join(' · ');
     log(`🏁 Das Spiel ist vorbei – ${sieger.name} gewinnt!`);
     zeigePanel('ende');
@@ -628,16 +548,16 @@ function pruefeEnde() {
 
 /* ---------- Rendering ---------- */
 function gridPos(i) {
-  if (i <= 10) return { r: 11, c: 11 - i };
-  if (i <= 20) return { r: 11 - (i - 10), c: 1 };
-  if (i <= 30) return { r: 1, c: 1 + (i - 20) };
-  return { r: 1 + (i - 30), c: 11 };
+  if (i <= 4) return { r: 5, c: 5 - i };
+  if (i <= 8) return { r: 5 - (i - 4), c: 1 };
+  if (i <= 12) return { r: 1, c: 1 + (i - 8) };
+  return { r: 1 + (i - 12), c: 5 };
 }
 
 function seiteVon(i) {
-  if (i <= 10) return 'unten';
-  if (i <= 20) return 'links';
-  if (i <= 30) return 'oben';
+  if (i <= 4) return 'unten';
+  if (i <= 8) return 'links';
+  if (i <= 12) return 'oben';
   return 'rechts';
 }
 
@@ -645,30 +565,29 @@ function renderBrett() {
   let html = `<div class="mitte">
     <img src="images/logos/logo-hans-emblem.png" alt="Camper Hans" class="mitte-logo">
     <h2 class="mitte-titel">Weihnachts-Monopoly</h2>
-    <p class="mitte-sub">Camper Hans Edition</p>
     <p id="mitte-runde" class="mitte-runde">Runde 1</p>
   </div>`;
   for (let i = 0; i < FELDER.length; i++) {
     const f = FELDER[i];
     const p = gridPos(i);
     const seite = seiteVon(i);
-    const istEcke = [0, 10, 20, 30].includes(i);
+    const istEcke = [0, 4, 8, 12].includes(i);
     let inner = '';
     if (f.t === 'str') {
       inner = `<span class="strip" style="background:${GRUPPEN[f.g].farbe}"></span>
         <span class="feld-name">${f.name}</span>
         <span class="feld-preis">🪙 ${f.p}</span>
         <span class="haeuser">${f.tannen === 5 ? '🏕️' : '🎄'.repeat(f.tannen)}</span>`;
-    } else if (istEcke || f.t === 'ereignis' || f.t === 'gemeinschaft' || f.t === 'auszeit' || f.t === 'rast') {
+    } else if (istEcke || f.t === 'ereignis' || f.t === 'gemeinschaft') {
       inner = `<span class="feld-icon">${f.icon || '🔥'}</span><span class="feld-name ecke">${f.name}</span>`;
     } else {
-      inner = `<span class="feld-name">${f.name}</span>
-        <span class="feld-preis">${f.t === 'steuer' ? '🪙 ' + f.betrag : f.t === 'bahn' || f.t === 'werk' ? '🪙 ' + f.p : ''}</span>`;
+      inner = `<span class="feld-icon">${f.icon || '🪙'}</span><span class="feld-name">${f.name}</span>
+        <span class="feld-preis">${f.t === 'steuer' ? '🪙 ' + f.betrag : '🪙 ' + f.p}</span>`;
     }
     const tokens = SPIELER.filter(s => s.pos === i && !s.pleite)
       .map(s => `<span class="token${s.id === aktiver && phase !== 'ende' ? ' token-aktiv' : ''}" style="background:${s.farbe}">${s.emoji}</span>`).join('');
     inner += `<span class="tokens">${tokens}</span>`;
-    const ownerRing = f.besitzer != null ? `;box-shadow: inset 0 0 0 3px ${SPIELER[f.besitzer].farbe}` : '';
+    const ownerRing = f.besitzer != null ? `;box-shadow: inset 0 0 0 4px ${SPIELER[f.besitzer].farbe}` : '';
     html += `<div class="feld ${seite} ${istEcke ? 'ecke' : ''}" style="grid-row:${p.r};grid-column:${p.c}${ownerRing}" onclick="feldInfo(${i})">${inner}</div>`;
   }
   el('brett').innerHTML = html;
@@ -701,11 +620,11 @@ function renderLog() {
 
 function renderButtons() {
   const s = SPIELER[aktiver];
-  const menschDran = !!s && !s.istBot && !s.pleite;
-  el('btn-wuerfeln').hidden = !(menschDran && phase === 'bereit');
-  el('btn-kaution').hidden = !(menschDran && phase === 'bereit' && s.auszeit && s.geld >= 50);
-  el('btn-bauen').hidden = !(menschDran && phase === 'zugende');
-  el('btn-zugende').hidden = !(menschDran && phase === 'zugende');
+  const jemandDran = !!s && !s.pleite;
+  el('btn-wuerfeln').hidden = !(jemandDran && phase === 'bereit');
+  el('btn-kaution').hidden = !(jemandDran && phase === 'bereit' && s.auszeit && s.geld >= 50);
+  el('btn-bauen').hidden = !(jemandDran && phase === 'zugende');
+  el('btn-zugende').hidden = !(jemandDran && phase === 'zugende');
 }
 
 function renderAlles() {
@@ -730,16 +649,13 @@ function versteckeModal() {
 }
 
 function zeigeKaufModal(f) {
-  const gruppe = f.t === 'str' ? GRUPPEN[f.g] : null;
   let info = `<p class="modal-preis">Preis: <b>🪙 ${fmt(f.p)} Taler</b></p>`;
   if (f.t === 'str') {
-    info += `<p>Grundmiete: ${fmt(f.m[0])} Taler<br>Mit kompletter Farb-Gruppe: <b>${fmt(f.m[0] * 2)} Taler</b><br>Tanne kostet: ${fmt(gruppe.haus)} Taler 🎄</p>`;
-  } else if (f.t === 'bahn') {
-    info += `<p>Miete: 25 / 50 / 100 / 200 Taler – je nachdem, wie viele ${f.t === 'bahn' ? 'Bahnhöfe' : ''} der Besitzer hat.</p>`;
-  } else if (f.t === 'werk') {
-    info += `<p>Miete: 4× Würfelsumme (bei einem Werk) oder 10× Würfelsumme (bei beiden). ⚡</p>`;
+    info += `<p>Grundmiete: ${fmt(f.m[0])} Taler<br>Mit kompletter Farb-Gruppe: <b>${fmt(f.m[0] * 2)} Taler</b><br>Tanne kostet: ${fmt(GRUPPEN[f.g].haus)} Taler 🎄</p>`;
+  } else {
+    info += `<p>Miete: 25 Taler – mit beiden Bahnhöfen im Besitz: <b>50 Taler</b>.</p>`;
   }
-  info += `<p class="modal-kasse">Deine Kasse: 🪙 ${fmt(SPIELER[aktiver].geld)} Taler</p>`;
+  info += `<p class="modal-kasse">Kasse von ${SPIELER[aktiver].name}: 🪙 ${fmt(SPIELER[aktiver].geld)} Taler</p>`;
   const kaufenDisabled = SPIELER[aktiver].geld < f.p;
   zeigeModal('Kauf dir: ' + f.name, info,
     `<button class="ch-btn ch-btn-primary ch-btn-sm" onclick="kaufe()" ${kaufenDisabled ? 'disabled' : ''}>Kaufen (${fmt(f.p)})</button>
@@ -757,7 +673,7 @@ function renderBuildModal() {
   const s = SPIELER[aktiver];
   let zeilen = '';
   for (let g = 0; g < GRUPPEN.length; g++) {
-    const gruppeFelder = FELDER.filter((f, i) => f.t === 'str' && f.g === g);
+    const gruppeFelder = FELDER.filter(f => f.t === 'str' && f.g === g);
     if (!gruppeKomplett(s.id, g)) continue;
     zeilen += `<h4 class="bauen-gruppe" style="color:${GRUPPEN[g].farbe}">Gruppe ${g + 1} – komplett! 🎉</h4>`;
     gruppeFelder.forEach(f => {
@@ -772,7 +688,7 @@ function renderBuildModal() {
     });
   }
   if (!zeilen) zeilen = '<p>Du besitzt noch keine komplette Farb-Gruppe. Kaufe erst alle Straßen einer Farbe!</p>';
-  zeigeModal('🎄 Bauen', zeilen + '<p class="modal-kasse">Deine Kasse: 🪙 ' + fmt(s.geld) + ' Taler</p>',
+  zeigeModal('🎄 Bauen', zeilen + '<p class="modal-kasse">Kasse von ' + s.name + ': 🪙 ' + fmt(s.geld) + ' Taler</p>',
     `<button class="ch-btn ch-btn-primary ch-btn-sm" onclick="versteckeModal()">Schließen</button>`, 'bauen');
 }
 
@@ -785,9 +701,7 @@ function feldInfo(i) {
       <p><b>Mieten:</b><br>Grundmiete ${fmt(f.m[0])} · 1 Tanne ${fmt(f.m[1])} · 2 Tannen ${fmt(f.m[2])} · 3 Tannen ${fmt(f.m[3])} · 4 Tannen ${fmt(f.m[4])} · Hütte ${fmt(f.m[5])}</p>
       <p><b>Tanne bauen:</b> ${fmt(GRUPPEN[f.g].haus)} Taler</p>`;
   } else if (f.t === 'bahn') {
-    text = `<p><b>Preis:</b> ${fmt(f.p)} Taler</p><p><b>Miete:</b> 25 / 50 / 100 / 200 Taler (je nach Anzahl im Besitz).</p>`;
-  } else if (f.t === 'werk') {
-    text = `<p><b>Preis:</b> ${fmt(f.p)} Taler</p><p><b>Miete:</b> 4× oder 10× Würfelsumme.</p>`;
+    text = `<p><b>Preis:</b> ${fmt(f.p)} Taler</p><p><b>Miete:</b> 25 Taler, mit beiden Bahnhöfen 50 Taler.</p>`;
   } else if (f.t === 'steuer') {
     text = `<p>Kosten: ${fmt(f.betrag)} Taler.</p>`;
   } else {
@@ -799,14 +713,12 @@ function feldInfo(i) {
 }
 
 /* ---------- Events ---------- */
-el('btn-start-1').addEventListener('click', () => initSpiel(1));
-el('btn-start-2').addEventListener('click', () => initSpiel(2));
-el('btn-start-3').addEventListener('click', () => initSpiel(3));
+el('btn-start').addEventListener('click', initSpiel);
 el('btn-wuerfeln').addEventListener('click', () => ziehe());
 el('btn-kaution').addEventListener('click', kautionZahlen);
 el('btn-bauen').addEventListener('click', renderBuildModal);
 el('btn-zugende').addEventListener('click', zugBeenden);
-el('btn-nochmal').addEventListener('click', () => initSpiel(botAnzahl));
+el('btn-nochmal').addEventListener('click', () => zeigePanel('start'));
 </script>
 </body>
 </html>

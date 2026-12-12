@@ -144,7 +144,7 @@ window.ADVENT_CONFIG = {
     { nummer: 16, typ: "spiel", titel: "Weihnachts-Monopoly – Camper Hans Edition", emoji: "🎩", sticker: "🚐", farbe: "wood",
       spiel: "games/monopolycamperhans/index.html",
       urlText: "▶ Monopoly starten",
-      text: "Das große Weihnachts-Monopoly mit Camper Hans! 🎩🚐 Kaufe Plätzchenplätze, Glühweinbuden und den Weihnachtsmarkt, baue Tannen 🎄 und Hütten 🏕️ – und wähle dir 1–3 Gegner: Rudi Rentier 🦌, Frosty ⛄ und Pingu 🐧. Über LOS gibt's 200 Taler, aber Vorsicht vor der Keksdosen-Steuer und dem Auszeit-Zelt! Wer als Letzter Taler hat, gewinnt!",
+      text: "Das große Weihnachts-Monopoly mit Camper Hans – für 2 Spieler am selben Bildschirm! 🎩🚐🦌 Auf dem kompakten 5×5-Brett: Tragt eure Namen ein, würfelt abwechselnd, kauft Plätzchenplätze und den Weihnachtsmarkt, baut Tannen 🎄 und Hütten 🏕️ – und wer die Mieten des anderen nicht mehr zahlen kann, hat verloren! Über LOS gibt's 200 Taler, aber Vorsicht vor der Keksdosen-Steuer und dem Auszeit-Zelt!",
       hansSpruch: "Immobilien sind wie Zelte: Wer das Lagerfeuer hat, hat das Sagen!" },
 
     { nummer: 17, typ: "link",   titel: "GOLDENES TÜRCchen ⭐",    emoji: "⭐", sticker: "⭐", farbe: "sun",
