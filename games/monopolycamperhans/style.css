@@ -225,6 +225,7 @@
   z-index: 50;
   padding: var(--ch-space-sm);
 }
+.modal.hidden { display: none; }
 .modal-karte {
   max-width: 420px;
   width: 100%;
