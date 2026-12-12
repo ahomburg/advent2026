@@ -121,7 +121,7 @@
   align-items: center;
   justify-content: flex-start;
   cursor: pointer;
-  padding: 4px 3px 22px;
+  padding: 4px 3px 34px;
   line-height: 1.1;
   text-align: center;
   gap: 2px;
@@ -145,24 +145,29 @@
 .feld.ecke .feld-name { font-size: clamp(0.68rem, 2.3vw, 1.15rem); }
 
 .strip { position: absolute; }
-.unten .strip { top: 0; left: 0; right: 0; height: 16%; }
-.links .strip { right: 0; top: 0; bottom: 0; width: 16%; }
-.oben  .strip { bottom: 0; left: 0; right: 0; height: 16%; }
-.rechts .strip { left: 0; top: 0; bottom: 0; width: 16%; }
+.unten .strip { top: 0; left: 0; right: 0; height: 12%; }
+.links .strip { right: 0; top: 0; bottom: 0; width: 12%; }
+.oben  .strip { bottom: 0; left: 0; right: 0; height: 12%; }
+.rechts .strip { left: 0; top: 0; bottom: 0; width: 12%; }
 
-.unten.str, .rechts.str { padding-top: 15%; }
-.links.str, .oben.str { padding-bottom: 15%; }
+/* Inhalt klar unter/hinter dem Farbstreifen halten:
+   Padding-Prozenten beziehen sich auf die Feld-BREITE, Streifen-Prozenten
+   auf die jeweilige Kante – deshalb hier großzügige Werte. */
+.unten.str  { padding-top: 20%; }
+.links.str  { padding-right: 17%; }
+.oben.str   { padding-bottom: 20%; }
+.rechts.str { padding-left: 17%; }
 
 .haeuser {
   position: absolute;
-  bottom: 22px;
+  bottom: 36px;
   font-size: clamp(0.6rem, 2vw, 1rem);
   letter-spacing: -1px;
 }
 
 .tokens {
   position: absolute;
-  bottom: 2px;
+  bottom: 3px;
   left: 2px;
   right: 2px;
   display: flex;
