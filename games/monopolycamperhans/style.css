@@ -80,7 +80,9 @@
   grid-template-columns: 1.3fr repeat(3, 1fr) 1.3fr;
   grid-template-rows: 1.3fr repeat(3, 1fr) 1.3fr;
   gap: 3px;
-  width: min(96vw, 760px);
+  /* passt sich auch der Fenster-HÖHE an, damit nichts gescrollt werden muss */
+  width: min(96vw, 760px, calc(100vh - 210px));
+  width: min(96vw, 760px, calc(100dvh - 210px));
   aspect-ratio: 1 / 1;
   background: #f3e2c3;
   padding: 4px;
@@ -281,6 +283,15 @@
   gap: 6px;
   font-size: 0.9rem;
   padding: 3px 0;
+}
+
+@media (max-height: 820px) {
+  .spiel-wrap { padding-top: var(--ch-space-2xs); gap: var(--ch-space-2xs); }
+  .kopf { gap: 6px; }
+  .ch-sticker-klein img { height: 40px; }
+  .kopf-titel .ch-h1 { font-size: 1.3rem; }
+  .kopf-unter { font-size: 0.85rem; }
+  .log-karte { max-height: 160px; }
 }
 
 @media (max-width: 700px) {

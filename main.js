@@ -548,6 +548,15 @@
 
   const gameOverlay = el('advent-game-overlay');
   const gameIframe = el('advent-game-iframe');
+  const gameFrame = el('advent-game-frame');
+
+  function spielVollbild() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(function () {});
+    } else if (gameFrame.requestFullscreen) {
+      gameFrame.requestFullscreen().catch(function () { /* ggf. vom Browser blockiert – Overlay füllt trotzdem den Bildschirm */ });
+    }
+  }
 
   function spielOeffnen(t) {
     el('advent-game-titel').textContent = (t.emoji || '🎮') + ' ' + (t.titel || 'Spiel');
@@ -557,10 +566,12 @@
 
   function spielSchliessen() {
     if (!gameOverlay.classList.contains('advent-visible')) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
     gameOverlay.classList.remove('advent-visible');
     gameIframe.src = 'about:blank'; /* lädt das Spiel neu und stoppt Sound */
   }
 
+  el('advent-game-fullscreen').addEventListener('click', spielVollbild);
   el('advent-game-close').addEventListener('click', spielSchliessen);
   gameOverlay.addEventListener('click', function (e) { if (e.target === gameOverlay) spielSchliessen(); });
 
