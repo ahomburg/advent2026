@@ -135,9 +135,11 @@ window.ADVENT_CONFIG = {
       text: "Sieben knifflige 3D-Teile – zusammengesetzt ergeben sie einen perfekten Würfel! 🧊 Greif die Teile mit der Maus, dreh sie geschickt im Raum und stapel sie in den Gitter-Rahmen. Mit drehbarer Ansicht, Höhen-Regler, Fortschritts-Zähler und einer Lösungshilfe für Nervige Momente.",
       hansSpruch: "Sieben Wirbel, ein Würfel – das ist doch wie Zeltpfosten-Aufbau im Dunkeln!" },
 
-    { nummer: 15, typ: "raetsel", titel: "Münz-Rätsel",            emoji: "🪙", sticker: "🪙",
-      frage: "Was hat einen Kopf und einen Schwanz, aber keine Beine?",
-      antwort: "Eine Münze!" },
+    { nummer: 15, typ: "spiel", titel: "Jugendwort-Quiz – Alter, was?!", emoji: "🤙", sticker: "🤙", farbe: "berry",
+      spiel: "games/jugendwortquiz/index.html",
+      urlText: "▶ Jugendwort-Quiz starten",
+      text: "Sprichst du Jugendsprache? 🤙 8 Fragen zu echten Jugendwörtern des Jahres – von „YOLO!“ (2012) über „Babo“, „Smombie“ und „Cringe“ bis „mid“ (2024): Was bedeuten die Siegerwörter, woher kommen sie – und welches Wort war WIRKLICH mal Jugendwort des Jahres? Mit 1× Hans-Flüsterhilfe und Slang-Kunde nach jeder Antwort!",
+      hansSpruch: "Läuft bei dir – aber bitte nicht im Zelt!" },
 
     { nummer: 16, typ: "link",   titel: "Mathe-Games",            emoji: "🧮", sticker: "🧮", farbe: "forest",
       url: "https://www.coolmathgames.com", urlText: "Coolmath Games öffnen",

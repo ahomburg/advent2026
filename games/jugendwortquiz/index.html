@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Jugendwort-Quiz – Camper-Hans Edition</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Jugendwort-Quiz</h1>
+        <span class="kopf-unter">🤙 Von YOLO bis mid – Hans’ Slang-Sommercamp</span>
+      </div>
+    </header>
+
+    <!-- Start -->
+    <section id="panel-start" class="panel">
+      <div class="ch-card ch-card-sun">
+        <h2 class="ch-h2">Sprich du <em>Jugendsprache?</em></h2>
+        <p class="ch-lead">Jedes Jahr krönt eine Jury das <em>Jugendwort des Jahres</em>: YOLO, Babo, Smombie, Cringe, mid … Hans hat alle Siegerwörter im Camper aufgesammelt – und baut daraus das ultimative Slang-Quiz!</p>
+        <ul class="regeln">
+          <li>🤙 <b>8 Fragen</b> zu echten Jugendwörtern des Jahres – von 2012 bis heute.</li>
+          <li>📚 Nach jeder Antwort erklärt Hans Bedeutung und Geschichte dahinter – hier lernt man beim Rätseln wirklich etwas!</li>
+          <li>🤔 <b>1&times; Hans-Flüsterhilfe</b> pro Runde: Er schmeißt zwei falsche Antworten raus.</li>
+          <li>🕵️ Zum Schluss wartet eine Bonus-Frage für echte Slang-Detektive …</li>
+        </ul>
+        <p class="ch-hand hinweis-hand">Hüftgold angelegt, Cap geradegezogen – los geht’s, Alter!</p>
+        <button id="btn-start" class="ch-btn ch-btn-primary ch-btn-lg" type="button">🤙 Quiz starten!</button>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="panel-quiz" class="panel hidden">
+      <div class="quiz-kopf">
+        <span id="frage-nummer" class="ch-badge ch-badge-forest">Frage 1</span>
+        <span id="punkte" class="ch-badge ch-badge-sun">⭐ 0 Punkte</span>
+      </div>
+
+      <div class="ch-card ch-card-sky spruch-karte">
+        <p id="frage-text" class="frage-text"></p>
+        <p id="anzeige-text" class="anzeige"></p>
+      </div>
+
+      <div id="optionen" class="optionen"></div>
+
+      <button id="btn-hinweis" class="ch-btn ch-btn-ghost ch-btn-sm" type="button">🤔 Hans flüstert (1&times; pro Runde)</button>
+
+      <div id="feedback" class="ch-card feedback hidden">
+        <p id="feedback-bewertung" class="feedback-bewertung"></p>
+        <p id="feedback-erklaerung" class="feedback-erklaerung"></p>
+        <p id="feedback-hans" class="feedback-hans"></p>
+        <button id="btn-weiter" class="ch-btn ch-btn-primary" type="button">Weiter ➡️</button>
+      </div>
+    </section>
+
+    <!-- Ergebnis -->
+    <section id="panel-ende" class="panel hidden">
+      <div class="ch-card ch-card-forest">
+        <h2 class="ch-h2">Runde <em>beendet!</em></h2>
+        <p id="ergebnis-punkte" class="ergebnis-punkte"></p>
+        <p id="ergebnis-rang" class="ch-hand ergebnis-rang"></p>
+        <p id="ergebnis-hinweis" class="ch-lead"></p>
+        <button id="btn-nochmal" class="ch-btn ch-btn-primary ch-btn-lg" type="button">Nochmal – von vorn!</button>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+/* ============================================================
+   Jugendwort-Quiz – Camper-Hans Edition
+   8 Fragen zu echten Jugendwörtern des Jahres: Bedeutung,
+   Herkunft und die Geschichten dahinter.
+   ============================================================ */
+
+const FRAGEN = [
+  {
+    anzeige: "„YOLO!“",
+    frage: "Jugendwort des Jahres 2012 – was heißt YOLO?",
+    optionen: [
+      "„You only live once“ – du lebst nur einmal, also trau dich!",
+      "„Young Owls Love Oatmeal“ – junge Eulen lieben Haferbrei",
+      "„Yeti ohne liebe Ohren“ – ein besonders schneidiger Winterlook",
+      "„Yo, Otto!“ – der Schlachtruf beim Camping-Pingpong"
+    ],
+    richtig: "„You only live once“ – du lebst nur einmal, also trau dich!",
+    erklaerung: "YOLO ist die Abkürzung für „You only live once“: Du lebst nur einmal – also mach das Ding, trau dich, spring (mit Verstand)! Perfekt als Motto vor mutigen Aktionen – oder als Rechtfertigung direkt danach. Jugendwort des Jahres 2012 – und bis heute ein Klassiker. 🎉",
+    hans: "Hans sagt: YOLO gilt auch fürs Kaltduschen am Morgen – aber nur theoretisch."
+  },
+  {
+    anzeige: "„Babo“",
+    frage: "Jugendwort des Jahres 2013 – wer oder was ist ein Babo?",
+    optionen: [
+      "Der Boss, der Anführer – der, der das Sagen hat",
+      "Ein besonders flauschiger Hausschuh",
+      "Ein türkisches Blätterteiggebäck mit Honig",
+      "Das Führerhaus eines Camper-Vans"
+    ],
+    richtig: "Der Boss, der Anführer – der, der das Sagen hat",
+    erklaerung: "Ein Babo ist der Chef, der Anführer, die Nummer eins – von „baba“, was im Arabischen und Türkischen so viel wie „Papa“ heißt. Berühmt wurde das Wort durch den Rapper Azet. Wer der Babo ist, hat also das Sagen – auf dem Schulhof, im Games-Chat und natürlich am Lagerfeuer. 👑 Jugendwort des Jahres 2013.",
+    hans: "Hans sagt: Auf dem Campingplatz ist der Babo eindeutig der, der das Feuer entzündet. Also: Hans."
+  },
+  {
+    anzeige: "„Läuft bei dir!“",
+    frage: "Jugendwort des Jahres 2014 – was will man dir damit sagen?",
+    optionen: [
+      "Ehrliche (oder ironische) Anerkennung: Bei dir läuft gerade alles rund!",
+      "Dein Schnürsenkel ist offen",
+      "Du verläufst dich mal wieder im Wald",
+      "Du bist gerade joggen"
+    ],
+    richtig: "Ehrliche (oder ironische) Anerkennung: Bei dir läuft gerade alles rund!",
+    erklaerung: "„Läuft bei dir!“ ist ein Kompliment: Super Noten, fulminanter Trick, geiler Wurf – bei dir funktioniert gerade alles! ABER: Man kann es auch ironisch verwenden, wenn jemand danebengeht. Dann heißt es eher: „Na, das war ja nix.“ 🙃 Jugendwort des Jahres 2014.",
+    hans: "Hans sagt: Läuft bei dir? Bei Hans läuft’s nur, wenn der Wohnwagen rollt!"
+  },
+  {
+    anzeige: "„Smombie“",
+    frage: "Jugendwort des Jahres 2015 – was ist ein Smombie?",
+    optionen: [
+      "Ein Smartphone-Zombie: jemand, der starr aufs Handy über die Straße läuft",
+      "Ein Schmuse-Zombie, der nachts Kekse stibitzt",
+      "Ein Monster aus Schleim und ausrangierten Handys",
+      "Ein Camper, der sein GPS im Zelt vergessen hat"
+    ],
+    richtig: "Ein Smartphone-Zombie: jemand, der starr aufs Handy über die Straße läuft",
+    erklaerung: "Smombie ist zusammengesetzt aus „Smartphone“ und „Zombie“: Menschen, die mit Blick aufs Display durch die Gegend torkeln – an Laternenpfosten und Mitmenschen vorbei. Als Jugendwort des Jahres 2015 schaffte es das Wort sogar in seriöse Zeitungen. 🧟📱",
+    hans: "Hans sagt: Vor lauter Smombies musste Hans beim Rangieren schon dreimal bremsen – geht’s noch?"
+  },
+  {
+    anzeige: "„Cringe“",
+    frage: "Jugendwort des Jahres 2021 – was bedeutet „cringe“?",
+    optionen: [
+      "So peinlich, dass man sich fast fremdschämt",
+      "Besonders knusprig (vom englischen „crunch“)",
+      "Ultra-cool, beeindruckend, ehrbar",
+      "Ein französisches Sahnedessert mit Beeren"
+    ],
+    richtig: "So peinlich, dass man sich fast fremdschämt",
+    erklaerung: "„Cringe“ kommt aus dem Englischen und heißt so viel wie „sich zusammenkrümmen“: Etwas ist so unangenehm-peinlich, dass man sich am liebsten hinter dem Sofa verstecken würde. Wenn Papa bei der Familienfeier die Flosse zeigt: cringe. Jugendwort des Jahres 2021. 😬",
+    hans: "Hans sagt: Cringe ist, wenn man beim Anpöbeln eines Elchs... nein, das lassen wir besser."
+  },
+  {
+    anzeige: "„Ich geh Netflix going to.“",
+    frage: "Jugendwort des Jahres 2023 – was ist hier passiert?",
+    optionen: [
+      "Englische Grammatik direkt in den deutschen Satz geklebt!",
+      "Ein Wegweiser auf dem Campingplatz, von Kindern beschriftet",
+      "Ein Trend-Tanz aus den 90ern",
+      "Was Hans beim Rückwärts-Einparken murmelt"
+    ],
+    richtig: "Englische Grammatik direkt in den deutschen Satz geklebt!",
+    erklaerung: "Bei „going to“ wird die englische Zeitform einfach hinten an den deutschen Satz angehängt: „Ich hab das schon gemacht going to.“ Klingt erst falsch, ist aber Absicht – Jugendsprache liebt es, Sprachregeln mutig zu über Bord zu werfen. 😎 „Going to“ wurde 2023 zum Jugendwort des Jahres gekürt. Hauptsache, es passt... going to.",
+    hans: "Hans sagt: Ich geh Kaffee kochen going to – und zwar sofort, Alter."
+  },
+  {
+    anzeige: "„Das Essen ist auf mid.“",
+    frage: "Jugendwort des Jahres 2024 – was heißt „mid“?",
+    optionen: [
+      "Mittelmäßig – nicht schlecht, aber auch nichts Besonderes",
+      "Die halbe Strecke: nur bis zur Mitte des Campingplatzes",
+      "Ein Mittagsschlaf unter dem Camper",
+      "Die Abkürzung für „Mama ist da“"
+    ],
+    richtig: "Mittelmäßig – nicht schlecht, aber auch nichts Besonderes",
+    erklaerung: "„Mid“ ist die Kurzform von „middle“ und kam aus dem Englischen: Etwas ist „auf mid“, wenn es mittelmäßig ist – kein Desaster, aber auch kein Highlight. Die Pommes? Mid. Der Film? Mid. Das Leben? Hoffentlich nicht! 😅 Jugendwort des Jahres 2024 – klingt erst komisch, geht aber schnell ins Blut.",
+    hans: "Hans sagt: Stockbrot vom Lagerfeuer kann niemals mid sein. NIE."
+  },
+  {
+    anzeige: "🕵️ „Brotzeit-Bingo“, „Zeltflüsterer“, „Hüftgold-Rap“, „flynn sein“",
+    frage: "Bonus-Frage für Slang-Detektive: Welches dieser vier war WIRKLICH mal Jugendwort des Jahres?",
+    optionen: [
+      "„flynn sein“",
+      "„Brotzeit-Bingo“",
+      "„Zeltflüsterer“",
+      "„Hüftgold-Rap“"
+    ],
+    richtig: "„flynn sein“",
+    erklaerung: "Ja, das gibt’s wirklich: „flynn sein“ hieß 2016 Jugendwort des Jahres! Es bedeutet, sauer und genervt zu sein – benannt nach dem Videospiel-Helden Flynn, der im Spiel ständig verärgert herumläuft. „Bist du flynn?“ heißt also: Bist du etwa schon wieder genervt? 😠 Die anderen drei Wörter hat Hans gerade am Lagerfeuer erfunden. 🤫",
+    hans: "Hans sagt: Nach einem Tag Regen im Zelt ist echt jeder flynn – verstehe ich total."
+  }
+];
+
+let idx = 0, punkte = 0, hinweisGenutzt = false, beantwortet = false;
+
+const panelStart = document.getElementById('panel-start');
+const panelQuiz = document.getElementById('panel-quiz');
+const panelEnde = document.getElementById('panel-ende');
+
+/* ---------- Helfer ---------- */
+function mische(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function zeigePanel(name) {
+  panelStart.classList.toggle('hidden', name !== 'start');
+  panelQuiz.classList.toggle('hidden', name !== 'quiz');
+  panelEnde.classList.toggle('hidden', name !== 'ende');
+}
+
+function el(id) { return document.getElementById(id); }
+
+/* ---------- Ablauf ---------- */
+function startQuiz() {
+  idx = 0;
+  punkte = 0;
+  hinweisGenutzt = false;
+  zeigePanel('quiz');
+  zeigeFrage();
+}
+
+function zeigeFrage() {
+  beantwortet = false;
+  const f = FRAGEN[idx];
+  el('frage-nummer').textContent = 'Frage ' + (idx + 1) + ' von ' + FRAGEN.length;
+  el('punkte').textContent = '⭐ ' + punkte + ' Punkt' + (punkte === 1 ? '' : 'e');
+  el('frage-text').textContent = f.frage;
+  el('anzeige-text').textContent = f.anzeige;
+
+  const optEl = el('optionen');
+  optEl.innerHTML = '';
+  mische(f.optionen).forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'ch-btn ch-btn-sun opt';
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', () => antwort(name, b));
+    optEl.appendChild(b);
+  });
+
+  const fb = el('feedback');
+  fb.classList.add('hidden');
+  fb.classList.remove('ch-card-forest', 'ch-card-fire');
+
+  el('btn-hinweis').disabled = hinweisGenutzt;
+  el('btn-hinweis').textContent = hinweisGenutzt
+    ? '🤔 Hans hat schon geflüstert'
+    : '🤔 Hans flüstert (1× pro Runde)';
+}
+
+function antwort(name, button) {
+  if (beantwortet) return;
+  beantwortet = true;
+  const f = FRAGEN[idx];
+  const richtig = name === f.richtig;
+  if (richtig) punkte++;
+
+  el('punkte').textContent = '⭐ ' + punkte + ' Punkt' + (punkte === 1 ? '' : 'e');
+
+  el('optionen').querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === f.richtig) b.classList.add('opt-richtig');
+    else if (b === button) b.classList.add('opt-falsch');
+  });
+
+  const fb = el('feedback');
+  fb.classList.remove('hidden');
+  fb.classList.add(richtig ? 'ch-card-forest' : 'ch-card-fire');
+  el('feedback-bewertung').textContent = richtig
+    ? '✅ Richtig! „' + f.richtig + '“'
+    : '❌ Leider daneben! Richtig ist: „' + f.richtig + '“';
+  el('feedback-erklaerung').textContent = f.erklaerung;
+  el('feedback-hans').textContent = f.hans;
+  el('btn-weiter').textContent = (idx + 1 < FRAGEN.length) ? 'Weiter ➡️' : 'Zum Ergebnis 🎉';
+}
+
+function nutzeHinweis() {
+  if (hinweisGenutzt || beantwortet) return;
+  hinweisGenutzt = true;
+  const f = FRAGEN[idx];
+  const schaltflächen = Array.from(el('optionen').querySelectorAll('button')).filter(b => !b.disabled);
+  const falsch = mische(schaltflächen.filter(b => b.textContent !== f.richtig));
+  falsch.slice(0, 2).forEach(b => {
+    b.disabled = true;
+    b.classList.add('opt-raus');
+  });
+  el('btn-hinweis').disabled = true;
+  el('btn-hinweis').textContent = '🤔 Hans hat schon geflüstert';
+}
+
+function weiter() {
+  if (!beantwortet) return;
+  idx++;
+  if (idx < FRAGEN.length) zeigeFrage();
+  else zeigeErgebnis();
+}
+
+function rangFuer(p) {
+  if (p === FRAGEN.length) return '🏆 Babo-Status! Du bist der Chef der Jugendwörter – totale Anerkennung, du Ehrenmann!';
+  if (p >= 6) return '🥈 Läuft bei dir! Fast alles sitzt – das war alles andere als mid!';
+  if (p >= 4) return '🥉 Solide! Auf mid – und das ist hier wirklich ein Kompliment.';
+  return '😅 Cringe … aber nur ein bisschen! YOLO – einfach gleich nochmal probieren!';
+}
+
+function zeigeErgebnis() {
+  zeigePanel('ende');
+  el('ergebnis-punkte').textContent = 'Du hast ' + punkte + ' von ' + FRAGEN.length + ' Jugendwörtern geknackt.';
+  el('ergebnis-rang').textContent = rangFuer(punkte);
+  el('ergebnis-hinweis').textContent = (punkte < FRAGEN.length
+    ? 'Merksatz von Hans: „läuft bei dir“ ist ein Kompliment, ein „Smombie“ läuft mit dem Handy in der Hand – und „flynn sein“ heißt genervt sein. Jetzt bist du startklar für jeden Pausenhof! 😄'
+    : 'Hans ist komplett platt – so viel Slang-Kompetenz! Er nennt dich ab sofort den Babo des Campingplatzes!');
+}
+
+/* ---------- Events ---------- */
+el('btn-start').addEventListener('click', startQuiz);
+el('btn-weiter').addEventListener('click', weiter);
+el('btn-hinweis').addEventListener('click', nutzeHinweis);
+el('btn-nochmal').addEventListener('click', startQuiz);
+</script>
+</body>
+</html>
