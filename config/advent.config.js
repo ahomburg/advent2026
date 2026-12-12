@@ -141,9 +141,11 @@ window.ADVENT_CONFIG = {
       text: "Sprichst du Jugendsprache? 🤙 8 Fragen zu echten Jugendwörtern des Jahres – von „YOLO!“ (2012) über „Babo“, „Smombie“ und „Cringe“ bis „mid“ (2024): Was bedeuten die Siegerwörter, woher kommen sie – und welches Wort war WIRKLICH mal Jugendwort des Jahres? Mit 1× Hans-Flüsterhilfe und Slang-Kunde nach jeder Antwort!",
       hansSpruch: "Läuft bei dir – aber bitte nicht im Zelt!" },
 
-    { nummer: 16, typ: "link",   titel: "Mathe-Games",            emoji: "🧮", sticker: "🧮", farbe: "forest",
-      url: "https://www.coolmathgames.com", urlText: "Coolmath Games öffnen",
-      text: "Knobelspiele, die heimlich schlau machen." },
+    { nummer: 16, typ: "spiel", titel: "Weihnachts-Monopoly – Camper Hans Edition", emoji: "🎩", sticker: "🚐", farbe: "wood",
+      spiel: "games/monopolycamperhans/index.html",
+      urlText: "▶ Monopoly starten",
+      text: "Das große Weihnachts-Monopoly mit Camper Hans! 🎩🚐 Kaufe Plätzchenplätze, Glühweinbuden und den Weihnachtsmarkt, baue Tannen 🎄 und Hütten 🏕️ – und wähle dir 1–3 Gegner: Rudi Rentier 🦌, Frosty ⛄ und Pingu 🐧. Über LOS gibt's 200 Taler, aber Vorsicht vor der Keksdosen-Steuer und dem Auszeit-Zelt! Wer als Letzter Taler hat, gewinnt!",
+      hansSpruch: "Immobilien sind wie Zelte: Wer das Lagerfeuer hat, hat das Sagen!" },
 
     { nummer: 17, typ: "link",   titel: "GOLDENES TÜRCchen ⭐",    emoji: "⭐", sticker: "⭐", farbe: "sun",
       url: "https://neal.fun/earth-reviews/", urlText: "Die strengste Bewertung der Welt",

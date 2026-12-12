@@ -1,0 +1,260 @@
+/* Weihnachts-Monopoly – Camper-Hans Edition */
+
+.hidden { display: none; }
+
+.spiel-wrap {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: var(--ch-space-md) var(--ch-space-sm) var(--ch-space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-sm);
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-sm);
+  text-align: center;
+}
+.kopf-titel { flex: 1; }
+.kopf-titel .ch-h1 { margin: 0; font-size: clamp(1.6rem, 4.2vw, 2.4rem); }
+.kopf-unter {
+  font-family: var(--ch-font-hand);
+  font-size: 1.1rem;
+  color: var(--ch-wood);
+}
+.ch-sticker-klein img { height: 56px; width: auto; }
+
+.regeln {
+  margin: var(--ch-space-xs) 0;
+  padding-left: 1.2em;
+  color: var(--ch-night);
+  display: grid;
+  gap: var(--ch-space-2xs);
+  text-align: left;
+}
+.hinweis-hand { font-size: 1.3rem; color: var(--ch-campfire-dark); }
+.start-buttons {
+  display: flex;
+  gap: var(--ch-space-2xs);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---------- Spielfläche ---------- */
+.spiel-bereich {
+  display: flex;
+  gap: var(--ch-space-sm);
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.brett-wrap { flex: 0 1 auto; }
+
+.brett {
+  display: grid;
+  grid-template-columns: 1.45fr repeat(9, 1fr) 1.45fr;
+  grid-template-rows: 1.45fr repeat(9, 1fr) 1.45fr;
+  gap: 2px;
+  width: min(94vw, 620px);
+  aspect-ratio: 1 / 1;
+  background: #f3e2c3;
+  padding: 3px;
+  border: 3px solid var(--ch-wood);
+  border-radius: 8px;
+}
+
+.mitte {
+  grid-area: 2 / 2 / 11 / 11;
+  background: linear-gradient(160deg, #fff8e8 0%, #fdeecb 100%);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  padding: 4%;
+}
+.mitte-logo { height: clamp(40px, 9vw, 74px); width: auto; }
+.mitte-titel {
+  font-family: var(--ch-font-hand);
+  font-size: clamp(1.1rem, 3.6vw, 1.9rem);
+  margin: 0;
+  color: var(--ch-campfire-dark);
+}
+.mitte-sub { font-size: clamp(0.55rem, 1.8vw, 0.8rem); margin: 0; color: var(--ch-wood); }
+.mitte-runde { font-size: clamp(0.6rem, 2vw, 0.85rem); font-weight: bold; margin: 0; color: var(--ch-night); }
+
+/* ---------- Felder ---------- */
+.feld {
+  position: relative;
+  background: #fffdf5;
+  border: 1px solid #d8c8a8;
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  padding: 2px 1px 12px;
+  line-height: 1.05;
+  text-align: center;
+}
+.feld-name {
+  font-size: clamp(0.38rem, 1.15vw, 0.58rem);
+  font-weight: 600;
+  color: var(--ch-night);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+.feld-preis {
+  font-size: clamp(0.32rem, 1vw, 0.5rem);
+  color: var(--ch-wood-dark);
+}
+.feld-icon { font-size: clamp(0.7rem, 2.4vw, 1.3rem); }
+.feld.ecke .feld-name { font-size: clamp(0.42rem, 1.3vw, 0.62rem); }
+
+.strip { position: absolute; }
+.unten .strip { top: 0; left: 0; right: 0; height: 20%; }
+.links .strip { right: 0; top: 0; bottom: 0; width: 20%; }
+.oben  .strip { bottom: 0; left: 0; right: 0; height: 20%; }
+.rechts .strip { left: 0; top: 0; bottom: 0; width: 20%; }
+
+.unten.str, .rechts.str { padding-top: 14%; }
+.links.str, .oben.str { padding-bottom: 14%; }
+
+.haeuser {
+  position: absolute;
+  bottom: 11px;
+  font-size: clamp(0.4rem, 1.3vw, 0.65rem);
+  letter-spacing: -1px;
+}
+
+.tokens {
+  position: absolute;
+  bottom: 1px;
+  left: 1px;
+  right: 1px;
+  display: flex;
+  gap: 1px;
+  justify-content: center;
+}
+.token {
+  font-size: clamp(0.5rem, 1.7vw, 0.85rem);
+  border-radius: 50%;
+  padding: 0 1px;
+  line-height: 1.2;
+}
+.token-aktiv { transform: scale(1.2); box-shadow: 0 0 3px #000; }
+
+/* ---------- Seitenpanel ---------- */
+.seiten-panel {
+  flex: 1 1 250px;
+  min-width: 240px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-2xs);
+}
+
+.aktuell {
+  font-size: 1.05rem;
+  margin: 0 0 var(--ch-space-2xs);
+  text-align: center;
+}
+.wuerfel-anzeige {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  text-align: center;
+  margin-bottom: var(--ch-space-2xs);
+  letter-spacing: 3px;
+}
+.aktion-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2xs);
+  justify-content: center;
+}
+
+.kasse-titel { margin: 0 0 var(--ch-space-2xs); font-size: 1rem; }
+.kasse { display: grid; gap: 3px; }
+.kasse-zeile {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.55);
+  border-left: 4px solid #999;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.kasse-zeile.aktiv { outline: 2px solid var(--ch-campfire); }
+
+.log-karte { max-height: 220px; overflow-y: auto; }
+.log p {
+  margin: 0 0 3px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--ch-night);
+}
+.log p:first-child { font-weight: 600; }
+
+.legende {
+  font-size: 0.72rem;
+  color: var(--ch-wood-dark);
+  text-align: center;
+  margin: 0;
+}
+
+.ergebnis-punkte { font-size: 1.25rem; font-weight: bold; }
+
+/* ---------- Modal ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(40, 25, 10, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: var(--ch-space-sm);
+}
+.modal-karte {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-titel { margin: 0 0 var(--ch-space-2xs); font-size: 1.2rem; }
+.modal-text p { margin: 0 0 var(--ch-space-2xs); font-size: 0.95rem; }
+.modal-preis { font-size: 1.05rem; }
+.karten-text { font-size: 1.1rem; font-weight: 600; }
+.modal-kasse { font-size: 0.85rem; color: var(--ch-wood-dark); }
+.modal-buttons {
+  display: flex;
+  gap: var(--ch-space-2xs);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: var(--ch-space-xs);
+}
+.bauen-gruppe { margin: 8px 0 2px; font-size: 0.95rem; }
+.bauen-zeile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  padding: 2px 0;
+}
+
+@media (max-width: 640px) {
+  .seiten-panel { max-width: none; }
+  .log-karte { max-height: 130px; }
+}
