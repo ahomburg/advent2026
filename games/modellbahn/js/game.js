@@ -3,8 +3,9 @@
    Türchen 18 des Adventskalenders.
 
    1) 2D-Planung (Vogelperspektive, Canvas 2D):
-      12 Kurven (90°) + 12 gerade Schienen – jede belegt genau
-      ein Feld – zu einer geschlossenen Runde um den Christbaum stecken.
+      Schienenkiste links: 4 Kurven (je Richtung) + Gerade (↔/↕),
+      jede Schiene genau ein Feld, endlos Material – daraus eine
+      geschlossene Runde um den Christbaum stecken.
    2) Play → 3D-Ansicht (eigene Mini-WebGL-Engine, kein CDN):
       Der Zug fährt endlos um den Christbaum – bei Nacht + Schnee.
 
@@ -34,14 +35,12 @@ const planScreen = el("plan-screen"), rideScreen = el("ride-screen"), overlaySta
 const btnStart = el("btn-start"), btnPlay = el("btn-play"), btnReset = el("btn-reset");
 const btnCam = el("btn-cam"), btnSound = el("btn-sound"), btnPlan = el("btn-plan");
 const hudRound = el("hud-round"), hudSpeed = el("hud-speed"), hudMsg = el("hud-msg");
-const inventoryEl = el("plan-inventory"), statusBadge = el("plan-status-badge"), statusEl = el("plan-status");
-const btnPieceC = el("btn-piece-c"), btnPieceS = el("btn-piece-s");
-const cntC = el("cnt-c"), cntS = el("cnt-s");
+const statusBadge = el("plan-status-badge"), statusEl = el("plan-status");
+const paletteList = el("palette-list");
 
 /* ---------------- Konstanten & Zustand ---------------- */
 
 const COLS = 6, ROWS = 6;          // Planungsraster
-const PIECES = { C: 12, S: 12 };   // Start-Kiste: gebogene + gerade Schienen
 const CELL = 3.0;                  // Weltmeter pro Rasterzelle
 const RAIL_R = CELL / 2;           // Kurvenradius (Welt)
 const GAUGE_OFF = 0.34;            // Gleis halber Abstand (Spurweite 0,68)
@@ -56,11 +55,21 @@ const DIRS = [
 ];
 const OPP = [2, 3, 0, 1]; // N<->S, E<->W
 
+/* Schienenkiste: 4 Kurven (je Richtung) + Gerade waagerecht/senkrecht.
+   Jede Schiene ist genau ein Feld groß – endlos entnehmbar. */
+const PALETTE = [
+  { t: "C", r: 0, name: "Kurve NO", key: "1" },  // verbindet Nord+Ost
+  { t: "C", r: 1, name: "Kurve SO", key: "2" },  // verbindet Ost+Süd
+  { t: "C", r: 2, name: "Kurve SW", key: "3" },  // verbindet Süd+West
+  { t: "C", r: 3, name: "Kurve NW", key: "4" },  // verbindet West+Nord
+  { t: "S", r: 1, name: "Gerade ↔", key: "5" },  // verbindet Ost+West
+  { t: "S", r: 0, name: "Gerade ↕", key: "6" },  // verbindet Nord+Süd
+];
+
 const state = {
   mode: "plan",            // 'plan' | 'ride'
   rails: new Map(),        // "x,y" -> {x, y, t: 'C'|'S', r}
-  pieces: { C: PIECES.C, S: PIECES.S },  // Schienen übrig in der Kiste
-  sel: "C",                // ausgewählter Schienentyp
+  sel: PALETTE[0],         // ausgewählte Schiene aus der Kiste
   hover: null,             // {x, y} – Zelle unterm Mauszeiger
   loop: null,              // geschlossene Runde (nach computeLoop)
   planTime: 0,             // Animationszeit (Planung)
@@ -103,30 +112,13 @@ function cornerOf(x, y, r) {
 
 function railAt(x, y) { return state.rails.get(key(x, y)); }
 
-/* Passende Rotation suchen: möglichst viele Enden an Nachbarn ankoppeln */
-function bestRotation(x, y, t) {
-  let best = 0, bestScore = -1;
-  for (let r = 0; r < rotCount(t); r++) {
-    const cand = { t, r };
-    let score = 0;
-    for (const d of connsOf(cand)) {
-      const nx = x + DIRS[d].dx, ny = y + DIRS[d].dy;
-      const n = railAt(nx, ny);
-      if (n && connsOf(n).includes(OPP[d])) score++;
-    }
-    if (score > bestScore) { bestScore = score; best = r; }
-  }
-  return best;
-}
-
-function placeRail(x, y, t) {
+/* Schiene aus der Kiste setzen – genau die ausgewählte Form, endlos Material */
+function placeRail(x, y, piece) {
   if (state.mode !== "plan") return false;
   if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
   if (railAt(x, y)) return false;
-  t = t || state.sel;
-  if (state.pieces[t] <= 0) return false;
-  state.rails.set(key(x, y), { x, y, t, r: bestRotation(x, y, t) });
-  state.pieces[t]--;
+  const p = piece || state.sel;
+  state.rails.set(key(x, y), { x, y, t: p.t, r: p.r });
   planChanged();
   return true;
 }
@@ -143,14 +135,12 @@ function removeRail(x, y) {
   const rail = railAt(x, y);
   if (!rail) return false;
   state.rails.delete(key(x, y));
-  state.pieces[rail.t]++;
   planChanged();
   return true;
 }
 
 function resetPlan() {
   state.rails.clear();
-  state.pieces = { C: PIECES.C, S: PIECES.S };
   planChanged();
 }
 
@@ -259,15 +249,7 @@ function toWorld(loop, gx, gy) {
 
 function planChanged() {
   state.loop = computeLoop();
-  // Automatisch auf den Typ wechseln, der noch übrig ist
-  if (state.pieces[state.sel] <= 0)
-    state.sel = state.pieces.C > 0 ? "C" : (state.pieces.S > 0 ? "S" : state.sel);
-  cntC.textContent = state.pieces.C;
-  cntS.textContent = state.pieces.S;
-  btnPieceC.classList.toggle("piece-btn-active", state.sel === "C");
-  btnPieceS.classList.toggle("piece-btn-active", state.sel === "S");
-  btnPieceC.disabled = state.pieces.C <= 0;
-  btnPieceS.disabled = state.pieces.S <= 0;
+  updatePaletteUI();
   if (state.loop) {
     statusBadge.textContent = "✅ Runde geschlossen!";
     statusBadge.className = "ch-badge ch-badge-forest";
@@ -277,10 +259,8 @@ function planChanged() {
     statusBadge.textContent = "⬜ Runde noch offen";
     statusBadge.className = "ch-badge";
     statusEl.textContent = state.rails.size === 0
-      ? "Baue aus Kurven und geraden Schienen eine geschlossene Runde um den Christbaum!"
-      : (state.pieces.C + state.pieces.S === 0
-          ? "Alle Schienen liegen – aber die Runde ist noch nicht zu. Dreh die Schienen (Klick) oder räum um (Rechtsklick)!"
-          : "Gut gesetzt! Verbinde die offenen roten Enden …");
+      ? "Wähle links eine Schiene und klick sie aufs Brett – baue eine geschlossene Runde um den Christbaum!"
+      : "Gut gesetzt! Verbinde die offenen roten Enden …";
     statusEl.className = "plan-status";
   }
   btnPlay.disabled = !state.loop;
@@ -320,17 +300,33 @@ function cellFromEvent(e) {
 function gx2px(gx) { return boardOx + gx * cellPx; }
 function gy2px(gy) { return boardOy + gy * cellPx; }
 
-function drawCurve(ctx, rail, alpha, pulse) {
-  const C = cornerOf(rail.x, rail.y, rail.r);
-  const cx = gx2px(C.gx), cy = gy2px(C.gy);
-  const R = 0.5 * cellPx;
+/* Eine Schiene in ihre Zelle zeichnen (genau ein Feld).
+   ctx = Zielkontext, cell = Pixelgröße einer Zelle, ox/oy = linke obere Ecke der Zelle. */
+function renderRail(ctx, rail, cell, ox, oy, alpha, pulse) {
+  const px = (gx) => ox + (gx - rail.x) * cell;
+  const py = (gy) => oy + (gy - rail.y) * cell;
   const [a, b] = connsOf(rail);
   const mA = edgeMid(rail.x, rail.y, a), mB = edgeMid(rail.x, rail.y, b);
-  const aA = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
-  const aB = Math.atan2(mB.gy - C.gy, mB.gx - C.gx);
-  let d = aB - aA;
-  while (d > Math.PI) d -= 2 * Math.PI;
-  while (d < -Math.PI) d += 2 * Math.PI;
+  const ax = px(mA.gx), ay = py(mA.gy);
+  const bx = px(mB.gx), by = py(mB.gy);
+
+  // Geometrie: Gerade (Richtung + Senkrechte) oder 90°-Bogen (Zentrum + Winkel)
+  let straight = null, arc = null;
+  if (rail.t === "S") {
+    const dx = bx - ax, dy = by - ay;
+    const len = Math.hypot(dx, dy) || 1;
+    straight = { ux: dx / len, uy: dy / len };
+  } else {
+    const C = cornerOf(rail.x, rail.y, rail.r);
+    const cx = px(C.gx), cy = py(C.gy);
+    const R = 0.5 * cell;
+    const aA = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
+    const aB = Math.atan2(mB.gy - C.gy, mB.gx - C.gx);
+    let d = aB - aA;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    arc = { cx, cy, R, aA, d };
+  }
 
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -338,105 +334,64 @@ function drawCurve(ctx, rail, alpha, pulse) {
 
   // Schotterbett
   ctx.strokeStyle = "#b7ae9c";
-  ctx.lineWidth = cellPx * 0.42;
+  ctx.lineWidth = cell * 0.42;
   ctx.beginPath();
-  ctx.arc(cx, cy, R, aA, aA + d);
+  if (straight) { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); }
+  else ctx.arc(arc.cx, arc.cy, arc.R, arc.aA, arc.aA + arc.d);
   ctx.stroke();
 
   // Schwellen
   ctx.strokeStyle = "#7c5a38";
-  ctx.lineWidth = cellPx * 0.085;
-  const n = 9;
-  for (let i = 0; i <= n; i++) {
-    const th = aA + d * (i / n);
-    const cos = Math.cos(th), sin = Math.sin(th);
-    ctx.beginPath();
-    ctx.moveTo(cx + cos * (R - cellPx * 0.2), cy + sin * (R - cellPx * 0.2));
-    ctx.lineTo(cx + cos * (R + cellPx * 0.2), cy + sin * (R + cellPx * 0.2));
-    ctx.stroke();
-  }
-
-  // Schienen (Glänzend)
-  for (const off of [-0.07, 0.07]) {
-    ctx.strokeStyle = "#5d6470";
-    ctx.lineWidth = Math.max(1.6, cellPx * 0.045);
-    ctx.beginPath();
-    ctx.arc(cx, cy, R + off * cellPx, aA, aA + d);
-    ctx.stroke();
-  }
-
-  // Offene Enden rot pulsierend markieren
-  if (pulse) drawOpenEnds(ctx, rail);
-  ctx.restore();
-}
-
-/* Gerade Schiene: Strecke von Kante zu Kante (genau ein Feld) */
-function drawStraight(ctx, rail, alpha, pulse) {
-  const [a, b] = connsOf(rail);
-  const mA = edgeMid(rail.x, rail.y, a), mB = edgeMid(rail.x, rail.y, b);
-  const ax = gx2px(mA.gx), ay = gy2px(mA.gy);
-  const bx = gx2px(mB.gx), by = gy2px(mB.gy);
-  const dx = bx - ax, dy = by - ay;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len, ny = dx / len; // Senkrecht zur Fahrtrichtung
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.lineCap = "butt";
-
-  // Schotterbett
-  ctx.strokeStyle = "#b7ae9c";
-  ctx.lineWidth = cellPx * 0.42;
-  ctx.beginPath();
-  ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
-  ctx.stroke();
-
-  // Schwellen
-  ctx.strokeStyle = "#7c5a38";
-  ctx.lineWidth = cellPx * 0.085;
+  ctx.lineWidth = cell * 0.085;
   const n = 9;
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    const sx = ax + dx * t, sy = ay + dy * t;
     ctx.beginPath();
-    ctx.moveTo(sx + nx * cellPx * 0.2, sy + ny * cellPx * 0.2);
-    ctx.lineTo(sx - nx * cellPx * 0.2, sy - ny * cellPx * 0.2);
+    if (straight) {
+      const sx = ax + (bx - ax) * t, sy = ay + (by - ay) * t;
+      ctx.moveTo(sx - straight.uy * cell * 0.2, sy + straight.ux * cell * 0.2);
+      ctx.lineTo(sx + straight.uy * cell * 0.2, sy - straight.ux * cell * 0.2);
+    } else {
+      const th = arc.aA + arc.d * t;
+      const cos = Math.cos(th), sin = Math.sin(th);
+      ctx.moveTo(arc.cx + cos * (arc.R - cell * 0.2), arc.cy + sin * (arc.R - cell * 0.2));
+      ctx.lineTo(arc.cx + cos * (arc.R + cell * 0.2), arc.cy + sin * (arc.R + cell * 0.2));
+    }
     ctx.stroke();
   }
 
-  // Schienen
+  // Schienen (glänzend)
   ctx.strokeStyle = "#5d6470";
-  ctx.lineWidth = Math.max(1.6, cellPx * 0.045);
+  ctx.lineWidth = Math.max(1.6, cell * 0.045);
   for (const off of [-0.07, 0.07]) {
     ctx.beginPath();
-    ctx.moveTo(ax + nx * off * cellPx, ay + ny * off * cellPx);
-    ctx.lineTo(bx + nx * off * cellPx, by + ny * off * cellPx);
+    if (straight) {
+      ctx.moveTo(ax - straight.uy * off * cell, ay + straight.ux * off * cell);
+      ctx.lineTo(bx - straight.uy * off * cell, by + straight.ux * off * cell);
+    } else {
+      ctx.arc(arc.cx, arc.cy, arc.R + off * cell, arc.aA, arc.aA + arc.d);
+    }
     ctx.stroke();
   }
 
-  if (pulse) drawOpenEnds(ctx, rail);
+  // Offene (nicht angekoppelte) Enden rot pulsierend markieren
+  if (pulse) {
+    for (const dd of connsOf(rail)) {
+      const nb = railAt(rail.x + DIRS[dd].dx, rail.y + DIRS[dd].dy);
+      if (!(nb && connsOf(nb).includes(OPP[dd]))) {
+        const m = edgeMid(rail.x, rail.y, dd);
+        ctx.fillStyle = "rgba(230, 60, 60," + (0.55 + 0.35 * Math.sin(state.planTime * 5)) + ")";
+        ctx.beginPath();
+        ctx.arc(px(m.gx), py(m.gy), cell * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
   ctx.restore();
 }
 
-/* Offene (nicht angekoppelte) Enden rot pulsierend markieren */
-function drawOpenEnds(ctx, rail) {
-  for (const dd of connsOf(rail)) {
-    const nx = rail.x + DIRS[dd].dx, ny = rail.y + DIRS[dd].dy;
-    const nb = railAt(nx, ny);
-    const ok = nb && connsOf(nb).includes(OPP[dd]);
-    if (!ok) {
-      const m = edgeMid(rail.x, rail.y, dd);
-      ctx.fillStyle = "rgba(230, 60, 60," + (0.55 + 0.35 * Math.sin(state.planTime * 5)) + ")";
-      ctx.beginPath();
-      ctx.arc(gx2px(m.gx), gy2px(m.gy), cellPx * 0.09, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-}
-
 function drawRail(ctx, rail, alpha, pulse) {
-  if (rail.t === "S") drawStraight(ctx, rail, alpha, pulse);
-  else drawCurve(ctx, rail, alpha, pulse);
+  renderRail(ctx, rail, cellPx, gx2px(rail.x), gy2px(rail.y), alpha, pulse);
 }
 
 function drawPlan(dt) {
@@ -482,9 +437,10 @@ function drawPlan(dt) {
   pctx.fillText("🎁", tx - bs * 0.42, ty + bs * 0.38);
   pctx.fillText("🎁", tx + bs * 0.42, ty + bs * 0.34);
 
-  // Geister-Vorschau der nächsten Schiene
-  if (state.hover && !railAt(state.hover.x, state.hover.y) && state.pieces.C + state.pieces.S > 0) {
-    drawRail(pctx, { x: state.hover.x, y: state.hover.y, t: state.sel, r: bestRotation(state.hover.x, state.hover.y, state.sel) }, 0.32, false);
+  // Geister-Vorschau der ausgewählten Schiene
+  if (state.hover && !railAt(state.hover.x, state.hover.y)) {
+    renderRail(pctx, { x: state.hover.x, y: state.hover.y, t: state.sel.t, r: state.sel.r },
+      cellPx, gx2px(state.hover.x), gy2px(state.hover.y), 0.32, false);
   }
 
   // Schienen
@@ -1276,20 +1232,58 @@ document.addEventListener("keydown", (e) => {
 /* ---------------- Buttons: Play / Reset / Start ---------------- */
 
 btnPlay.addEventListener("click", () => { startRide(); });
+/* ---------------- Schienenkiste (Palette links) ---------------- */
+
+const paletteBtns = [];
+
+function buildPalette() {
+  const size = 84, dpr = window.devicePixelRatio || 1;
+  PALETTE.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "palette-btn" + (idx === 0 ? " palette-btn-active" : "");
+    btn.type = "button";
+    btn.title = p.name + " – Taste " + p.key;
+
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(size * dpr);
+    cv.height = Math.round(size * dpr);
+    const c = cv.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Mini-Brett: Zellhintergrund + Rasterandeutung
+    c.fillStyle = "#e7eef7";
+    c.fillRect(0, 0, size, size);
+    c.strokeStyle = "rgba(110,140,175,0.25)";
+    c.lineWidth = 1;
+    c.strokeRect(0.5, 0.5, size - 1, size - 1);
+    renderRail(c, { x: 0, y: 0, t: p.t, r: p.r }, size, 0, 0, 1, false);
+
+    const label = document.createElement("span");
+    label.textContent = p.key + " · " + p.name;
+    btn.appendChild(cv);
+    btn.appendChild(label);
+    btn.addEventListener("click", () => selectPalette(idx));
+    paletteList.appendChild(btn);
+    paletteBtns.push(btn);
+  });
+}
+
+function selectPalette(idx) {
+  state.sel = PALETTE[idx];
+  updatePaletteUI();
+}
+
+function updatePaletteUI() {
+  paletteBtns.forEach((btn, idx) =>
+    btn.classList.toggle("palette-btn-active", state.sel === PALETTE[idx]));
+}
+
 btnReset.addEventListener("click", () => { if (state.mode === "plan") resetPlan(); });
 
-/* Schienentyp-Auswahl (Kurve/Gerade) – per Button oder Tasten 1/2 */
-function selectPiece(t) {
-  if (state.pieces[t] <= 0) return;
-  state.sel = t;
-  planChanged();
-}
-btnPieceC.addEventListener("click", () => selectPiece("C"));
-btnPieceS.addEventListener("click", () => selectPiece("S"));
+/* Schienenauswahl per Tasten 1–6 */
 document.addEventListener("keydown", (e) => {
   if (state.mode !== "plan") return;
-  if (e.key === "1") selectPiece("C");
-  if (e.key === "2") selectPiece("S");
+  const idx = Number(e.key) - 1;
+  if (idx >= 0 && idx < PALETTE.length) selectPalette(idx);
 });
 
 btnStart.addEventListener("click", () => {
@@ -1321,6 +1315,7 @@ function frame(t) {
 
 /* ---------------- Los geht's ---------------- */
 
+buildPalette();
 resizePlan();
 planChanged();
 window.requestAnimationFrame(frame);

@@ -16,17 +16,20 @@
         <h1 class="plan-title">🚂 Modellbahn <span class="xmas-tag">🎄 Rund um den Christbaum</span></h1>
         <div class="plan-badges">
           <span class="ch-badge" id="plan-status-badge">⬜ Runde noch offen</span>
-          <span class="piece-picker" id="plan-inventory">
-            <button id="btn-piece-c" class="piece-btn piece-btn-active" type="button" title="Taste 1">↩ Kurve <b id="cnt-c">12</b></button>
-            <button id="btn-piece-s" class="piece-btn" type="button" title="Taste 2">↔ Gerade <b id="cnt-s">12</b></button>
-          </span>
         </div>
       </header>
-      <p class="plan-status" id="plan-status">Baue aus Kurven und geraden Schienen eine geschlossene Runde um den Christbaum!</p>
-      <div id="plan-board-wrap">
-        <canvas id="plan"></canvas>
+      <p class="plan-status" id="plan-status">Wähle links eine Schiene und klick sie aufs Brett – baue eine geschlossene Runde um den Christbaum!</p>
+      <div id="plan-main">
+        <aside id="palette" aria-label="Schienen-Auswahl">
+          <h2 class="palette-title">Schienenkiste 🔧</h2>
+          <div id="palette-list"></div>
+          <p class="tiny palette-hint">Endlos Material – nimm so viel du brauchst!</p>
+        </aside>
+        <div id="plan-board-wrap">
+          <canvas id="plan"></canvas>
+        </div>
       </div>
-      <p class="plan-hint tiny">Klick = Schiene setzen · nochmal klicken = drehen 🔁 · Rechtsklick = zurück in die Kiste · Tasten 1/2 = Kurve/Gerade</p>
+      <p class="plan-hint tiny">Klick = Schiene setzen · nochmal klicken = drehen 🔁 · Rechtsklick = entfernen · Tasten 1–6 = Schiene wählen</p>
       <div id="plan-buttons">
         <button id="btn-reset" class="ch-btn" type="button">🔄 Zurücksetzen</button>
         <button id="btn-play" class="ch-btn ch-btn-fire ch-btn-lg" type="button" disabled>▶ Play – Zug starten!</button>
@@ -59,12 +62,12 @@
       <div class="ch-card ch-card-sun ch-card-tight overlay-card">
         <span class="ch-sticker ch-float">🚂</span>
         <h1 class="ch-h1">Modellbahn <span class="xmas-tag">🎄 Rund um den Christbaum</span></h1>
-        <p class="intro"><strong>Schritt 1 – Planen (Vogelperspektive):</strong> In der Kiste warten
-          <strong>12 Kurvenschienen</strong> (90°-Rundbögen) und <strong>12 gerade Schienen</strong> – jede belegt
-          genau <strong>ein Feld</strong>. Wähle unten links den Typ aus (Tasten <strong>1/2</strong>), klick sie aufs
-          Brett – ein erneuter Klick dreht sie, ein Rechtsklick legt sie zurück in die Kiste. Baue eine
-          <strong>geschlossene Runde um den Christbaum</strong> – vom engen Kreis bis zur großen Ovalfahrt!
-          Offene Enden blinken rot.</p>
+        <p class="intro"><strong>Schritt 1 – Planen (Vogelperspektive):</strong> Links in der
+          Schienenkiste liegen <strong>4 Kurven</strong> (in jede Richtung) und <strong>gerade Schienen</strong>
+          (waagerecht &amp; senkrecht) – <strong>jede Schiene ist genau ein Feld groß</strong>, und es gibt
+          endlos davon. Wähle eine Form (Tasten <strong>1–6</strong>), klick sie aufs Brett – ein erneuter
+          Klick dreht sie, ein Rechtsklick entfernt sie. Baue eine <strong>geschlossene Runde um den
+          Christbaum</strong>! Offene Enden blinken rot.</p>
         <p class="intro"><strong>Schritt 2 – Play:</strong> Sobald der Kreis zu ist, startet der Advent-Express
           und deine Anlage wird <strong>3D</strong>: Der Zug fährt bei Nacht und Schneefall 🌙❄️ endlos seine
           Runden um den Christbaum – mit Glockenbimmeln, Rauchwürstchen aus dem Schornstein und zwei Kameras.</p>

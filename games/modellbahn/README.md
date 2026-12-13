@@ -8,15 +8,15 @@ kein Server nötig.
 
 ### Phase 1 – Planung (Vogelperspektive, Canvas 2D)
 
-- Die Kiste enthält **12 Kurvenschienen** (90°-Rundbögen) und **12 gerade Schienen** –
-  jede belegt genau **ein Feld** des Rasters.
-- Unten links per Button (oder Tasten `1`/`2`) zwischen **↩ Kurve** und **↔ Gerade**
-  wechseln. Klick aufs Raster = Schiene setzen (die Rotation koppelt sich automatisch
-  an bereits liegende Nachbarschienen an, wenn möglich).
-- Erneuter Klick auf eine Schiene = **drehen** 🔁, Rechtsklick = zurück in die Kiste.
+- Links steht die **Schienenkiste**: **4 Kurven** (in jede Richtung: NO, SO, SW, NW)
+  und **Gerade** (waagerecht ↔ und senkrecht ↕). Jede Schiene ist **genau ein Feld
+  groß**, das Material ist **endlos** – keine Bestände, kein Abbau-Zwang.
+- Form per Klick auf die Kiste oder Tasten **1–6** wählen, dann aufs Brett klicken.
+  Ein erneuter Klick auf eine platzierte Schiene **dreht** 🔁 sie, ein Rechtsklick
+  **entfernt** sie.
 - **Offene Enden blinken rot** – Ziel: eine **geschlossene Runde um den Christbaum**
-  in der Brettmitte, vom engen 4-Kurven-Kreis bis zur großen Ovalfahrt mit geraden
-  Schienen. Der Mini-Zug 🚂 fährt zur Belohnung schon in der 2D-Vorschau.
+  in der Brettmitte, vom engen 4-Kurven-Kreis bis zum großen Ring ums ganze Brett.
+  Der Mini-Zug 🚂 fährt zur Belohnung schon in der 2D-Vorschau.
 - Der **Play-Button** wird erst aktiv, wenn die Schienen eine geschlossene Runde bilden.
 
 ### Phase 2 – Play (3D-Fahrt, WebGL)
