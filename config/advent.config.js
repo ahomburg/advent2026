@@ -156,7 +156,7 @@ window.ADVENT_CONFIG = {
     { nummer: 18, typ: "spiel", titel: "Modellbahn – Rund um den Christbaum", emoji: "🚂", sticker: "🚂", farbe: "forest",
       spiel: "games/modellbahn/index.html",
       urlText: "▶ Modellbahn starten",
-      text: "Heute wird gebaut und gefahren! 🚂 Stecke in der Vogelperspektive deine 4 Kurvenschienen zu einem geschlossenen Kreis um den Christbaum zusammen – offene Enden blinken rot, ein Klick dreht die Schienen. Dann drück Play: Deine Anlage wird 3D und der Advent-Express fährt bei Nacht und Schneefall endlos seine Runden um den Baum! 🎄❄️ Mit Zug- und Drohnen-Kamera, Glockenbimmeln und Rauch aus dem Schornstein.",
+      text: "Heute wird gebaut und gefahren! 🚂 In deiner Kiste warten 12 Kurvenschienen (90°-Rundbögen) und 12 gerade Schienen – jede belegt genau ein Feld. Stecke in der Vogelperspektive eine geschlossene Runde um den Christbaum zusammen, vom engen Kreis bis zur großen Ovalfahrt – offene Enden blinken rot, ein Klick dreht die Schienen. Dann drück Play: Deine Anlage wird 3D und der Advent-Express fährt bei Nacht und Schneefall endlos seine Runden um den Baum! 🎄❄️ Mit Zug- und Drohnen-Kamera, Glockenbimmeln und Rauch aus dem Schornstein.",
       hansSpruch: "Eine gute Anlage steht und fährt – wie ein Camper auf vier Rädern!" },
 
     { nummer: 19, typ: "raetsel", titel: "Uhren-Rätsel",           emoji: "⏰", sticker: "⏰",

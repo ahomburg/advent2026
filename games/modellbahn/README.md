@@ -8,14 +8,16 @@ kein Server nötig.
 
 ### Phase 1 – Planung (Vogelperspektive, Canvas 2D)
 
-- Der Spieler bekommt eine **Kiste mit 4 gebogenen Schienen** (90°-Kurven).
-- Klick aufs Raster = Schiene setzen (die Rotation koppelt sich automatisch an
-  bereits liegende Nachbarschienen an, wenn möglich).
+- Die Kiste enthält **12 Kurvenschienen** (90°-Rundbögen) und **12 gerade Schienen** –
+  jede belegt genau **ein Feld** des Rasters.
+- Unten links per Button (oder Tasten `1`/`2`) zwischen **↩ Kurve** und **↔ Gerade**
+  wechseln. Klick aufs Raster = Schiene setzen (die Rotation koppelt sich automatisch
+  an bereits liegende Nachbarschienen an, wenn möglich).
 - Erneuter Klick auf eine Schiene = **drehen** 🔁, Rechtsklick = zurück in die Kiste.
-- **Offene Enden blinken rot** – Ziel: ein **geschlossener Kreis um den Christbaum**
-  in der Brettmitte. Der Mini-Zug 🚂 fährt zur Belohnung schon in der 2D-Vorschau.
-- Der **Play-Button** wird erst aktiv, wenn die Schienen einen geschlossenen
-  Kreis bilden.
+- **Offene Enden blinken rot** – Ziel: eine **geschlossene Runde um den Christbaum**
+  in der Brettmitte, vom engen 4-Kurven-Kreis bis zur großen Ovalfahrt mit geraden
+  Schienen. Der Mini-Zug 🚂 fährt zur Belohnung schon in der 2D-Vorschau.
+- Der **Play-Button** wird erst aktiv, wenn die Schienen eine geschlossene Runde bilden.
 
 ### Phase 2 – Play (3D-Fahrt, WebGL)
 
@@ -31,9 +33,10 @@ kein Server nötig.
 ## Technisches
 
 - **Geometrie-Modell:** Jede Kurve verbindet die Mittelpunkte zweier benachbarter
-  Rasterzellen-Kanten; der Bogen ist ein Viertelkreis um die gemeinsame Ecke
-  (Radius = halbe Zelle). Geschlossen ist der Kreis, wenn die Verbindungskette
-  einmal komplett herumläuft und alle Schienen erfasst.
+  Rasterzellen-Kanten (90°-Bogen um die gemeinsame Ecke, Radius = halbe Zelle);
+  jede Gerade verbindet zwei gegenüberliegende Kantenmitten (genau ein Feld).
+  Geschlossen ist die Runde, wenn die Verbindungskette einmal komplett herumläuft
+  und alle Schienen erfasst.
 - **3D:** rohes WebGL mit eingebaketem Licht (Mond + warmer Christbaum-Stern),
   Distanznebel, pro Frame nur Modell-Matrizen – komplett abhängigkeitsfrei.
 - **Schnee/Sterne/Mond:** 2D-Canvas-Overlay über dem WebGL-Canvas.

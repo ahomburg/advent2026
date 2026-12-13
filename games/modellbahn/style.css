@@ -54,7 +54,28 @@ html, body { margin: 0; padding: 0; height: 100%; }
   white-space: nowrap;
 }
 
-.plan-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.plan-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.piece-picker { display: inline-flex; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid #2c425e; }
+
+.piece-btn {
+  background: rgba(16, 30, 48, 0.85);
+  border: none;
+  color: #dce8f5;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.piece-btn + .piece-btn { border-left: 1px solid #2c425e; }
+.piece-btn b { color: #ffd98a; font-size: 0.95rem; }
+.piece-btn:hover { background: rgba(40, 70, 110, 0.9); }
+.piece-btn-active { background: #2e6b46; color: #fff; }
+.piece-btn-active b { color: #ffe9a8; }
+.piece-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 #plan-status {
   margin: 0;

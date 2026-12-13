@@ -3,7 +3,8 @@
    Türchen 18 des Adventskalenders.
 
    1) 2D-Planung (Vogelperspektive, Canvas 2D):
-      4 gebogene Schienen zu einem geschlossenen Kreis stecken.
+      12 Kurven (90°) + 12 gerade Schienen – jede belegt genau
+      ein Feld – zu einer geschlossenen Runde um den Christbaum stecken.
    2) Play → 3D-Ansicht (eigene Mini-WebGL-Engine, kein CDN):
       Der Zug fährt endlos um den Christbaum – bei Nacht + Schnee.
 
@@ -34,17 +35,19 @@ const btnStart = el("btn-start"), btnPlay = el("btn-play"), btnReset = el("btn-r
 const btnCam = el("btn-cam"), btnSound = el("btn-sound"), btnPlan = el("btn-plan");
 const hudRound = el("hud-round"), hudSpeed = el("hud-speed"), hudMsg = el("hud-msg");
 const inventoryEl = el("plan-inventory"), statusBadge = el("plan-status-badge"), statusEl = el("plan-status");
+const btnPieceC = el("btn-piece-c"), btnPieceS = el("btn-piece-s");
+const cntC = el("cnt-c"), cntS = el("cnt-s");
 
 /* ---------------- Konstanten & Zustand ---------------- */
 
 const COLS = 6, ROWS = 6;          // Planungsraster
-const TOTAL_PIECES = 4;            // gebogene Schienen in der Kiste
+const PIECES = { C: 12, S: 12 };   // Start-Kiste: gebogene + gerade Schienen
 const CELL = 3.0;                  // Weltmeter pro Rasterzelle
 const RAIL_R = CELL / 2;           // Kurvenradius (Welt)
 const GAUGE_OFF = 0.34;            // Gleis halber Abstand (Spurweite 0,68)
 const ARC_STEPS = 16;              // Samples pro 90°-Bogen
 
-/* Himmelsrichtungen. Rotation r verbindet die Kanten DIRS[r] und DIRS[(r+1)%4]. */
+/* Himmelsrichtungen. */
 const DIRS = [
   { name: "N", dx: 0, dy: -1 },
   { name: "E", dx: 1, dy: 0 },
@@ -55,16 +58,25 @@ const OPP = [2, 3, 0, 1]; // N<->S, E<->W
 
 const state = {
   mode: "plan",            // 'plan' | 'ride'
-  rails: new Map(),        // "x,y" -> {x, y, r}
-  pieces: TOTAL_PIECES,    // Schienen übrig in der Kiste
+  rails: new Map(),        // "x,y" -> {x, y, t: 'C'|'S', r}
+  pieces: { C: PIECES.C, S: PIECES.S },  // Schienen übrig in der Kiste
+  sel: "C",                // ausgewählter Schienentyp
   hover: null,             // {x, y} – Zelle unterm Mauszeiger
-  loop: null,              // geschlossener Kreis (nach computeLoop)
+  loop: null,              // geschlossene Runde (nach computeLoop)
   planTime: 0,             // Animationszeit (Planung)
 };
 
 const key = (x, y) => x + "," + y;
 
-function connsOf(r) { return [r, (r + 1) % 4]; }
+/* Verbindungen einer Schiene (Kantennummern).
+   Kurve:   Rotation r verbindet Kanten r und (r+1)%4  (immer 90°, ein Feld)
+   Gerade:  r=0 verbindet N+S, r=1 verbindet E+W       (ein Feld) */
+function connsOf(rail) {
+  if (rail.t === "S") return rail.r === 0 ? [0, 2] : [1, 3];
+  return [rail.r, (rail.r + 1) % 4];
+}
+
+function rotCount(t) { return t === "S" ? 2 : 4; }
 
 /* Endpunkt einer Kante (Gitterkoordinaten, y nach unten) */
 function edgeMid(x, y, d) {
@@ -92,27 +104,29 @@ function cornerOf(x, y, r) {
 function railAt(x, y) { return state.rails.get(key(x, y)); }
 
 /* Passende Rotation suchen: möglichst viele Enden an Nachbarn ankoppeln */
-function bestRotation(x, y) {
+function bestRotation(x, y, t) {
   let best = 0, bestScore = -1;
-  for (let r = 0; r < 4; r++) {
+  for (let r = 0; r < rotCount(t); r++) {
+    const cand = { t, r };
     let score = 0;
-    for (const d of connsOf(r)) {
+    for (const d of connsOf(cand)) {
       const nx = x + DIRS[d].dx, ny = y + DIRS[d].dy;
       const n = railAt(nx, ny);
-      if (n && connsOf(n.r).includes(OPP[d])) score++;
+      if (n && connsOf(n).includes(OPP[d])) score++;
     }
     if (score > bestScore) { bestScore = score; best = r; }
   }
   return best;
 }
 
-function placeRail(x, y) {
+function placeRail(x, y, t) {
   if (state.mode !== "plan") return false;
   if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
   if (railAt(x, y)) return false;
-  if (state.pieces <= 0) return false;
-  state.rails.set(key(x, y), { x, y, r: bestRotation(x, y) });
-  state.pieces--;
+  t = t || state.sel;
+  if (state.pieces[t] <= 0) return false;
+  state.rails.set(key(x, y), { x, y, t, r: bestRotation(x, y, t) });
+  state.pieces[t]--;
   planChanged();
   return true;
 }
@@ -120,7 +134,7 @@ function placeRail(x, y) {
 function rotateRail(x, y) {
   const rail = railAt(x, y);
   if (!rail) return false;
-  rail.r = (rail.r + 1) % 4;
+  rail.r = (rail.r + 1) % rotCount(rail.t);
   planChanged();
   return true;
 }
@@ -129,14 +143,14 @@ function removeRail(x, y) {
   const rail = railAt(x, y);
   if (!rail) return false;
   state.rails.delete(key(x, y));
-  state.pieces++;
+  state.pieces[rail.t]++;
   planChanged();
   return true;
 }
 
 function resetPlan() {
   state.rails.clear();
-  state.pieces = TOTAL_PIECES;
+  state.pieces = { C: PIECES.C, S: PIECES.S };
   planChanged();
 }
 
@@ -145,11 +159,11 @@ function computeLoop() {
   if (state.rails.size === 0) return null;
   const first = state.rails.values().next().value;
 
-  for (const startEntry of connsOf(first.r)) {
+  for (const startEntry of connsOf(first)) {
     const seq = [];
     let cur = first, entry = startEntry, closed = false, guard = 0;
     do {
-      const cs = connsOf(cur.r);
+      const cs = connsOf(cur);
       const exit = cs[0] === entry ? cs[1] : cs[0];
       seq.push({ rail: cur, entry, exit });
       const nx = cur.x + DIRS[exit].dx, ny = cur.y + DIRS[exit].dy;
@@ -157,7 +171,7 @@ function computeLoop() {
       const facing = OPP[exit];
       if (!next) break;
       if (next === first && facing === startEntry) { closed = true; break; }
-      if (!connsOf(next.r).includes(facing)) break;
+      if (!connsOf(next).includes(facing)) break;
       cur = next; entry = facing;
     } while (++guard < state.rails.size * 2 + 4);
 
@@ -177,8 +191,14 @@ function buildPath(seq, startEntry) {
 
   for (const step of seq) {
     const { rail, entry, exit } = step;
-    const mIn = edgeMid(rail.x, rail.y, entry);
     const mOut = edgeMid(rail.x, rail.y, exit);
+    if (rail.t === "S") {
+      // Gerade Schiene: eine Strecke von Kante zu Kante (genau ein Feld)
+      pts.push({ gx: mOut.gx, gy: mOut.gy });
+      continue;
+    }
+    // Kurve: 90°-Bogen um die gemeinsame Ecke (genau ein Feld)
+    const mIn = edgeMid(rail.x, rail.y, entry);
     const C = cornerOf(rail.x, rail.y, rail.r);
     const aIn = Math.atan2(mIn.gy - C.gy, mIn.gx - C.gx);
     const aOut = Math.atan2(mOut.gy - C.gy, mOut.gx - C.gx);
@@ -239,20 +259,27 @@ function toWorld(loop, gx, gy) {
 
 function planChanged() {
   state.loop = computeLoop();
-  const used = state.rails.size;
-  inventoryEl.textContent = "🔧 Kurvenschienen: " + state.pieces + " übrig";
+  // Automatisch auf den Typ wechseln, der noch übrig ist
+  if (state.pieces[state.sel] <= 0)
+    state.sel = state.pieces.C > 0 ? "C" : (state.pieces.S > 0 ? "S" : state.sel);
+  cntC.textContent = state.pieces.C;
+  cntS.textContent = state.pieces.S;
+  btnPieceC.classList.toggle("piece-btn-active", state.sel === "C");
+  btnPieceS.classList.toggle("piece-btn-active", state.sel === "S");
+  btnPieceC.disabled = state.pieces.C <= 0;
+  btnPieceS.disabled = state.pieces.S <= 0;
   if (state.loop) {
-    statusBadge.textContent = "✅ Kreis geschlossen!";
+    statusBadge.textContent = "✅ Runde geschlossen!";
     statusBadge.className = "ch-badge ch-badge-forest";
-    statusEl.textContent = "Der Kreis ist geschlossen – drück auf Play und der Zug startet seine ewige Runde! 🚂✨";
+    statusEl.textContent = "Die Runde ist geschlossen – drück auf Play und der Zug startet seine ewige Fahrt! 🚂✨";
     statusEl.className = "plan-status ok";
   } else {
-    statusBadge.textContent = "⬜ Kreis noch offen";
+    statusBadge.textContent = "⬜ Runde noch offen";
     statusBadge.className = "ch-badge";
-    statusEl.textContent = used === 0
-      ? "Setze die 4 Kurvenschienen so, dass ein geschlossener Kreis um den Christbaum entsteht!"
-      : (state.pieces === 0
-          ? "Alle Schienen liegen – aber der Kreis ist noch nicht zu. Dreh die Schienen (Klick) oder räum um (Rechtsklick)!"
+    statusEl.textContent = state.rails.size === 0
+      ? "Baue aus Kurven und geraden Schienen eine geschlossene Runde um den Christbaum!"
+      : (state.pieces.C + state.pieces.S === 0
+          ? "Alle Schienen liegen – aber die Runde ist noch nicht zu. Dreh die Schienen (Klick) oder räum um (Rechtsklick)!"
           : "Gut gesetzt! Verbinde die offenen roten Enden …");
     statusEl.className = "plan-status";
   }
@@ -297,7 +324,7 @@ function drawCurve(ctx, rail, alpha, pulse) {
   const C = cornerOf(rail.x, rail.y, rail.r);
   const cx = gx2px(C.gx), cy = gy2px(C.gy);
   const R = 0.5 * cellPx;
-  const [a, b] = connsOf(rail.r);
+  const [a, b] = connsOf(rail);
   const mA = edgeMid(rail.x, rail.y, a), mB = edgeMid(rail.x, rail.y, b);
   const aA = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
   const aB = Math.atan2(mB.gy - C.gy, mB.gx - C.gx);
@@ -339,21 +366,77 @@ function drawCurve(ctx, rail, alpha, pulse) {
   }
 
   // Offene Enden rot pulsierend markieren
-  if (pulse) {
-    for (const dd of [a, b]) {
-      const nx = rail.x + DIRS[dd].dx, ny = rail.y + DIRS[dd].dy;
-      const nb = railAt(nx, ny);
-      const ok = nb && connsOf(nb.r).includes(OPP[dd]);
-      if (!ok) {
-        const m = edgeMid(rail.x, rail.y, dd);
-        ctx.fillStyle = "rgba(230, 60, 60," + (0.55 + 0.35 * Math.sin(state.planTime * 5)) + ")";
-        ctx.beginPath();
-        ctx.arc(gx2px(m.gx), gy2px(m.gy), cellPx * 0.09, 0, Math.PI * 2);
-        ctx.fill();
-      }
+  if (pulse) drawOpenEnds(ctx, rail);
+  ctx.restore();
+}
+
+/* Gerade Schiene: Strecke von Kante zu Kante (genau ein Feld) */
+function drawStraight(ctx, rail, alpha, pulse) {
+  const [a, b] = connsOf(rail);
+  const mA = edgeMid(rail.x, rail.y, a), mB = edgeMid(rail.x, rail.y, b);
+  const ax = gx2px(mA.gx), ay = gy2px(mA.gy);
+  const bx = gx2px(mB.gx), by = gy2px(mB.gy);
+  const dx = bx - ax, dy = by - ay;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len; // Senkrecht zur Fahrtrichtung
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "butt";
+
+  // Schotterbett
+  ctx.strokeStyle = "#b7ae9c";
+  ctx.lineWidth = cellPx * 0.42;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+  ctx.stroke();
+
+  // Schwellen
+  ctx.strokeStyle = "#7c5a38";
+  ctx.lineWidth = cellPx * 0.085;
+  const n = 9;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const sx = ax + dx * t, sy = ay + dy * t;
+    ctx.beginPath();
+    ctx.moveTo(sx + nx * cellPx * 0.2, sy + ny * cellPx * 0.2);
+    ctx.lineTo(sx - nx * cellPx * 0.2, sy - ny * cellPx * 0.2);
+    ctx.stroke();
+  }
+
+  // Schienen
+  ctx.strokeStyle = "#5d6470";
+  ctx.lineWidth = Math.max(1.6, cellPx * 0.045);
+  for (const off of [-0.07, 0.07]) {
+    ctx.beginPath();
+    ctx.moveTo(ax + nx * off * cellPx, ay + ny * off * cellPx);
+    ctx.lineTo(bx + nx * off * cellPx, by + ny * off * cellPx);
+    ctx.stroke();
+  }
+
+  if (pulse) drawOpenEnds(ctx, rail);
+  ctx.restore();
+}
+
+/* Offene (nicht angekoppelte) Enden rot pulsierend markieren */
+function drawOpenEnds(ctx, rail) {
+  for (const dd of connsOf(rail)) {
+    const nx = rail.x + DIRS[dd].dx, ny = rail.y + DIRS[dd].dy;
+    const nb = railAt(nx, ny);
+    const ok = nb && connsOf(nb).includes(OPP[dd]);
+    if (!ok) {
+      const m = edgeMid(rail.x, rail.y, dd);
+      ctx.fillStyle = "rgba(230, 60, 60," + (0.55 + 0.35 * Math.sin(state.planTime * 5)) + ")";
+      ctx.beginPath();
+      ctx.arc(gx2px(m.gx), gy2px(m.gy), cellPx * 0.09, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
-  ctx.restore();
+}
+
+function drawRail(ctx, rail, alpha, pulse) {
+  if (rail.t === "S") drawStraight(ctx, rail, alpha, pulse);
+  else drawCurve(ctx, rail, alpha, pulse);
 }
 
 function drawPlan(dt) {
@@ -400,12 +483,12 @@ function drawPlan(dt) {
   pctx.fillText("🎁", tx + bs * 0.42, ty + bs * 0.34);
 
   // Geister-Vorschau der nächsten Schiene
-  if (state.hover && !railAt(state.hover.x, state.hover.y) && state.pieces > 0) {
-    drawCurve(pctx, { x: state.hover.x, y: state.hover.y, r: bestRotation(state.hover.x, state.hover.y) }, 0.32, false);
+  if (state.hover && !railAt(state.hover.x, state.hover.y) && state.pieces.C + state.pieces.S > 0) {
+    drawRail(pctx, { x: state.hover.x, y: state.hover.y, t: state.sel, r: bestRotation(state.hover.x, state.hover.y, state.sel) }, 0.32, false);
   }
 
   // Schienen
-  for (const rail of state.rails.values()) drawCurve(pctx, rail, 1, true);
+  for (const rail of state.rails.values()) drawRail(pctx, rail, 1, true);
 
   // Mini-Zug auf geschlossenem Kreis
   if (state.loop) {
@@ -451,7 +534,7 @@ planCanvas.addEventListener("click", (e) => {
   const c = cellFromEvent(e);
   if (c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS) return;
   if (railAt(c.x, c.y)) rotateRail(c.x, c.y);
-  else placeRail(c.x, c.y);
+  else placeRail(c.x, c.y, state.sel);
 });
 
 /* ============================================================
@@ -747,6 +830,13 @@ function buildWorld(loop) {
   // Gleis aus dem geplanten Pfad
   const pts = loop.pts.map(p => toWorld(loop, p.gx, p.gy));
   const N = pts.length;
+  // Laufende Gleislänge – für gleichmäßige Schwellen (0,45 m Abstand)
+  const cum = [0];
+  for (let i = 0; i < N; i++) {
+    const a = pts[i], b = pts[(i + 1) % N];
+    cum.push(cum[i] + Math.hypot(b.x - a.x, b.z - a.z));
+  }
+  let nextSleeper = 0.2;
   for (let i = 0; i < N; i++) {
     const a = pts[i], b = pts[(i + 1) % N];
     const dx = b.x - a.x, dz = b.z - a.z;
@@ -769,8 +859,11 @@ function buildWorld(loop) {
     pushBox(ctx, mx + px * GAUGE_OFF, 0.16, mz + pz * GAUGE_OFF, len + 0.03, 0.11, 0.09, yaw, [0.72, 0.75, 0.8], false);
     pushBox(ctx, mx - px * GAUGE_OFF, 0.16, mz - pz * GAUGE_OFF, len + 0.03, 0.11, 0.09, yaw, [0.72, 0.75, 0.8], false);
 
-    // Schwellen alle 3 Schritte
-    if (i % 3 === 0) pushBox(ctx, mx, 0.075, mz, 0.17, 0.06, 0.95, yaw, [0.42, 0.28, 0.16], false);
+    // Schwellen im festen Abstand (unabhängig von Kurve/Gerade)
+    if (cum[i] >= nextSleeper) {
+      pushBox(ctx, mx, 0.075, mz, 0.17, 0.06, 0.95, yaw, [0.42, 0.28, 0.16], false);
+      nextSleeper += 0.45;
+    }
   }
 
   // Christbaum in der Mitte
@@ -1184,6 +1277,21 @@ document.addEventListener("keydown", (e) => {
 
 btnPlay.addEventListener("click", () => { startRide(); });
 btnReset.addEventListener("click", () => { if (state.mode === "plan") resetPlan(); });
+
+/* Schienentyp-Auswahl (Kurve/Gerade) – per Button oder Tasten 1/2 */
+function selectPiece(t) {
+  if (state.pieces[t] <= 0) return;
+  state.sel = t;
+  planChanged();
+}
+btnPieceC.addEventListener("click", () => selectPiece("C"));
+btnPieceS.addEventListener("click", () => selectPiece("S"));
+document.addEventListener("keydown", (e) => {
+  if (state.mode !== "plan") return;
+  if (e.key === "1") selectPiece("C");
+  if (e.key === "2") selectPiece("S");
+});
+
 btnStart.addEventListener("click", () => {
   overlayStart.classList.add("hidden");
   audioStart();
