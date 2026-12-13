@@ -337,7 +337,7 @@ function renderRail(ctx, rail, cell, ox, oy, alpha, pulse) {
   ctx.lineWidth = cell * 0.42;
   ctx.beginPath();
   if (straight) { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); }
-  else ctx.arc(arc.cx, arc.cy, arc.R, arc.aA, arc.aA + arc.d);
+  else ctx.arc(arc.cx, arc.cy, arc.R, arc.aA, arc.aA + arc.d, arc.d < 0);
   ctx.stroke();
 
   // Schwellen
@@ -369,7 +369,7 @@ function renderRail(ctx, rail, cell, ox, oy, alpha, pulse) {
       ctx.moveTo(ax - straight.uy * off * cell, ay + straight.ux * off * cell);
       ctx.lineTo(bx - straight.uy * off * cell, by + straight.ux * off * cell);
     } else {
-      ctx.arc(arc.cx, arc.cy, arc.R + off * cell, arc.aA, arc.aA + arc.d);
+      ctx.arc(arc.cx, arc.cy, arc.R + off * cell, arc.aA, arc.aA + arc.d, arc.d < 0);
     }
     ctx.stroke();
   }
@@ -1237,7 +1237,7 @@ btnPlay.addEventListener("click", () => { startRide(); });
 const paletteBtns = [];
 
 function buildPalette() {
-  const size = 84, dpr = window.devicePixelRatio || 1;
+  const size = 56, dpr = window.devicePixelRatio || 1;
   PALETTE.forEach((p, idx) => {
     const btn = document.createElement("button");
     btn.className = "palette-btn" + (idx === 0 ? " palette-btn-active" : "");
@@ -1258,7 +1258,8 @@ function buildPalette() {
     renderRail(c, { x: 0, y: 0, t: p.t, r: p.r }, size, 0, 0, 1, false);
 
     const label = document.createElement("span");
-    label.textContent = p.key + " · " + p.name;
+    label.className = "palette-label";
+    label.textContent = p.name;
     btn.appendChild(cv);
     btn.appendChild(label);
     btn.addEventListener("click", () => selectPalette(idx));
