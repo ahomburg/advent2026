@@ -55,8 +55,8 @@ const DIRS = [
 ];
 const OPP = [2, 3, 0, 1]; // N<->S, E<->W
 
-/* Schienenkiste: 4 Kurven (je Richtung) + Gerade waagerecht/senkrecht.
-   Jede Schiene ist genau ein Feld groß – endlos entnehmbar. */
+/* Schienenkiste: 4 Kurven (je Richtung), Gerade (↔/↕) und 4 Weichen
+   (Abzweig je Richtung). Jede Schiene ist genau ein Feld groß – endlos entnehmbar. */
 const PALETTE = [
   { t: "C", r: 0, name: "Kurve NO", key: "1" },  // verbindet Nord+Ost
   { t: "C", r: 1, name: "Kurve SO", key: "2" },  // verbindet Ost+Süd
@@ -64,6 +64,10 @@ const PALETTE = [
   { t: "C", r: 3, name: "Kurve NW", key: "4" },  // verbindet West+Nord
   { t: "S", r: 1, name: "Gerade ↔", key: "5" },  // verbindet Ost+West
   { t: "S", r: 0, name: "Gerade ↕", key: "6" },  // verbindet Nord+Süd
+  { t: "W", r: 0, name: "Weiche ↑", key: "7" },  // Gerade W–O, Abzweig nach Nord
+  { t: "W", r: 1, name: "Weiche →", key: "8" },  // Gerade N–S, Abzweig nach Ost
+  { t: "W", r: 2, name: "Weiche ↓", key: "9" },  // Gerade O–W, Abzweig nach Süd
+  { t: "W", r: 3, name: "Weiche ←", key: "0" },  // Gerade S–N, Abzweig nach West
 ];
 
 const state = {
@@ -77,12 +81,23 @@ const state = {
 
 const key = (x, y) => x + "," + y;
 
-/* Verbindungen einer Schiene (Kantennummern).
-   Kurve:   Rotation r verbindet Kanten r und (r+1)%4  (immer 90°, ein Feld)
-   Gerade:  r=0 verbindet N+S, r=1 verbindet E+W       (ein Feld) */
+/* Verbindungen einer Schiene (Kantennummern, physisch – für Anzeige/Kopplung).
+   Kurve:   Rotation r verbindet Kanten r und (r+1)%4           (immer 90°, ein Feld)
+   Gerade:  r=0 verbindet N+S, r=1 verbindet E+W                (ein Feld)
+   Weiche:  Kanten r (Abzweig), (r+1)%4 (Wurzel), (r+3)%4 (geradeaus) */
 function connsOf(rail) {
   if (rail.t === "S") return rail.r === 0 ? [0, 2] : [1, 3];
+  if (rail.t === "W") return [rail.r, (rail.r + 1) % 4, (rail.r + 3) % 4];
   return [rail.r, (rail.r + 1) % 4];
+}
+
+/* Aktive Route einer Schiene (2 Enden) – die Weiche wählt je nach Stellung:
+   'branch' = Abzweig (r + Wurzel), 'straight' = geradeaus (Wurzel + gegenüber) */
+function activeConns(rail) {
+  if (rail.t !== "W") return connsOf(rail);
+  return rail.pos === "branch"
+    ? [rail.r, (rail.r + 1) % 4]
+    : [(rail.r + 1) % 4, (rail.r + 3) % 4];
 }
 
 function rotCount(t) { return t === "S" ? 2 : 4; }
@@ -118,7 +133,18 @@ function placeRail(x, y, piece) {
   if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
   if (railAt(x, y)) return false;
   const p = piece || state.sel;
-  state.rails.set(key(x, y), { x, y, t: p.t, r: p.r });
+  const rec = { x, y, t: p.t, r: p.r };
+  if (p.t === "W") rec.pos = "straight";   // Weichen starten auf „geradeaus"
+  state.rails.set(key(x, y), rec);
+  planChanged();
+  return true;
+}
+
+/* Weichenstellung umschalten (2D: Klick auf die Weiche; 3D: Hebel anklicken) */
+function toggleSwitchPos(x, y) {
+  const rail = railAt(x, y);
+  if (!rail || rail.t !== "W") return false;
+  rail.pos = rail.pos === "branch" ? "straight" : "branch";
   planChanged();
   return true;
 }
@@ -145,27 +171,29 @@ function resetPlan() {
 }
 
 /* Geschlossener Kreis? Läuft die Verbindungskette einmal komplett herum? */
+/* Geschlossene Runde? Läuft die Verbindungskette einmal komplett herum?
+   Nebenschienen (z. B. Stumpfgleise an einer Weiche) dürfen zusätzlich liegen. */
 function computeLoop() {
   if (state.rails.size === 0) return null;
-  const first = state.rails.values().next().value;
+  for (const first of state.rails.values()) {
+    for (const startEntry of activeConns(first)) {
+      const seq = [];
+      let cur = first, entry = startEntry, closed = false, guard = 0;
+      do {
+        const cs = activeConns(cur);
+        const exit = cs[0] === entry ? cs[1] : cs[0];
+        seq.push({ rail: cur, entry, exit });
+        const nx = cur.x + DIRS[exit].dx, ny = cur.y + DIRS[exit].dy;
+        const next = railAt(nx, ny);
+        const facing = OPP[exit];
+        if (!next) break;
+        if (next === first && facing === startEntry) { closed = true; break; }
+        if (!activeConns(next).includes(facing)) break;
+        cur = next; entry = facing;
+      } while (++guard < state.rails.size * 2 + 4);
 
-  for (const startEntry of connsOf(first)) {
-    const seq = [];
-    let cur = first, entry = startEntry, closed = false, guard = 0;
-    do {
-      const cs = connsOf(cur);
-      const exit = cs[0] === entry ? cs[1] : cs[0];
-      seq.push({ rail: cur, entry, exit });
-      const nx = cur.x + DIRS[exit].dx, ny = cur.y + DIRS[exit].dy;
-      const next = railAt(nx, ny);
-      const facing = OPP[exit];
-      if (!next) break;
-      if (next === first && facing === startEntry) { closed = true; break; }
-      if (!connsOf(next).includes(facing)) break;
-      cur = next; entry = facing;
-    } while (++guard < state.rails.size * 2 + 4);
-
-    if (closed && seq.length === state.rails.size) return buildPath(seq, startEntry);
+      if (closed) return buildPath(seq, startEntry);
+    }
   }
   return null;
 }
@@ -182,12 +210,14 @@ function buildPath(seq, startEntry) {
   for (const step of seq) {
     const { rail, entry, exit } = step;
     const mOut = edgeMid(rail.x, rail.y, exit);
-    if (rail.t === "S") {
-      // Gerade Schiene: eine Strecke von Kante zu Kante (genau ein Feld)
+    // Gerade Route: Gerade oder Weiche auf „geradeaus“ (kein Endpunkt ist der Abzweig)
+    const straight = rail.t === "S" ||
+      (rail.t === "W" && entry !== rail.r && exit !== rail.r);
+    if (straight) {
       pts.push({ gx: mOut.gx, gy: mOut.gy });
       continue;
     }
-    // Kurve: 90°-Bogen um die gemeinsame Ecke (genau ein Feld)
+    // Bogen: 90° um die gemeinsame Ecke (genau ein Feld) – Kurve oder Weichen-Abzweig
     const mIn = edgeMid(rail.x, rail.y, entry);
     const C = cornerOf(rail.x, rail.y, rail.r);
     const aIn = Math.atan2(mIn.gy - C.gy, mIn.gx - C.gx);
@@ -301,82 +331,116 @@ function gx2px(gx) { return boardOx + gx * cellPx; }
 function gy2px(gy) { return boardOy + gy * cellPx; }
 
 /* Eine Schiene in ihre Zelle zeichnen (genau ein Feld).
-   ctx = Zielkontext, cell = Pixelgröße einer Zelle, ox/oy = linke obere Ecke der Zelle. */
+   ctx = Zielkontext, cell = Pixelgröße einer Zelle, ox/oy = linke obere Ecke der Zelle.
+   Weichen zeichnen beide Äste – der inaktive blasser – plus Stellungs-Lämpchen. */
 function renderRail(ctx, rail, cell, ox, oy, alpha, pulse) {
   const px = (gx) => ox + (gx - rail.x) * cell;
   const py = (gy) => oy + (gy - rail.y) * cell;
-  const [a, b] = connsOf(rail);
-  const mA = edgeMid(rail.x, rail.y, a), mB = edgeMid(rail.x, rail.y, b);
-  const ax = px(mA.gx), ay = py(mA.gy);
-  const bx = px(mB.gx), by = py(mB.gy);
+  const conns = connsOf(rail);
 
-  // Geometrie: Gerade (Richtung + Senkrechte) oder 90°-Bogen (Zentrum + Winkel)
-  let straight = null, arc = null;
-  if (rail.t === "S") {
-    const dx = bx - ax, dy = by - ay;
-    const len = Math.hypot(dx, dy) || 1;
-    straight = { ux: dx / len, uy: dy / len };
+  // Routen: Indexpaare in conns + Faktor (1 = aktiv, <1 = inaktiv/blass)
+  const routes = [];
+  if (rail.t === "W") {
+    const pos = rail.pos || "straight";
+    routes.push({ pair: [1, 2], f: pos === "straight" ? 1 : 0.35 }); // Wurzel–geradeaus
+    routes.push({ pair: [0, 1], f: pos === "branch" ? 1 : 0.35 });   // Wurzel–Abzweig
   } else {
-    const C = cornerOf(rail.x, rail.y, rail.r);
-    const cx = px(C.gx), cy = py(C.gy);
-    const R = 0.5 * cell;
-    const aA = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
-    const aB = Math.atan2(mB.gy - C.gy, mB.gx - C.gx);
-    let d = aB - aA;
-    while (d > Math.PI) d -= 2 * Math.PI;
-    while (d < -Math.PI) d += 2 * Math.PI;
-    arc = { cx, cy, R, aA, d };
+    routes.push({ pair: [0, 1], f: 1 });
   }
 
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.lineCap = "butt";
 
-  // Schotterbett
-  ctx.strokeStyle = "#b7ae9c";
-  ctx.lineWidth = cell * 0.42;
-  ctx.beginPath();
-  if (straight) { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); }
-  else ctx.arc(arc.cx, arc.cy, arc.R, arc.aA, arc.aA + arc.d, arc.d < 0);
-  ctx.stroke();
+  for (const rt of routes) {
+    const ga = conns[rt.pair[0]], gb = conns[rt.pair[1]];
+    const mA = edgeMid(rail.x, rail.y, ga), mB = edgeMid(rail.x, rail.y, gb);
+    const ax = px(mA.gx), ay = py(mA.gy);
+    const bx = px(mB.gx), by = py(mB.gy);
+    const f = alpha * rt.f;
 
-  // Schwellen
-  ctx.strokeStyle = "#7c5a38";
-  ctx.lineWidth = cell * 0.085;
-  const n = 9;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    ctx.beginPath();
+    // Geometrie: gegenüberliegende Kanten = gerade, sonst 90°-Bogen
+    const straight = ((gb - ga + 4) % 4) === 2;
+    let arc = null, ux = 0, uy = 0;
     if (straight) {
-      const sx = ax + (bx - ax) * t, sy = ay + (by - ay) * t;
-      ctx.moveTo(sx - straight.uy * cell * 0.2, sy + straight.ux * cell * 0.2);
-      ctx.lineTo(sx + straight.uy * cell * 0.2, sy - straight.ux * cell * 0.2);
+      const dx = bx - ax, dy = by - ay;
+      const len = Math.hypot(dx, dy) || 1;
+      ux = dx / len; uy = dy / len;
     } else {
-      const th = arc.aA + arc.d * t;
-      const cos = Math.cos(th), sin = Math.sin(th);
-      ctx.moveTo(arc.cx + cos * (arc.R - cell * 0.2), arc.cy + sin * (arc.R - cell * 0.2));
-      ctx.lineTo(arc.cx + cos * (arc.R + cell * 0.2), arc.cy + sin * (arc.R + cell * 0.2));
+      const C = cornerOf(rail.x, rail.y, rail.r);
+      const cx = px(C.gx), cy = py(C.gy);
+      const R = 0.5 * cell;
+      const aA = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
+      const aB = Math.atan2(mB.gy - C.gy, mB.gx - C.gx);
+      let d = aB - aA;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      arc = { cx, cy, R, aA, d };
     }
+
+    // Schotterbett
+    ctx.globalAlpha = f;
+    ctx.strokeStyle = "#b7ae9c";
+    ctx.lineWidth = cell * 0.42;
+    ctx.beginPath();
+    if (straight) { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); }
+    else ctx.arc(arc.cx, arc.cy, arc.R, arc.aA, arc.aA + arc.d, arc.d < 0);
     ctx.stroke();
+
+    // Schwellen
+    ctx.strokeStyle = "#7c5a38";
+    ctx.lineWidth = cell * 0.085;
+    const n = 9;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      ctx.beginPath();
+      if (straight) {
+        const sx = ax + (bx - ax) * t, sy = ay + (by - ay) * t;
+        ctx.moveTo(sx - uy * cell * 0.2, sy + ux * cell * 0.2);
+        ctx.lineTo(sx + uy * cell * 0.2, sy - ux * cell * 0.2);
+      } else {
+        const th = arc.aA + arc.d * t;
+        const cos = Math.cos(th), sin = Math.sin(th);
+        ctx.moveTo(arc.cx + cos * (arc.R - cell * 0.2), arc.cy + sin * (arc.R - cell * 0.2));
+        ctx.lineTo(arc.cx + cos * (arc.R + cell * 0.2), arc.cy + sin * (arc.R + cell * 0.2));
+      }
+      ctx.stroke();
+    }
+
+    // Schienen (glänzend)
+    ctx.strokeStyle = "#5d6470";
+    ctx.lineWidth = Math.max(1.6, cell * 0.045);
+    for (const off of [-0.07, 0.07]) {
+      ctx.beginPath();
+      if (straight) {
+        ctx.moveTo(ax - uy * off * cell, ay + ux * off * cell);
+        ctx.lineTo(bx - uy * off * cell, by + ux * off * cell);
+      } else {
+        ctx.arc(arc.cx, arc.cy, arc.R + off * cell, arc.aA, arc.aA + arc.d, arc.d < 0);
+      }
+      ctx.stroke();
+    }
   }
 
-  // Schienen (glänzend)
-  ctx.strokeStyle = "#5d6470";
-  ctx.lineWidth = Math.max(1.6, cell * 0.045);
-  for (const off of [-0.07, 0.07]) {
+  // Weichen-Stellungslämpchen am Abzweig (grün = geradeaus, orange = Abzweig)
+  if (rail.t === "W") {
+    const C = cornerOf(rail.x, rail.y, rail.r);
+    const lgx = rail.x + 0.5 + (C.gx - rail.x - 0.5) * 0.45;
+    const lgy = rail.y + 0.5 + (C.gy - rail.y - 0.5) * 0.45;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = (rail.pos || "straight") === "branch" ? "#ff9d00" : "#2fae52";
     ctx.beginPath();
-    if (straight) {
-      ctx.moveTo(ax - straight.uy * off * cell, ay + straight.ux * off * cell);
-      ctx.lineTo(bx - straight.uy * off * cell, by + straight.ux * off * cell);
-    } else {
-      ctx.arc(arc.cx, arc.cy, arc.R + off * cell, arc.aA, arc.aA + arc.d, arc.d < 0);
-    }
+    ctx.arc(px(lgx), py(lgy), Math.max(3, cell * 0.085), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.lineWidth = 1;
     ctx.stroke();
   }
 
   // Offene (nicht angekoppelte) Enden rot pulsierend markieren
   if (pulse) {
-    for (const dd of connsOf(rail)) {
+    ctx.globalAlpha = alpha;
+    for (const dd of conns) {
       const nb = railAt(rail.x + DIRS[dd].dx, rail.y + DIRS[dd].dy);
       if (!(nb && connsOf(nb).includes(OPP[dd]))) {
         const m = edgeMid(rail.x, rail.y, dd);
@@ -489,7 +553,9 @@ planCanvas.addEventListener("click", (e) => {
   if (state.mode !== "plan") return;
   const c = cellFromEvent(e);
   if (c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS) return;
-  if (railAt(c.x, c.y)) rotateRail(c.x, c.y);
+  const rail = railAt(c.x, c.y);
+  if (rail && rail.t === "W") toggleSwitchPos(c.x, c.y); // Weiche: Stellung wechseln
+  else if (rail) rotateRail(c.x, c.y);
   else placeRail(c.x, c.y, state.sel);
 });
 
@@ -529,6 +595,13 @@ function m4Model(x, y, z, ry, s) {
   m[0] = c * sc; m[2] = -sn * sc; m[5] = sc; m[8] = sn * sc; m[10] = c * sc; m[15] = 1;
   m[12] = x; m[13] = y; m[14] = z;
   return m;
+}
+function m4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++)
+    for (let r = 0; r < 4; r++)
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return o;
 }
 
 const VS = `
@@ -766,6 +839,8 @@ const IDENT = m4Model(0, 0, 0, 0);
 /* ---------------- 3D-Welt bauen ---------------- */
 
 let worldMesh = null, smokeMesh = null;
+let leverMesh = null, lampGreen = null, lampAmber = null;
+let worldLoopCenter = null;   // Zentrum der Runde, für die die 3D-Welt gebaut wurde
 const vehicleMeshes = [];   // [loco, wagon1, wagon2, wagon3]
 const VEHICLE_OFFSETS = [0, -1.55, -3.1, -4.65];
 
@@ -783,42 +858,70 @@ function buildWorld(loop) {
       [0.95, 0.97, 1.0], true);
   }
 
-  // Gleis aus dem geplanten Pfad
-  const pts = loop.pts.map(p => toWorld(loop, p.gx, p.gy));
-  const N = pts.length;
-  // Laufende Gleislänge – für gleichmäßige Schwellen (0,45 m Abstand)
-  const cum = [0];
-  for (let i = 0; i < N; i++) {
-    const a = pts[i], b = pts[(i + 1) % N];
-    cum.push(cum[i] + Math.hypot(b.x - a.x, b.z - a.z));
+  // Gleis: ALLE gelegten Schienen (auch Nebengleise an Weichen)
+  const segments = [];
+  for (const rail of state.rails.values()) {
+    const conns = connsOf(rail);
+    const seg = (cA, cB, arcGeom) => {
+      const mA = edgeMid(rail.x, rail.y, cA), mB = edgeMid(rail.x, rail.y, cB);
+      const ptsG = [{ gx: mA.gx, gy: mA.gy }];
+      if (arcGeom) {
+        const C = cornerOf(rail.x, rail.y, rail.r);
+        const aIn = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
+        const aOut = Math.atan2(mB.gy - C.gy, mB.gx - C.gx);
+        let d = aOut - aIn;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        for (let i = 1; i <= ARC_STEPS; i++) {
+          const th = aIn + d * (i / ARC_STEPS);
+          ptsG.push({ gx: C.gx + 0.5 * Math.cos(th), gy: C.gy + 0.5 * Math.sin(th) });
+        }
+      } else {
+        ptsG.push({ gx: mB.gx, gy: mB.gy });
+      }
+      segments.push(ptsG);
+    };
+    if (rail.t === "W") {
+      seg(conns[1], conns[2], false);            // Wurzel – geradeaus
+      seg(conns[1], conns[0], true);             // Wurzel – Abzweig (90°)
+    } else {
+      const straight = rail.t === "S";
+      seg(conns[0], conns[1], !straight);
+    }
   }
-  let nextSleeper = 0.2;
-  for (let i = 0; i < N; i++) {
-    const a = pts[i], b = pts[(i + 1) % N];
-    const dx = b.x - a.x, dz = b.z - a.z;
-    const len = Math.hypot(dx, dz) || 1e-6;
-    const ux = dx / len, uz = dz / len;
-    const px = uz, pz = -ux;            // Senkrecht
-    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
-    const yaw = Math.atan2(-uz, ux);
 
-    // Schotterbett (Deckfläche)
-    const e = len / 2 + 0.03;
-    pushQuad(ctx,
-      [mx - ux * e - px * 0.62, 0.045, mz - uz * e - pz * 0.62],
-      [mx + ux * e - px * 0.62, 0.045, mz + uz * e - pz * 0.62],
-      [mx + ux * e + px * 0.62, 0.045, mz + uz * e + pz * 0.62],
-      [mx - ux * e + px * 0.62, 0.045, mz - uz * e + pz * 0.62],
-      [0, 1, 0], [0.37, 0.35, 0.32], false);
+  // Laufende Gleislänge – für gleichmäßige Schwellen (0,45 m Abstand)
+  let cumPos = 0, nextSleeper = 0.2;
+  for (const segG of segments) {
+    for (let i = 1; i < segG.length; i++) {
+      const a = toWorld(loop, segG[i - 1].gx, segG[i - 1].gy);
+      const b = toWorld(loop, segG[i].gx, segG[i].gy);
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const len = Math.hypot(dx, dz) || 1e-6;
+      const ux = dx / len, uz = dz / len;
+      const px = uz, pz = -ux;            // Senkrecht
+      const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+      const yaw = Math.atan2(-uz, ux);
 
-    // Schienen
-    pushBox(ctx, mx + px * GAUGE_OFF, 0.16, mz + pz * GAUGE_OFF, len + 0.03, 0.11, 0.09, yaw, [0.72, 0.75, 0.8], false);
-    pushBox(ctx, mx - px * GAUGE_OFF, 0.16, mz - pz * GAUGE_OFF, len + 0.03, 0.11, 0.09, yaw, [0.72, 0.75, 0.8], false);
+      // Schotterbett (Deckfläche)
+      const e = len / 2 + 0.03;
+      pushQuad(ctx,
+        [mx - ux * e - px * 0.62, 0.045, mz - uz * e - pz * 0.62],
+        [mx + ux * e - px * 0.62, 0.045, mz + uz * e - pz * 0.62],
+        [mx + ux * e + px * 0.62, 0.045, mz + uz * e + pz * 0.62],
+        [mx - ux * e + px * 0.62, 0.045, mz - uz * e + pz * 0.62],
+        [0, 1, 0], [0.37, 0.35, 0.32], false);
 
-    // Schwellen im festen Abstand (unabhängig von Kurve/Gerade)
-    if (cum[i] >= nextSleeper) {
-      pushBox(ctx, mx, 0.075, mz, 0.17, 0.06, 0.95, yaw, [0.42, 0.28, 0.16], false);
-      nextSleeper += 0.45;
+      // Schienen
+      pushBox(ctx, mx + px * GAUGE_OFF, 0.16, mz + pz * GAUGE_OFF, len + 0.03, 0.11, 0.09, yaw, [0.72, 0.75, 0.8], false);
+      pushBox(ctx, mx - px * GAUGE_OFF, 0.16, mz - pz * GAUGE_OFF, len + 0.03, 0.11, 0.09, yaw, [0.72, 0.75, 0.8], false);
+
+      // Schwellen im festen Abstand (unabhängig von Kurve/Gerade)
+      if (cumPos >= nextSleeper) {
+        pushBox(ctx, mx, 0.075, mz, 0.17, 0.06, 0.95, yaw, [0.42, 0.28, 0.16], false);
+        nextSleeper += 0.45;
+      }
+      cumPos += len;
     }
   }
 
@@ -867,6 +970,7 @@ function buildWorld(loop) {
   pushBox(ctx, sx, 1.56, sz, 0.16, 0.12, 0.16, 0, [0.45, 0.15, 0.1], false);
 
   worldMesh = mkMesh(ctx);
+  worldLoopCenter = { cgx: loop.cgx, cgy: loop.cgy };
 }
 
 /* ---------------- Zug bauen ---------------- */
@@ -927,6 +1031,19 @@ function buildVehicles() {
   const sc = newCtx();
   pushSphereY(sc, 0, 0, 0, 1.0, 8, 5, [0.78, 0.8, 0.85], true);
   smokeMesh = mkMesh(sc);
+
+  // Weichenhebel (Post + Griff) und Stellungslampen (grün = geradeaus, orange = Abzweig)
+  const lv = newCtx();
+  pushBox(lv, 0, 0.08, 0, 0.1, 0.16, 0.1, 0, [0.22, 0.22, 0.25], false);
+  pushCylY(lv, 0, 0.16, 0, 0.028, 0.2, 6, [0.6, 0.6, 0.66], false);
+  pushSphereY(lv, 0, 0.36, 0, 0.045, 6, 4, [0.75, 0.76, 0.8], false);
+  leverMesh = mkMesh(lv);
+  const lg = newCtx();
+  pushSphereY(lg, 0, 0, 0, 0.085, 10, 6, [0.25, 0.95, 0.45], true);
+  lampGreen = mkMesh(lg);
+  const la = newCtx();
+  pushSphereY(la, 0, 0, 0, 0.085, 10, 6, [1.0, 0.62, 0.08], true);
+  lampAmber = mkMesh(la);
 }
 
 /* ---------------- 3D-Fahrt: Zustand ---------------- */
@@ -944,6 +1061,9 @@ const ride = {
   puffs: [],
   puffTimer: 0,
   time: 0,
+  prevPhase: 0,     // Rundenphasen-Zähler (für Rundenzählung bei Weichen-Umstellung)
+  skipWrap: false,
+  pv: null,         // Projektionsmatrix (Proj × View) fürs Klick-Picking
 };
 
 function rideSpeed() {
@@ -958,6 +1078,7 @@ function startRide() {
   ride.loop = state.loop;
   ride.dist = 0; ride.round = 1; ride.speed = rideSpeed();
   ride.puffs = []; ride.puffTimer = 0;
+  ride.prevPhase = 0; ride.skipWrap = false;
   ride.cam = "drone";
   ride.droneAng = 0.9;
   updateCamBtn();
@@ -991,10 +1112,11 @@ function showMsg(text, secs) {
 function updateRide(dt) {
   ride.time += dt;
   ride.speed = rideSpeed();
-  const prevDist = ride.dist;
   ride.dist += ride.speed * dt;
-  const lapsDone = Math.floor(ride.dist / ride.loop.total);
-  if (Math.floor(prevDist / ride.loop.total) < lapsDone) {
+  // Rundenzählung über Phasen-Wrap (robust bei Rundenwechsel durch Weichen)
+  const total = ride.loop.total;
+  const phase = ((ride.dist % total) + total) % total;
+  if (phase < ride.prevPhase && !ride.skipWrap) {
     ride.round++;
     hudRound.textContent = "🌀 Runde " + ride.round;
     hudSpeed.textContent = "🚂 " + Math.round(ride.speed * 22) + " km/h";
@@ -1002,6 +1124,8 @@ function updateRide(dt) {
     else if (ride.round === 10) showMsg("Zehn Runden! Der Christbaum glitzert vor Freude ✨", 5);
     else if (ride.round === 25) showMsg("25 Runden – du bist offiziell Lokführer! 🎖️", 5);
   }
+  ride.skipWrap = false;
+  ride.prevPhase = phase;
 
   // Rauch aus dem Schornstein
   ride.puffTimer -= dt;
@@ -1046,8 +1170,11 @@ function renderRide() {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
   const aspect = rideCanvas.width / Math.max(1, rideCanvas.height);
-  gl.uniformMatrix4fv(u.uProj, false, m4Persp(50 * Math.PI / 180, aspect, 0.05, 120));
-  gl.uniformMatrix4fv(u.uView, false, m4LookAt(ride.camEye, ride.camTarget));
+  const proj = m4Persp(50 * Math.PI / 180, aspect, 0.05, 120);
+  const view = m4LookAt(ride.camEye, ride.camTarget);
+  gl.uniformMatrix4fv(u.uProj, false, proj);
+  gl.uniformMatrix4fv(u.uView, false, view);
+  ride.pv = m4Mul(proj, view);   // fürs Klick-Picking der Weichen
 
   drawMesh(worldMesh, IDENT);
 
@@ -1057,12 +1184,92 @@ function renderRide() {
     drawMesh(vehicleMeshes[i], m4Model(p.x, 0, p.z, p.yaw));
   }
 
+  // Weichenhebel mit Stellungslampe (anklickbar)
+  if (leverMesh) {
+    for (const rail of state.rails.values()) {
+      if (rail.t !== "W") continue;
+      const lp = leverWorldPos(rail);
+      drawMesh(leverMesh, m4Model(lp.x, 0, lp.z, 0));
+      drawMesh(rail.pos === "branch" ? lampAmber : lampGreen, m4Model(lp.x, 0.46, lp.z, 0));
+    }
+  }
+
   // Rauch
   for (const p of ride.puffs) {
     const s = 0.05 + p.age * 0.055;
     const fade = p.age > 2.4 ? Math.max(0.05, (3.2 - p.age) / 0.8) : 1;
     drawMesh(smokeMesh, m4Model(p.x, p.y, p.z, 0, s * fade));
   }
+}
+
+/* Position des Weichenhebels (Weltkoordinaten, in Richtung Abzweig versetzt) */
+function leverWorldPos(rail) {
+  const loop = ride.loop || state.loop;
+  const C = cornerOf(rail.x, rail.y, rail.r);
+  const lgx = rail.x + 0.5 + (C.gx - rail.x - 0.5) * 0.55;
+  const lgy = rail.y + 0.5 + (C.gy - rail.y - 0.5) * 0.55;
+  return toWorld(loop, lgx, lgy);
+}
+
+/* ---------------- Weichen in 3D umschalten (Klick auf den Hebel) ---------------- */
+
+function nearestLoopDist(loop, gx, gy) {
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < loop.pts.length; i++) {
+    const q = loop.pts[i];
+    const dd = (q.gx - gx) * (q.gx - gx) + (q.gy - gy) * (q.gy - gy);
+    if (dd < bestD) { bestD = dd; best = i; }
+  }
+  return loop.lens[best];
+}
+
+function toggleSwitch3D(rail) {
+  if (state.mode !== "ride") return false;
+  const oldPos = rail.pos;
+  rail.pos = oldPos === "branch" ? "straight" : "branch";
+  const loop = computeLoop();
+  if (!loop) {
+    rail.pos = oldPos;   // Zug würde entgleisen → zurückstellen
+    showMsg("⚠️ Da führt kein Gleis weiter – Weiche zurückgestellt!", 3.5);
+    return false;
+  }
+  // Welt neu bauen, falls die neue Runde woanders liegt
+  if (!worldLoopCenter || worldLoopCenter.cgx !== loop.cgx || worldLoopCenter.cgy !== loop.cgy) {
+    buildWorld(loop);
+  }
+  // Zug nahtlos auf die neue Route umbuchen: nächstliegender Punkt auf dem neuen Pfad
+  const p = posAt(ride.loop, ride.dist);
+  const gx = p.x / CELL + ride.loop.cgx;
+  const gy = p.z / CELL + ride.loop.cgy;
+  ride.loop = loop;
+  ride.dist = nearestLoopDist(loop, gx, gy);
+  ride.prevPhase = ((ride.dist % loop.total) + loop.total) % loop.total;
+  ride.skipWrap = true;
+  showMsg("🔀 Weiche umgestellt: " + (rail.pos === "branch" ? "Abzweig" : "geradeaus"), 3);
+  return true;
+}
+
+/* Klick (ohne Drag) → nächste Weiche ansteuern */
+function tryPickSwitch(clientX, clientY) {
+  if (state.mode !== "ride" || !ride.pv) return;
+  const rect = rideCanvas.getBoundingClientRect();
+  const cx = clientX - rect.left, cy = clientY - rect.top;
+  const w = rect.width, h = rect.height;
+  let best = null, bestD = Math.max(36, Math.min(w, h) * 0.05);
+  const m = ride.pv;
+  for (const rail of state.rails.values()) {
+    if (rail.t !== "W") continue;
+    const lp = leverWorldPos(rail);
+    const X = m[0] * lp.x + m[4] * 0.45 + m[8] * lp.z + m[12];
+    const Y = m[1] * lp.x + m[5] * 0.45 + m[9] * lp.z + m[13];
+    const Wd = m[3] * lp.x + m[7] * 0.45 + m[11] * lp.z + m[15];
+    if (Wd <= 0) continue;   // hinter der Kamera
+    const sx = (X / Wd * 0.5 + 0.5) * w;
+    const sy = (1 - (Y / Wd * 0.5 + 0.5)) * h;
+    const d = Math.hypot(sx - cx, sy - cy);
+    if (d < bestD) { bestD = d; best = rail; }
+  }
+  if (best) toggleSwitch3D(best);
 }
 
 /* ---------------- Schneefall & Sterne (2D-Overlay) ---------------- */
@@ -1207,18 +1414,24 @@ btnSound.addEventListener("click", () => {
 
 btnPlan.addEventListener("click", stopRide);
 
-let dragging = false, lastX = 0;
+let dragging = false, lastX = 0, dragDist = 0;
 rideCanvas.addEventListener("pointerdown", (e) => {
-  dragging = true; lastX = e.clientX;
+  dragging = true; lastX = e.clientX; dragDist = 0;
   rideCanvas.classList.add("dragging");
   rideCanvas.setPointerCapture && rideCanvas.setPointerCapture(e.pointerId);
 });
 rideCanvas.addEventListener("pointermove", (e) => {
   if (!dragging) return;
-  ride.droneAng += (e.clientX - lastX) * 0.006;
+  const dx = e.clientX - lastX;
+  dragDist += Math.abs(dx);
+  ride.droneAng += dx * 0.006;
   lastX = e.clientX;
 });
-rideCanvas.addEventListener("pointerup", () => { dragging = false; rideCanvas.classList.remove("dragging"); });
+rideCanvas.addEventListener("pointerup", (e) => {
+  if (dragging && dragDist < 6) tryPickSwitch(e.clientX, e.clientY); // Klick ohne Drag = Weiche
+  dragging = false;
+  rideCanvas.classList.remove("dragging");
+});
 rideCanvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   ride.droneRadius = clamp(ride.droneRadius + Math.sign(e.deltaY) * 0.7, 4.5, 16);
@@ -1280,10 +1493,10 @@ function updatePaletteUI() {
 
 btnReset.addEventListener("click", () => { if (state.mode === "plan") resetPlan(); });
 
-/* Schienenauswahl per Tasten 1–6 */
+/* Schienenauswahl per Tasten 1–0 */
 document.addEventListener("keydown", (e) => {
   if (state.mode !== "plan") return;
-  const idx = Number(e.key) - 1;
+  const idx = e.key === "0" ? 9 : Number(e.key) - 1;
   if (idx >= 0 && idx < PALETTE.length) selectPalette(idx);
 });
 
@@ -1327,6 +1540,15 @@ window.__modellbahn = {
   place: placeRail,
   rotate: rotateRail,
   remove: removeRail,
+  toggle: toggleSwitchPos,
+  toggle3d: (x, y) => {
+    const rail = railAt(x, y);
+    return (rail && rail.t === "W") ? toggleSwitch3D(rail) : false;
+  },
+  switchPos: (x, y) => {
+    const rail = railAt(x, y);
+    return rail && rail.t === "W" ? rail.pos : null;
+  },
   reset: resetPlan,
   railsCount: () => state.rails.size,
   loopClosed,

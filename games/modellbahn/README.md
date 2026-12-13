@@ -8,24 +8,31 @@ kein Server nötig.
 
 ### Phase 1 – Planung (Vogelperspektive, Canvas 2D)
 
-- Links steht die **Schienenkiste**: **4 Kurven** (in jede Richtung: NO, SO, SW, NW)
-  und **Gerade** (waagerecht ↔ und senkrecht ↕). Jede Schiene ist **genau ein Feld
-  groß**, das Material ist **endlos** – keine Bestände, kein Abbau-Zwang.
-- Form per Klick auf die Kiste oder Tasten **1–6** wählen, dann aufs Brett klicken.
-  Ein erneuter Klick auf eine platzierte Schiene **dreht** 🔁 sie, ein Rechtsklick
+- Links steht die **Schienenkiste**: **4 Kurven** (in jede Richtung: NO, SO, SW, NW),
+  **Gerade** (waagerecht ↔ und senkrecht ↕) und **4 Weichen** (Abzweig in jede Richtung).
+  Jede Schiene ist **genau ein Feld groß**, das Material ist **endlos**.
+- Form per Klick auf die Kiste oder Tasten **1–0** wählen, dann aufs Brett klicken.
+  Erneuter Klick auf eine Schiene **dreht** 🔁 sie, Klick auf eine **Weiche wechselt
+  ihre Stellung** (grünes Lämpchen = geradeaus, oranges = Abzweig), Rechtsklick
   **entfernt** sie.
-- **Offene Enden blinken rot** – Ziel: eine **geschlossene Runde um den Christbaum**
-  in der Brettmitte, vom engen 4-Kurven-Kreis bis zum großen Ring ums ganze Brett.
+- **Offene Enden blinken rot** – Ziel: eine **geschlossene Runde um den Christbaum**.
+  Nebengleise an Weichen (z. B. ein Stumpfgleis) dürfen mit auf dem Brett liegen.
   Der Mini-Zug 🚂 fährt zur Belohnung schon in der 2D-Vorschau.
 - Der **Play-Button** wird erst aktiv, wenn die Schienen eine geschlossene Runde bilden.
 
 ### Phase 2 – Play (3D-Fahrt, WebGL)
 
-- Die geplante Anlage wird in eine 3D-Nachtszene gebaut: Gleis mit Schwellen und
-  Schotter, Christbaum mit Lichterkugeln und Stern, Geschenke, Schneemann.
+- Die geplante Anlage wird in eine 3D-Nachtszene gebaut: **alle** gelegten Gleise
+  (auch Nebengleise) mit Schwellen und Schotter, Christbaum mit Lichterkugeln und
+  Stern, Geschenke, Schneemann.
 - Der **Advent-Express** (Lok + 3 Wagen, u. a. Flachwagen mit Bäumchen) fährt
   **endlos** seine Runden – mit Glockenbimmeln, Tschuff-Takt und Rauch aus dem
   Schornstein.
+- **Weichen umschalten 🔀:** Jede Weiche hat in der 3D-Ansicht einen kleinen Hebel
+  mit Lampe (grün = geradeaus, orange = Abzweig). Ein Klick darauf stellt sie um –
+  der Zug wird **nahtlos auf die neue Route umgebucht** (nächster Punkt auf dem
+  neuen Gleisverlauf). Würde die Stellung den Zug ins Nichts fahren lassen, stellt
+  das Spiel die Weiche automatisch zurück („Da würde der Zug entgleisen!“).
 - **Zwei Kameras** (Button oder Taste `C`): Drohne (Auto-Orbit, Ziehen drehen,
   Mausrad zoomen) und Zug-Kamera (Verfolgungsfahrt).
 - `ESC` oder ✏️ = zurück zur Planung; die Anlage kann jederzeit umgebaut werden.

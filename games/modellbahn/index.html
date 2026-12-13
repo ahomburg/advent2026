@@ -29,7 +29,7 @@
           <canvas id="plan"></canvas>
         </div>
       </div>
-      <p class="plan-hint tiny">Klick = Schiene setzen · nochmal klicken = drehen 🔁 · Rechtsklick = entfernen · Tasten 1–6 = Schiene wählen</p>
+      <p class="plan-hint tiny">Klick = Schiene setzen · nochmal klicken = drehen 🔁 · Klick auf Weiche = Stellung wechseln · Rechtsklick = entfernen · Tasten 1–0 = Schiene wählen</p>
       <div id="plan-buttons">
         <button id="btn-reset" class="ch-btn" type="button">🔄 Zurücksetzen</button>
         <button id="btn-play" class="ch-btn ch-btn-fire ch-btn-lg" type="button" disabled>▶ Play – Zug starten!</button>
@@ -54,7 +54,7 @@
           <button class="hud-btn" id="btn-plan" type="button">✏️ Planung</button>
         </div>
       </div>
-      <p id="ride-hint" class="tiny">Ziehen = Kamera drehen · Mausrad = Zoom · ESC = zurück zur Planung</p>
+      <p class="tiny">Ziehen = Kamera drehen · Mausrad = Zoom · Weichenhebel anklicken = umstellen 🔀 · ESC = zurück zur Planung</p>
     </div>
 
     <!-- Start-Overlay -->
@@ -63,14 +63,16 @@
         <span class="ch-sticker ch-float">🚂</span>
         <h1 class="ch-h1">Modellbahn <span class="xmas-tag">🎄 Rund um den Christbaum</span></h1>
         <p class="intro"><strong>Schritt 1 – Planen (Vogelperspektive):</strong> Links in der
-          Schienenkiste liegen <strong>4 Kurven</strong> (in jede Richtung) und <strong>gerade Schienen</strong>
-          (waagerecht &amp; senkrecht) – <strong>jede Schiene ist genau ein Feld groß</strong>, und es gibt
-          endlos davon. Wähle eine Form (Tasten <strong>1–6</strong>), klick sie aufs Brett – ein erneuter
-          Klick dreht sie, ein Rechtsklick entfernt sie. Baue eine <strong>geschlossene Runde um den
-          Christbaum</strong>! Offene Enden blinken rot.</p>
-        <p class="intro"><strong>Schritt 2 – Play:</strong> Sobald der Kreis zu ist, startet der Advent-Express
-          und deine Anlage wird <strong>3D</strong>: Der Zug fährt bei Nacht und Schneefall 🌙❄️ endlos seine
-          Runden um den Christbaum – mit Glockenbimmeln, Rauchwürstchen aus dem Schornstein und zwei Kameras.</p>
+          Schienenkiste liegen <strong>4 Kurven</strong> (in jede Richtung), <strong>gerade Schienen</strong>
+          (waagerecht &amp; senkrecht) und <strong>4 Weichen</strong> (Abzweig in jede Richtung) –
+          <strong>jede Schiene ist genau ein Feld groß</strong>, und es gibt endlos davon. Wähle eine Form
+          (Tasten <strong>1–0</strong>), klick sie aufs Brett – ein erneuter Klick dreht sie, ein Klick auf
+          eine Weiche wechselt ihre Stellung, ein Rechtsklick entfernt sie. Baue eine <strong>geschlossene
+          Runde um den Christbaum</strong> – Nebengleise an Weichen sind erlaubt! Offene Enden blinken rot.</p>
+        <p class="intro"><strong>Schritt 2 – Play:</strong> Sobald die Runde geschlossen ist, startet der
+          Advent-Express und deine Anlage wird <strong>3D</strong>: Der Zug fährt bei Nacht und Schneefall
+          🌙❄️ endlos seine Runden um den Christbaum. <strong>Klick auf einen Weichenhebel 🔀</strong>, um
+          die Weiche umzustellen – der Zug nimmt sofort die neue Route (falls er nicht entgleisen würde 😉).</p>
         <div class="badges">
           <span class="ch-badge ch-badge-forest">2D-Planung</span>
           <span class="ch-badge ch-badge-sky">3D-Fahrt</span>

@@ -104,6 +104,7 @@ function frame(dt) { t += dt * 1000; const cb = rafCb; rafCb = null; cb(t); }
 const assert = (cond, msg) => { if (!cond) throw new Error("FEHLER: " + msg); console.log("ok – " + msg); };
 const C = (r) => ({ t: "C", r });
 const S = (r) => ({ t: "S", r });
+const W = (r) => ({ t: "W", r });
 
 /* Planung läuft im Hintergrund (darf keine Exception werfen) */
 frame(0.016); frame(0.016);
@@ -160,34 +161,63 @@ console.log("ok – großer Ring ums ganze Brett geschlossen (Endlos-Kiste besta
 const l3 = P.loop;
 assert(Math.abs(l3.total - (16 * 3.0 + 4 * Math.PI * 1.5 / 2)) < 0.3, "Ring-Länge plausibel, ist " + l3.total.toFixed(2));
 
-/* ---------- 3D-Fahrt (wieder auf dem Oval) ---------- */
+/* ---------- Szenario 4: Oval mit Weiche + Stumpfgleis ---------- */
 G.reset();
 G.place(1, 1, C(1)); G.place(4, 1, C(2)); G.place(4, 4, C(3)); G.place(1, 4, C(0));
-G.place(2, 1, S(1)); G.place(3, 1, S(1)); G.place(2, 4, S(1)); G.place(3, 4, S(1));
+G.place(2, 1, S(1)); G.place(2, 4, S(1)); G.place(3, 4, S(1));
 G.place(1, 2, S(0)); G.place(1, 3, S(0)); G.place(4, 2, S(0)); G.place(4, 3, S(0));
-els["btn-play"].click();
-frame(0.016);
-const p0 = G.posAt();
-const secs = Math.ceil(l2.total / G.ride.speed) + 1;
-for (let i = 0; i < secs * 60; i++) frame(1 / 60);
-const p1 = G.posAt();
-assert(Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.1, "Zug hat sich bewegt");
-assert(G.round() >= 2, "Zug hat mindestens eine Runde gedreht (Runde " + G.round() + ")");
-assert(els["hud-round"].textContent.includes("Runde"), "HUD zeigt Rundenzahl");
+G.place(3, 1, W(0));   // Weiche auf der Oval-Oberkante: Gerade W–O, Abzweig nach Nord
+G.place(3, 0, C(1));   // Stumpfgleis nach Norden (totes Ende)
+assert(G.railsCount() === 13, "Oval mit Weiche + Stumpfgleis: 13 Schienen");
+assert(G.switchPos(3, 1) === "straight", "Weiche startet auf geradeaus");
+if (!G.loopClosed())
+  throw new Error("Oval durch Weiche (geradeaus) wird nicht als geschlossen erkannt");
+console.log("ok – Oval durch Weiche geschlossen, Stumpfgleis darf zusätzlich liegen");
+const l4 = P.loop;
+assert(Math.abs(l4.total - (8 * 3.0 + 4 * Math.PI * 1.5 / 2)) < 0.15, "Oval-Länge ≈ 33,4 m");
+assert(Math.abs(l4.cgx - 3) < 0.01 && Math.abs(l4.cgy - 3) < 0.01, "Oval um den Christbaum zentriert");
 
-/* ---------- Umbau während der Fahrt ---------- */
-els["btn-plan"].click();
-frame(0.016);
-assert(G.state.mode === "plan", "Zurück in die Planung");
-assert(G.remove(3, 1), "Gerade Schiene entfernen");
-assert(!G.loopClosed(), "Runde offen nach Abbau");
-assert(els["btn-play"].disabled, "Play-Button wieder gesperrt");
-assert(G.place(3, 1, S(1)), "Gerade Schiene erneut gesetzt");
+/* Weichenstellung in der Planung wechseln */
+assert(G.toggle(3, 1), "Weiche in 2D umstellen");
+assert(G.switchPos(3, 1) === "branch", "Weiche steht auf Abzweig");
+assert(!G.loopClosed(), "Abzweig ins Stumpfgleis: Runde offen");
+assert(els["btn-play"].disabled, "Play gesperrt bei offener Runde");
+assert(G.toggle(3, 1), "Weiche zurückstellen");
 assert(G.loopClosed(), "Runde wieder geschlossen");
 
-/* ---------- Kamera & ESC ---------- */
+/* ---------- Szenario 5: 3D – Umschalten würde entgleisen → Rückstellung ---------- */
 els["btn-play"].click();
+frame(0.016);
+assert(G.state.mode === "ride", "3D-Fahrt läuft");
+assert(G.toggle3d(3, 1) === false, "3D-Umschalten ins Stumpfgleis wird zurückgestellt");
+assert(G.switchPos(3, 1) === "straight", "Weiche bleibt auf geradeaus");
+assert(Math.abs(G.ride.loop.total - l4.total) < 0.01, "Zug fährt weiter die alte Runde");
+const p0 = G.posAt();
+for (let i = 0; i < 200; i++) frame(1 / 60);
+const p1 = G.posAt();
+assert(Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.1, "Zug hat sich bewegt");
+
+/* ---------- Szenario 6: 3D – echte Reroute auf zweiten Kreis ---------- */
+els["btn-plan"].click();
+frame(0.016);
+/* Innenkreis um den Christbaum: Zellen (2,2) (3,2) (2,3) (3,3) */
+G.place(2, 2, C(1)); G.place(3, 2, C(2)); G.place(2, 3, C(0)); G.place(3, 3, C(3));
+assert(G.loopClosed() && Math.abs(P.loop.total - l4.total) < 0.01,
+  "Innenkreis dazu – Oval bleibt die aktive Runde");
+els["btn-play"].click();
+frame(0.016);
+assert(G.toggle3d(3, 1) === true, "3D-Umschalten auf Abzweig – Reroute gelingt");
+assert(G.switchPos(3, 1) === "branch", "Weiche steht auf Abzweig");
+assert(G.ride.loop.total > 9.3 && G.ride.loop.total < 9.5,
+  "Zug fährt jetzt den kleinen Innenkreis (" + G.ride.loop.total.toFixed(2) + " m)");
+for (let i = 0; i < 620; i++) frame(1 / 60);
+assert(G.round() >= 2, "Zug dreht Runden auf dem Innenkreis (Runde " + G.round() + ")");
+assert(G.state.mode === "ride", "Kein Absturz beim Reroute");
+assert(G.toggle3d(3, 1) === true, "3D-Umschalten zurück auf geradeaus");
+assert(Math.abs(G.ride.loop.total - l4.total) < 0.01, "Zug fährt wieder das Oval");
 frame(0.016); frame(0.016);
+
+/* ---------- Umbau, Kamera & ESC ---------- */
 els["btn-cam"].click();
 frame(0.016);
 assert(G.ride.cam === "chase", "Zug-Kamera aktiv");
@@ -197,8 +227,14 @@ assert(G.ride.cam === "drone", "Drohnen-Kamera wieder aktiv");
 docKey({ key: "Escape", preventDefault: noop });
 frame(0.016);
 assert(G.state.mode === "plan", "ESC kehrt zur Planung zurück");
+assert(G.remove(3, 0), "Stumpfgleis entfernen");
+assert(G.loopClosed(), "Oval bleibt geschlossen");
 
-/* ---------- Kisten-Auswahl per Tasten 1–6 ---------- */
+/* ---------- Kisten-Auswahl per Tasten 1–0 ---------- */
+docKey({ key: "7", preventDefault: noop });
+assert(P.sel.t === "W" && P.sel.r === 0, "Taste 7 wählt Weiche ↑");
+docKey({ key: "0", preventDefault: noop });
+assert(P.sel.t === "W" && P.sel.r === 3, "Taste 0 wählt Weiche ←");
 docKey({ key: "6", preventDefault: noop });
 assert(P.sel.t === "S" && P.sel.r === 0, "Taste 6 wählt Gerade ↕");
 docKey({ key: "5", preventDefault: noop });
@@ -208,4 +244,4 @@ assert(P.sel.t === "C" && P.sel.r === 2, "Taste 3 wählt Kurve SW");
 docKey({ key: "1", preventDefault: noop });
 assert(P.sel.t === "C" && P.sel.r === 0, "Taste 1 wählt Kurve NO");
 
-console.log("\n✅ Smoke-Test bestanden: Kiste, exakte Platzierung, Kreis/Oval/Ring, 3D-Fahrt, Umbau, Kameras.");
+console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen (2D + 3D-Reroute), Kreis/Oval/Ring, Endlos-Kiste, Kameras.");
