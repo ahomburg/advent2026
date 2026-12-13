@@ -180,6 +180,7 @@ html, body { margin: 0; padding: 0; height: 100%; }
   max-width: 640px;
   text-align: center;
   animation: pop-in 0.4s ease-out;
+  color: #15191f; /* heller Karten-Hintergrund → dunkler Text */
 }
 
 @keyframes pop-in {
