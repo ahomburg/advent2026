@@ -147,10 +147,11 @@ window.ADVENT_CONFIG = {
       text: "Das große Weihnachts-Monopoly mit Camper Hans – für 2 Spieler am selben Bildschirm! 🎩🚐🦌 Auf dem kompakten 5×5-Brett: Tragt eure Namen ein, würfelt abwechselnd, kauft Plätzchenplätze und den Weihnachtsmarkt, baut Tannen 🎄 und Hütten 🏕️ – und wer die Mieten des anderen nicht mehr zahlen kann, hat verloren! Über LOS gibt's 200 Taler, aber Vorsicht vor der Keksdosen-Steuer und dem Auszeit-Zelt!",
       hansSpruch: "Immobilien sind wie Zelte: Wer das Lagerfeuer hat, hat das Sagen!" },
 
-    { nummer: 17, typ: "link",   titel: "GOLDENES TÜRCchen ⭐",    emoji: "⭐", sticker: "⭐", farbe: "sun",
-      url: "https://neal.fun/earth-reviews/", urlText: "Die strengste Bewertung der Welt",
-      text: "Das goldene Bonus-Türchen! Heute gibt es ein ganz besonderes Extra – schau genau hin!",
-      hansSpruch: "Gold wertvoll ist nur das, was Freude macht!" },
+    { nummer: 17, typ: "spiel", titel: "Weihnachtsmann-Simulator ⭐", emoji: "🎅", sticker: "🛷", farbe: "sun",
+      spiel: "games/weihnachtsmann-simulator/index.html",
+      urlText: "▶ Schlitten starten!",
+      text: "Das goldene Bonus-Türchen: DU bist der Weihnachtsmann! 🎅🛷 Flieg im 3D-First-Person-Modus deinen Schlitten mit Rentieren durch die verschneite Stadt – folge der goldenen Route durch die Tore, weiche Häusern, Kirchtürmen und Tannen aus und wirf 12 Geschenke in die leuchtenden Schornsteine, bevor die Zeit abläuft! Turbo mit SHIFT – ein Crash kostet ein Leben!",
+      hansSpruch: "Auch bei 144 km/h im Schlitten: Gürtel gibt's nicht, aber Glück!" },
 
     { nummer: 18, typ: "aktion", titel: "Hampelmann-Challenge",   emoji: "🤸", sticker: "🤸",
       text: "Mach heute 20 Hampelmänner – und wer mag, filmt es für die Familie!" },

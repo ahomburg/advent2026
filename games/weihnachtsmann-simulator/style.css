@@ -1,0 +1,87 @@
+/* ============================================================
+   Weihnachtsmann-Simulator – Die große Lieferfahrt
+   3D-First-Person-Schlittenflug, komplett ohne externe
+   Bibliotheken (eigene 3D-Projektion auf Canvas 2D).
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: #060a18; }
+
+#game-wrap { position: fixed; inset: 0; }
+#game { display: block; width: 100%; height: 100%; }
+
+.hidden { display: none !important; }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; inset: 0; pointer-events: none;
+  font-family: "Comic Sans MS", "Trebuchet MS", Verdana, sans-serif;
+  color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.7); }
+
+.hud-corner { position: absolute; display: flex; flex-direction: column; gap: 6px; }
+.hud-left   { top: 14px; left: 16px; align-items: flex-start; }
+.hud-center { top: 10px; left: 50%; transform: translateX(-50%); align-items: center; }
+.hud-right  { top: 14px; right: 16px; align-items: flex-end; }
+
+.hud-item { font-size: clamp(16px, 2.2vw, 24px); font-weight: bold;
+  background: rgba(10, 20, 50, .45); padding: 4px 12px; border-radius: 14px; }
+
+#hud-compass { font-size: clamp(30px, 4vw, 44px); line-height: 1;
+  transition: transform .08s linear; text-shadow: 0 0 12px #ffd75e, 0 2px 4px rgba(0,0,0,.7); }
+
+#hud-dist { font-size: clamp(12px, 1.5vw, 16px); }
+#hud-time { color: #ffd75e; }
+#hud-time.warn { color: #ff6a6a; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .4; } }
+
+#hud-msg { position: absolute; top: 22%; left: 50%; transform: translateX(-50%);
+  font-size: clamp(20px, 3vw, 34px); font-weight: bold; text-align: center;
+  opacity: 0; transition: opacity .25s; white-space: nowrap; }
+#hud-msg.show { opacity: 1; }
+
+#hud-prompt { position: absolute; bottom: 24%; left: 50%; transform: translateX(-50%);
+  font-family: inherit; font-size: clamp(16px, 2.4vw, 26px); font-weight: bold; color: #fff;
+  background: rgba(20, 120, 60, .55); border: 2px solid #7dff9a; border-radius: 20px;
+  padding: 8px 22px; animation: pulse .7s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: translateX(-50%) scale(1.08); } }
+
+/* ---------- Overlays ---------- */
+.ovl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 8, 24, .55); backdrop-filter: blur(2px);
+  font-family: "Comic Sans MS", "Trebuchet MS", Verdana, sans-serif; color: #fff; padding: 16px; }
+
+.ovl-card { max-width: 640px; max-height: 94%; overflow: auto; text-align: center;
+  background: linear-gradient(160deg, #16307a 0%, #0d1c4a 60%, #0a1538 100%);
+  border: 3px solid #ffd75e; border-radius: 24px; padding: 28px 34px;
+  box-shadow: 0 0 40px rgba(255, 215, 94, .25), 0 20px 60px rgba(0,0,0,.6); }
+
+.ovl-emoji { font-size: clamp(40px, 6vw, 64px); }
+.ovl-card h1 { font-size: clamp(24px, 4vw, 38px); margin: 6px 0 10px; color: #ffd75e; }
+.ovl-sub { color: #9fc0ff; font-weight: bold; margin-bottom: 12px; }
+.ovl-card p { font-size: clamp(14px, 1.8vw, 17px); line-height: 1.5; margin-bottom: 12px; }
+.ovl-hint { color: #ffb3a0; }
+
+.ctrl-grid { display: grid; grid-template-columns: auto auto; gap: 6px 14px; justify-content: center;
+  font-size: clamp(13px, 1.7vw, 16px); margin: 10px 0 14px; text-align: left; }
+.ctrl-grid .k { font-weight: bold; background: rgba(255, 255, 255, .12);
+  border-radius: 8px; padding: 2px 10px; text-align: center; border: 1px solid rgba(255,255,255,.25); }
+
+.btn { font-family: inherit; font-size: clamp(18px, 2.6vw, 26px); font-weight: bold;
+  color: #3a1000; background: linear-gradient(180deg, #ffe08a, #f5b73c);
+  border: none; border-radius: 18px; padding: 12px 34px; cursor: pointer;
+  box-shadow: 0 6px 0 #a86f14, 0 10px 24px rgba(0,0,0,.45); }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #a86f14; }
+
+#end-stats { font-size: clamp(15px, 2vw, 20px); }
+
+/* ---------- Touch-Steuerung ---------- */
+#touch { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 10px; align-items: center; z-index: 5; }
+#touch.hidden { display: none; }
+.t-row { display: flex; gap: 10px; }
+.t-btn { width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
+  background: rgba(20, 40, 90, .55); color: #fff; font-size: 28px;
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+.t-btn:active { background: rgba(255, 215, 94, .55); }
+.t-gift { width: 84px; height: 84px; font-size: 38px; }
+.t-turbo { background: rgba(200, 60, 20, .55); }

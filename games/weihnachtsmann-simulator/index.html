@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Weihnachtsmann-Simulator – Die große Lieferfahrt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-corner hud-left">
+        <div class="hud-item" id="hud-score">0</div>
+        <div class="hud-item" id="hud-lives">❤️❤️❤️</div>
+      </div>
+      <div class="hud-corner hud-center">
+        <div id="hud-compass">➤</div>
+        <div class="hud-item" id="hud-time">110</div>
+        <div class="hud-item" id="hud-dist"></div>
+      </div>
+      <div class="hud-corner hud-right">
+        <div class="hud-item" id="hud-gifts">🎁 0/12</div>
+        <div class="hud-item" id="hud-speed">0 km/h</div>
+        <div class="hud-item" id="hud-mute">🔊 (M)</div>
+      </div>
+      <div id="hud-msg"></div>
+      <div id="hud-prompt" class="hidden">LEERTASTE = 🎁 abwerfen! (kurz vor dem Schornstein)</div>
+    </div>
+
+    <!-- Touch-Steuerung (nur auf Geräten mit Touch sichtbar) -->
+    <div id="touch" class="hidden">
+      <div class="t-row">
+        <button class="t-btn" id="t-left">◀</button>
+        <button class="t-btn" id="t-up">▲</button>
+        <button class="t-btn" id="t-down">▼</button>
+        <button class="t-btn" id="t-right">▶</button>
+      </div>
+      <div class="t-row">
+        <button class="t-btn t-gift" id="t-drop">🎁</button>
+        <button class="t-btn t-turbo" id="t-turbo">⚡</button>
+      </div>
+    </div>
+
+    <!-- Titelbildschirm -->
+    <div id="ovl-title" class="ovl">
+      <div class="ovl-card">
+        <div class="ovl-emoji">🎅🛷🦌</div>
+        <h1>Weihnachtsmann-Simulator</h1>
+        <p class="ovl-sub">Die große Lieferfahrt – 3D &amp; in der Ego-Perspektive!</p>
+        <p>Du <strong>BIST</strong> der Weihnachtsmann. Flieg deinen Schlitten durch die
+           verschneite Stadt, folge der <strong>goldenen Route</strong> durch die Tore,
+        weiche Häusern, Türmen und Tannen aus – und wirf <strong>12 Geschenke</strong>
+        in die leuchtenden Schornsteine, bevor du das goldene Ziel durchfliegst!</p>
+        <div class="ctrl-grid">
+          <span class="k">◀ ▶ / A D</span><span>lenken</span>
+          <span class="k">▲ ▼ / W S</span><span>steigen / sinken</span>
+          <span class="k">SHIFT</span><span>Turbo ⚡</span>
+          <span class="k">LEERTASTE</span><span> Geschenk abwerfen 🎁</span>
+          <span class="k">P</span><span>Pause</span>
+          <span class="k">M</span><span>Ton an/aus</span>
+        </div>
+        <p class="ovl-hint">Tore geben Punkte + Zeit, Schornstein-Treffer extra Zeit.
+        Ein Crash kostet ein Leben – du hast 3.</p>
+        <button id="btn-start" class="btn">🛷 Losfliegen!</button>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="ovl-pause" class="ovl hidden">
+      <div class="ovl-card"><h1>⏸ Pause</h1><p>Drücke <strong>P</strong> zum Weiterfliegen.</p></div>
+    </div>
+
+    <!-- Endbildschirm (Sieg oder Game Over) -->
+    <div id="ovl-end" class="ovl hidden">
+      <div class="ovl-card">
+        <div class="ovl-emoji" id="end-emoji">🎄</div>
+        <h1 id="end-title"></h1>
+        <p id="end-stats"></p>
+        <button id="btn-again" class="btn">🔁 Nochmal!</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/game.js"></script>
+</body>
+</html>
