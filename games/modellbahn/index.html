@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Modellbahn – Rund um den Christbaum</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ch-body">
+  <div id="game-wrap">
+
+    <!-- ============ 2D-Planung (Vogelperspektive) ============ -->
+    <div id="plan-screen">
+      <header id="plan-top">
+        <h1 class="plan-title">🚂 Modellbahn <span class="xmas-tag">🎄 Rund um den Christbaum</span></h1>
+        <div class="plan-badges">
+          <span class="ch-badge ch-badge-wood" id="plan-inventory">🔧 Kurvenschienen: 4 übrig</span>
+          <span class="ch-badge" id="plan-status-badge">⬜ Kreis noch offen</span>
+        </div>
+      </header>
+      <p id="plan-status" class="plan-status">Setze die 4 Kurvenschienen so, dass ein geschlossener Kreis um den Christbaum entsteht!</p>
+      <div id="plan-board-wrap">
+        <canvas id="plan"></canvas>
+      </div>
+      <p class="plan-hint tiny">Klick = Schiene setzen · nochmal klicken = drehen 🔁 · Rechtsklick = zurück in die Kiste</p>
+      <div id="plan-buttons">
+        <button id="btn-reset" class="ch-btn" type="button">🔄 Zurücksetzen</button>
+        <button id="btn-play" class="ch-btn ch-btn-fire ch-btn-lg" type="button" disabled>▶ Play – Zug starten!</button>
+      </div>
+    </div>
+
+    <!-- ============ 3D-Fahrt ============ -->
+    <div id="ride-screen" class="hidden">
+      <canvas id="ride"></canvas>
+      <canvas id="snowfx"></canvas>
+      <div id="hud">
+        <div class="hud-corner hud-left">
+          <div class="hud-item" id="hud-round">🌀 Runde 1</div>
+          <div class="hud-item" id="hud-speed">🚂 0 km/h</div>
+        </div>
+        <div class="hud-corner hud-center">
+          <div class="hud-item hud-msg" id="hud-msg"></div>
+        </div>
+        <div class="hud-corner hud-right">
+          <button class="hud-btn" id="btn-cam" type="button">🎥 Drohne</button>
+          <button class="hud-btn" id="btn-sound" type="button">🔊 Ton</button>
+          <button class="hud-btn" id="btn-plan" type="button">✏️ Planung</button>
+        </div>
+      </div>
+      <p id="ride-hint" class="tiny">Ziehen = Kamera drehen · Mausrad = Zoom · ESC = zurück zur Planung</p>
+    </div>
+
+    <!-- Start-Overlay -->
+    <div id="overlay-start" class="overlay">
+      <div class="ch-card ch-card-sun ch-card-tight overlay-card">
+        <span class="ch-sticker ch-float">🚂</span>
+        <h1 class="ch-h1">Modellbahn <span class="xmas-tag">🎄 Rund um den Christbaum</span></h1>
+        <p class="intro"><strong>Schritt 1 – Planen (Vogelperspektive):</strong> Du bekommst
+          <strong>4 gebogene Schienen</strong>. Klick sie aufs Brett – ein erneuter Klick dreht sie,
+          ein Rechtsklick legt sie zurück in die Kiste. Baue einen <strong>geschlossenen Kreis</strong>,
+          der den Christbaum in der Mitte umrundet! Offene Enden blinken rot.</p>
+        <p class="intro"><strong>Schritt 2 – Play:</strong> Sobald der Kreis zu ist, startet der Advent-Express
+          und deine Anlage wird <strong>3D</strong>: Der Zug fährt bei Nacht und Schneefall 🌙❄️ endlos seine
+          Runden um den Christbaum – mit Glockenbimmeln, Rauchwürstchen aus dem Schornstein und zwei Kameras.</p>
+        <div class="badges">
+          <span class="ch-badge ch-badge-forest">2D-Planung</span>
+          <span class="ch-badge ch-badge-sky">3D-Fahrt</span>
+          <span class="ch-badge ch-badge-sun">🎄 Christbaum in der Mitte</span>
+          <span class="ch-badge ch-badge-berry">Endlose Runden</span>
+        </div>
+        <button id="btn-start" class="ch-btn ch-btn-forest" type="button">🚂 Los geht's!</button>
+      </div>
+    </div>
+
+  </div>
+  <script src="js/game.js"></script>
+</body>
+</html>

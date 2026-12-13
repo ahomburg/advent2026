@@ -16,7 +16,7 @@ window.ADVENT_CONFIG = {
 
   /* TESTMODUS: true = alle 24 Türchen sofort offen (zum Vorab-Testen).
      Vor dem 1. Dezember wieder auf false stellen! */
-  testmodus: true,
+  testmodus: false,
 
   /* Titel, der im Kopf der Seite angezeigt wird */
   titel: "Advents-Camping mit Hans",
@@ -153,8 +153,11 @@ window.ADVENT_CONFIG = {
       text: "Das goldene Bonus-Türchen: DU bist der Weihnachtsmann! 🎅🛷 Flieg im 3D-First-Person-Modus deinen Schlitten mit Rentieren durch die verschneite Stadt – folge der goldenen Route durch die Tore, weiche Häusern, Kirchtürmen und Tannen aus und wirf 12 Geschenke in die leuchtenden Schornsteine, bevor die Zeit abläuft! Turbo mit SHIFT – ein Crash kostet ein Leben!",
       hansSpruch: "Auch bei 144 km/h im Schlitten: Gürtel gibt's nicht, aber Glück!" },
 
-    { nummer: 18, typ: "aktion", titel: "Hampelmann-Challenge",   emoji: "🤸", sticker: "🤸",
-      text: "Mach heute 20 Hampelmänner – und wer mag, filmt es für die Familie!" },
+    { nummer: 18, typ: "spiel", titel: "Modellbahn – Rund um den Christbaum", emoji: "🚂", sticker: "🚂", farbe: "forest",
+      spiel: "games/modellbahn/index.html",
+      urlText: "▶ Modellbahn starten",
+      text: "Heute wird gebaut und gefahren! 🚂 Stecke in der Vogelperspektive deine 4 Kurvenschienen zu einem geschlossenen Kreis um den Christbaum zusammen – offene Enden blinken rot, ein Klick dreht die Schienen. Dann drück Play: Deine Anlage wird 3D und der Advent-Express fährt bei Nacht und Schneefall endlos seine Runden um den Baum! 🎄❄️ Mit Zug- und Drohnen-Kamera, Glockenbimmeln und Rauch aus dem Schornstein.",
+      hansSpruch: "Eine gute Anlage steht und fährt – wie ein Camper auf vier Rädern!" },
 
     { nummer: 19, typ: "raetsel", titel: "Uhren-Rätsel",           emoji: "⏰", sticker: "⏰",
       frage: "Was läuft und läuft, hat aber keine Beine?",
