@@ -44,7 +44,7 @@ const COLS = 6, ROWS = 6;          // Planungsraster
 const CELL = 3.0;                  // Weltmeter pro Rasterzelle
 const RAIL_R = CELL / 2;           // Kurvenradius (Welt)
 const GAUGE_OFF = 0.34;            // Gleis halber Abstand (Spurweite 0,68)
-const ARC_STEPS = 16;              // Samples pro 90°-Bogen
+const ARC_STEPS = 28;              // Samples pro 90°-Bogen
 
 /* Himmelsrichtungen. */
 const DIRS = [
@@ -264,24 +264,40 @@ function buildPath(seq, startEntry, closed, center) {
 }
 
 /* Position & Richtung auf dem Pfad (Weltkoordinaten, y = Höhe).
-   Geschlossene Runde: endlos (Modulo). Offene Strecke: am Ende halten. */
+   Geschlossene Runde: endlos (Modulo). Offene Strecke: am Ende halten.
+   Die Richtung wird über ein kleines Fenster um die Position gemittelt –
+   sonst springt der Kurs an jeder Segmentgrenze der Bogen-Samples in
+   Stufen (ruckelige Drehung), jetzt dreht sich der Zug fließend. */
 function posAt(loop, dist) {
-  const d = loop.closed
-    ? ((dist % loop.total) + loop.total) % loop.total
-    : clamp(dist, 0, loop.total);
+  const total = loop.total;
+  const wrap = (v) => loop.closed
+    ? ((v % total) + total) % total
+    : clamp(v, 0, total);
+  const d = wrap(dist);
+  const p = posOnPath(loop, d);
+  const eps = 0.14;   // halbe Fensterbreite (m) für die Kursmittelung
+  const a = posOnPath(loop, wrap(d - eps));
+  const b = posOnPath(loop, wrap(d + eps));
+  let dx = b.x - a.x, dz = b.z - a.z;
+  if (Math.hypot(dx, dz) < 1e-6) {         // offene Strecke: Ende erreicht
+    const a2 = posOnPath(loop, wrap(d - 2 * eps));
+    dx = a.x - a2.x; dz = a.z - a2.z;
+  }
+  const len = Math.hypot(dx, dz) || 1;
+  const tx = dx / len, tz = dz / len;
+  return { x: p.x, z: p.z, tx, tz, yaw: Math.atan2(-tz, tx) };
+}
+
+/* Nur die Position auf dem Pfad (Weltkoordinaten) – ohne Richtung. */
+function posOnPath(loop, d) {
   const { pts, lens } = loop;
   let i = 1;
   while (i < lens.length - 1 && lens[i] < d) i++;
   const t = (d - lens[i - 1]) / (lens[i] - lens[i - 1] || 1);
   const a = pts[i - 1], b = pts[i];
-  const wx = lerp(a.gx, b.gx, t) - loop.cgx;
-  const wz = lerp(a.gy, b.gy, t) - loop.cgy;
-  const dxw = (b.gx - a.gx), dzw = (b.gy - a.gy);
-  const len = Math.hypot(dxw, dzw) || 1;
   return {
-    x: wx * CELL, z: wz * CELL,
-    tx: dxw / len, tz: dzw / len,
-    yaw: Math.atan2(-dzw / len, dxw / len),
+    x: (lerp(a.gx, b.gx, t) - loop.cgx) * CELL,
+    z: (lerp(a.gy, b.gy, t) - loop.cgy) * CELL,
   };
 }
 
@@ -1130,7 +1146,8 @@ function showMsg(text, secs) {
 
 function updateRide(dt) {
   ride.time += dt;
-  ride.speed = rideSpeed();
+  // Zieltempo pro Runde weich anfahren – kein Geschwindigkeitssprung
+  ride.speed += (rideSpeed() - ride.speed) * (1 - Math.exp(-dt * 1.6));
   if (!ride.stopped) {
     ride.dist += ride.speed * dt;
     // Offene Strecke (Weiche ins Leere gestellt): am Ende einfach stehen bleiben
@@ -1227,7 +1244,8 @@ function renderRide() {
   for (const p of ride.puffs) {
     const s = 0.05 + p.age * 0.055;
     const fade = p.age > 2.4 ? Math.max(0.05, (3.2 - p.age) / 0.8) : 1;
-    drawMesh(smokeMesh, m4Model(p.x, p.y, p.z, 0, s * fade));
+    const grow = Math.min(1, p.age / 0.25);   // weich einblenden statt aufploppen
+    drawMesh(smokeMesh, m4Model(p.x, p.y, p.z, 0, s * fade * grow));
   }
 }
 
