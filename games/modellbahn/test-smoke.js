@@ -185,36 +185,63 @@ assert(els["btn-play"].disabled, "Play gesperrt bei offener Runde");
 assert(G.toggle(3, 1), "Weiche zurückstellen");
 assert(G.loopClosed(), "Runde wieder geschlossen");
 
-/* ---------- Szenario 5: 3D – Umschalten würde entgleisen → Rückstellung ---------- */
+/* ---------- Szenario 5: 3D – Weiche aufs Stumpfgleis: Zug fährt nach und hält ---------- */
+/* Zweite Weiche in die Unterkante: Gerade O–W, Abzweig nach Süd (ins Leere) */
+G.remove(3, 4);
+G.place(3, 4, W(2));
+assert(G.switchPos(3, 4) === "straight", "Weiche unten startet auf geradeaus");
 els["btn-play"].click();
 frame(0.016);
 assert(G.state.mode === "ride", "3D-Fahrt läuft");
-assert(G.toggle3d(3, 1) === false, "3D-Umschalten ins Stumpfgleis wird zurückgestellt");
-assert(G.switchPos(3, 1) === "straight", "Weiche bleibt auf geradeaus");
-assert(Math.abs(G.ride.loop.total - l4.total) < 0.01, "Zug fährt weiter die alte Runde");
+assert(G.toggle3d(3, 1) === true, "3D-Weiche auf Abzweig umgestellt (bleibt gestellt!)");
+assert(G.switchPos(3, 1) === "branch", "Weiche steht auf Abzweig – kein automatisches Zurückklappen mehr");
+assert(G.ride.loop.closed === false, "Runde offen – Zug fährt die offene Strecke Richtung Stumpfgleis");
+assert(G.stopped() === false, "Zug rollt noch");
 const p0 = G.posAt();
-for (let i = 0; i < 200; i++) frame(1 / 60);
+for (let i = 0; i < 240; i++) frame(1 / 60);
 const p1 = G.posAt();
-assert(Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.1, "Zug hat sich bewegt");
+assert(Math.hypot(p1.x - p0.x, p1.z - p0.z) > 1, "Zug folgt der offenen Strecke");
+/* kurz vor das Ende setzen und anhalten lassen */
+G.ride.dist = G.ride.loop.total - 0.02;
+frame(1 / 60); frame(1 / 60);
+assert(G.stopped() === true, "Zug hält am Ende des Stumpfgleises");
+const pEnd = G.posAt();
+for (let i = 0; i < 60; i++) frame(1 / 60);
+const pEnd2 = G.posAt();
+assert(Math.hypot(pEnd.x - pEnd2.x, pEnd.z - pEnd2.z) < 1e-9, "Zug bleibt stehen, solange kein Gleis weiterführt");
+/* Weiche zurückstellen: Der Zug steckt im Stumpf – er bleibt stehen */
+assert(G.toggle3d(3, 1) === true, "Weiche zurück auf geradeaus gestellt");
+assert(G.switchPos(3, 1) === "straight", "Weiche steht wieder auf geradeaus");
+assert(G.stopped() === true, "Zug im Stumpfgleis: er kommt dort nicht raus und bleibt stehen");
 
-/* ---------- Szenario 6: 3D – echte Reroute auf zweiten Kreis ---------- */
+/* ---------- Szenario 6: 3D – unterbrochene Runde: Zug hält und fährt nach Rückstellung weiter ---------- */
 els["btn-plan"].click();
 frame(0.016);
+assert(G.state.mode === "plan", "Zurück in die Planung");
 /* Innenkreis um den Christbaum: Zellen (2,2) (3,2) (2,3) (3,3) */
 G.place(2, 2, C(1)); G.place(3, 2, C(2)); G.place(2, 3, C(0)); G.place(3, 3, C(3));
 assert(G.loopClosed() && Math.abs(P.loop.total - l4.total) < 0.01,
   "Innenkreis dazu – Oval bleibt die aktive Runde");
 els["btn-play"].click();
 frame(0.016);
-assert(G.toggle3d(3, 1) === true, "3D-Umschalten auf Abzweig – Reroute gelingt");
-assert(G.switchPos(3, 1) === "branch", "Weiche steht auf Abzweig");
-assert(G.ride.loop.total > 9.3 && G.ride.loop.total < 9.5,
-  "Zug fährt jetzt den kleinen Innenkreis (" + G.ride.loop.total.toFixed(2) + " m)");
-for (let i = 0; i < 620; i++) frame(1 / 60);
-assert(G.round() >= 2, "Zug dreht Runden auf dem Innenkreis (Runde " + G.round() + ")");
+assert(G.state.mode === "ride", "3D-Fahrt läuft wieder");
+/* Weiche unten auf Abzweig – die Runde reißt auf: der Zug rollt bis zur Kante und hält */
+assert(G.toggle3d(3, 4) === true, "Weiche unten auf Abzweig gestellt");
+assert(G.switchPos(3, 4) === "branch", "Weiche unten steht auf Abzweig");
+assert(G.ride.loop.closed === false, "Runde ist aufgebrochen – offene Strecke");
+G.ride.dist = G.ride.loop.total - 0.02;
+frame(1 / 60); frame(1 / 60);
+assert(G.stopped() === true, "Zug hält, wo das Gleis nicht weiterführt");
+const pWait = G.posAt();
+/* Weiche zurückstellen → geschlossene Runde → Zug fährt wieder */
+assert(G.toggle3d(3, 4) === true, "Weiche unten zurück auf geradeaus");
+assert(G.stopped() === false, "Zug nimmt die Fahrt wieder auf");
+for (let i = 0; i < 300; i++) frame(1 / 60);
+const pGo = G.posAt();
+assert(Math.hypot(pGo.x - pWait.x, pGo.z - pWait.z) > 1, "Zug rollt nach der Rückstellung wieder los");
+for (let i = 0; i < 2000; i++) frame(1 / 60);
+assert(G.round() >= 2, "Zug dreht wieder volle Runden (Runde " + G.round() + ")");
 assert(G.state.mode === "ride", "Kein Absturz beim Reroute");
-assert(G.toggle3d(3, 1) === true, "3D-Umschalten zurück auf geradeaus");
-assert(Math.abs(G.ride.loop.total - l4.total) < 0.01, "Zug fährt wieder das Oval");
 frame(0.016); frame(0.016);
 
 /* ---------- Umbau, Kamera & ESC ---------- */

@@ -29,10 +29,12 @@ kein Server nötig.
   **endlos** seine Runden – mit Glockenbimmeln, Tschuff-Takt und Rauch aus dem
   Schornstein.
 - **Weichen umschalten 🔀:** Jede Weiche hat in der 3D-Ansicht einen kleinen Hebel
-  mit Lampe (grün = geradeaus, orange = Abzweig). Ein Klick darauf stellt sie um –
-  der Zug wird **nahtlos auf die neue Route umgebucht** (nächster Punkt auf dem
-  neuen Gleisverlauf). Würde die Stellung den Zug ins Nichts fahren lassen, stellt
-  das Spiel die Weiche automatisch zurück („Da würde der Zug entgleisen!“).
+  mit Lampe (grün = geradeaus, orange = Abzweig). Ein Klick stellt sie um – die
+  Stellung **bleibt immer erhalten**. Der Zug wird nahtlos auf die aktive Route
+  **umgebucht** (nächster Punkt auf dem neuen Gleisverlauf): Läuft die Route
+  einmal herum, dreht er weiter seine Runden; endet sie (z. B. Abzweig in ein
+  Stumpfgleis), **rollt er bis zur Endkante nach und bleibt einfach stehen** –
+  bis die Weiche zurückgestellt wird und die Fahrt automatisch weitergeht.
 - **Zwei Kameras** (Button oder Taste `C`): Drohne (Auto-Orbit, Ziehen drehen,
   Mausrad zoomen) und Zug-Kamera (Verfolgungsfahrt).
 - `ESC` oder ✏️ = zurück zur Planung; die Anlage kann jederzeit umgebaut werden.

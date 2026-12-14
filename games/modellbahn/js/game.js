@@ -170,44 +170,55 @@ function resetPlan() {
   planChanged();
 }
 
-/* Geschlossener Kreis? Läuft die Verbindungskette einmal komplett herum? */
-/* Geschlossene Runde? Läuft die Verbindungskette einmal komplett herum?
-   Nebenschienen (z. B. Stumpfgleise an einer Weiche) dürfen zusätzlich liegen. */
+/* Aktive Route ab einer Schiene in Fahrtrichtung verfolgen.
+   Läuft die Kette einmal komplett herum → closed = true.
+   Endet sie (kein anschließendes Gleis) → offene Strecke, der Zug hält am Ende.
+   Nebenschienen (z. B. Stumpfgleise an einer Weiche) bleiben daneben liegen. */
+function walkRoute(first, startEntry) {
+  const seq = [];
+  let cur = first, entry = startEntry, closed = false, guard = 0;
+  do {
+    const cs = activeConns(cur);
+    const exit = cs[0] === entry ? cs[1] : cs[0];
+    seq.push({ rail: cur, entry, exit });
+    const next = railAt(cur.x + DIRS[exit].dx, cur.y + DIRS[exit].dy);
+    const facing = OPP[exit];
+    if (!next) break;
+    if (next === first && facing === startEntry) { closed = true; break; }
+    if (!activeConns(next).includes(facing)) break;
+    cur = next; entry = facing;
+  } while (++guard < state.rails.size * 2 + 4);
+  return { seq, closed, startEntry };
+}
+
+/* Geschlossene Runde für die Planung: irgendeine Kette, die komplett herumläuft. */
 function computeLoop() {
   if (state.rails.size === 0) return null;
   for (const first of state.rails.values()) {
     for (const startEntry of activeConns(first)) {
-      const seq = [];
-      let cur = first, entry = startEntry, closed = false, guard = 0;
-      do {
-        const cs = activeConns(cur);
-        const exit = cs[0] === entry ? cs[1] : cs[0];
-        seq.push({ rail: cur, entry, exit });
-        const nx = cur.x + DIRS[exit].dx, ny = cur.y + DIRS[exit].dy;
-        const next = railAt(nx, ny);
-        const facing = OPP[exit];
-        if (!next) break;
-        if (next === first && facing === startEntry) { closed = true; break; }
-        if (!activeConns(next).includes(facing)) break;
-        cur = next; entry = facing;
-      } while (++guard < state.rails.size * 2 + 4);
-
-      if (closed) return buildPath(seq, startEntry);
+      const r = walkRoute(first, startEntry);
+      if (r.closed) return buildPath(r.seq, r.startEntry, true);
     }
   }
   return null;
 }
 
-/* Pfad aus der Sequenz sampeln (Gitterkoordinaten + Welt-Längen) */
-function buildPath(seq, startEntry) {
+/* Pfad aus der Sequenz sampeln (Gitterkoordinaten + Welt-Längen).
+   steps[] ordnet jeder durchfahrenen Schiene ihren Distanz-Bereich zu –
+   darüber lässt sich later lokalisieren, auf welcher Schiene der Zug steht.
+   center: optionales Zentrum (Weltkoordinaten bleiben dann fix, wichtig
+   für offene Strecken, die nicht um das Brettmittelpunkt herum liegen). */
+function buildPath(seq, startEntry, closed, center) {
   const pts = [];
   const lens = [0];
+  const steps = [];
   let total = 0;
 
   const firstMid = edgeMid(seq[0].rail.x, seq[0].rail.y, startEntry);
   pts.push({ gx: firstMid.gx, gy: firstMid.gy });
 
   for (const step of seq) {
+    const d0 = total;
     const { rail, entry, exit } = step;
     const mOut = edgeMid(rail.x, rail.y, exit);
     // Gerade Route: Gerade oder Weiche auf „geradeaus“ (kein Endpunkt ist der Abzweig)
@@ -215,6 +226,9 @@ function buildPath(seq, startEntry) {
       (rail.t === "W" && entry !== rail.r && exit !== rail.r);
     if (straight) {
       pts.push({ gx: mOut.gx, gy: mOut.gy });
+      total += Math.hypot(mOut.gx - pts[pts.length - 2].gx, mOut.gy - pts[pts.length - 2].gy) * CELL;
+      lens.push(total);
+      steps.push({ step, d1: total });
       continue;
     }
     // Bogen: 90° um die gemeinsame Ecke (genau ein Feld) – Kurve oder Weichen-Abzweig
@@ -228,14 +242,13 @@ function buildPath(seq, startEntry) {
     for (let i = 1; i <= ARC_STEPS; i++) {
       const th = aIn + delta * (i / ARC_STEPS);
       pts.push({ gx: C.gx + 0.5 * Math.cos(th), gy: C.gy + 0.5 * Math.sin(th) });
+      total += Math.hypot(pts[pts.length - 1].gx - pts[pts.length - 2].gx,
+        pts[pts.length - 1].gy - pts[pts.length - 2].gy) * CELL;
+      lens.push(total);
     }
+    steps.push({ step, d1: total });
   }
 
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i];
-    total += Math.hypot(b.gx - a.gx, b.gy - a.gy) * CELL;
-    lens.push(total);
-  }
   // Mittelpunkt des Kreises (bbox-Zentrum) – die 3D-Welt wird darum zentriert,
   // damit der Christbaum immer in der Mitte der Anlage steht.
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -243,15 +256,19 @@ function buildPath(seq, startEntry) {
     if (p.gx < minX) minX = p.gx; if (p.gx > maxX) maxX = p.gx;
     if (p.gy < minY) minY = p.gy; if (p.gy > maxY) maxY = p.gy;
   }
-  const cgx = (minX + maxX) / 2, cgy = (minY + maxY) / 2;
+  let cgx = (minX + maxX) / 2, cgy = (minY + maxY) / 2;
+  if (center) { cgx = center.cgx; cgy = center.cgy; }
 
   // Schließpunkt = Startpunkt: kleine Restlänge des Bogens weglassen
-  return { seq, pts, lens, total: lens[lens.length - 1], cgx, cgy };
+  return { seq, pts, lens, steps, closed: !!closed, total: lens[lens.length - 1], cgx, cgy };
 }
 
-/* Position & Richtung auf dem Pfad (Weltkoordinaten, y = Höhe) */
+/* Position & Richtung auf dem Pfad (Weltkoordinaten, y = Höhe).
+   Geschlossene Runde: endlos (Modulo). Offene Strecke: am Ende halten. */
 function posAt(loop, dist) {
-  const d = ((dist % loop.total) + loop.total) % loop.total;
+  const d = loop.closed
+    ? ((dist % loop.total) + loop.total) % loop.total
+    : clamp(dist, 0, loop.total);
   const { pts, lens } = loop;
   let i = 1;
   while (i < lens.length - 1 && lens[i] < d) i++;
@@ -1053,6 +1070,7 @@ const ride = {
   dist: 0,
   round: 1,
   speed: 1.05,
+  stopped: false,          // Zug hält (Gleisende erreicht oder Fahrstraße weg)
   cam: "drone",             // 'drone' | 'chase'
   droneAng: 0.9,
   droneRadius: 8.5,
@@ -1076,7 +1094,7 @@ function startRide() {
   if (!worldMesh) { buildWorld(state.loop); buildVehicles(); }
   else { buildWorld(state.loop); }  // Anlage kann neu geplant worden sein
   ride.loop = state.loop;
-  ride.dist = 0; ride.round = 1; ride.speed = rideSpeed();
+  ride.dist = 0; ride.round = 1; ride.speed = rideSpeed(); ride.stopped = false;
   ride.puffs = []; ride.puffTimer = 0;
   ride.prevPhase = 0; ride.skipWrap = false;
   ride.cam = "drone";
@@ -1098,6 +1116,7 @@ function stopRide() {
   rideScreen.classList.add("hidden");
   planScreen.classList.remove("hidden");
   audioStop();
+  planChanged();   // Weichen wurden evtl. in 3D umgestellt → Runde neu bewerten
   resizePlan();
 }
 
@@ -1112,20 +1131,30 @@ function showMsg(text, secs) {
 function updateRide(dt) {
   ride.time += dt;
   ride.speed = rideSpeed();
-  ride.dist += ride.speed * dt;
-  // Rundenzählung über Phasen-Wrap (robust bei Rundenwechsel durch Weichen)
-  const total = ride.loop.total;
-  const phase = ((ride.dist % total) + total) % total;
-  if (phase < ride.prevPhase && !ride.skipWrap) {
-    ride.round++;
-    hudRound.textContent = "🌀 Runde " + ride.round;
-    hudSpeed.textContent = "🚂 " + Math.round(ride.speed * 22) + " km/h";
-    if (ride.round === 5) showMsg("Schneemann winkt! 👋 Fünf Runden geschafft!", 5);
-    else if (ride.round === 10) showMsg("Zehn Runden! Der Christbaum glitzert vor Freude ✨", 5);
-    else if (ride.round === 25) showMsg("25 Runden – du bist offiziell Lokführer! 🎖️", 5);
+  if (!ride.stopped) {
+    ride.dist += ride.speed * dt;
+    // Offene Strecke (Weiche ins Leere gestellt): am Ende einfach stehen bleiben
+    if (!ride.loop.closed && ride.dist >= ride.loop.total) {
+      ride.dist = ride.loop.total;
+      ride.stopped = true;
+      showMsg("🛑 Hier endet das Gleis – der Zug bleibt stehen. Weiche zurückstellen, dann fährt er weiter! 🔀", 6);
+    }
   }
-  ride.skipWrap = false;
-  ride.prevPhase = phase;
+  // Rundenzählung über Phasen-Wrap (nur auf geschlossener Runde)
+  if (ride.loop.closed) {
+    const total = ride.loop.total;
+    const phase = ((ride.dist % total) + total) % total;
+    if (phase < ride.prevPhase && !ride.skipWrap) {
+      ride.round++;
+      hudRound.textContent = "🌀 Runde " + ride.round;
+      hudSpeed.textContent = "🚂 " + Math.round(ride.speed * 22) + " km/h";
+      if (ride.round === 5) showMsg("Schneemann winkt! 👋 Fünf Runden geschafft!", 5);
+      else if (ride.round === 10) showMsg("Zehn Runden! Der Christbaum glitzert vor Freude ✨", 5);
+      else if (ride.round === 25) showMsg("25 Runden – du bist offiziell Lokführer! 🎖️", 5);
+    }
+    ride.skipWrap = false;
+    ride.prevPhase = phase;
+  }
 
   // Rauch aus dem Schornstein
   ride.puffTimer -= dt;
@@ -1213,39 +1242,113 @@ function leverWorldPos(rail) {
 
 /* ---------------- Weichen in 3D umschalten (Klick auf den Hebel) ---------------- */
 
+/* Nächstliegender Punkt auf dem Pfad (mit Projektion auf die Segmente) */
 function nearestLoopDist(loop, gx, gy) {
   let best = 0, bestD = Infinity;
-  for (let i = 0; i < loop.pts.length; i++) {
-    const q = loop.pts[i];
-    const dd = (q.gx - gx) * (q.gx - gx) + (q.gy - gy) * (q.gy - gy);
-    if (dd < bestD) { bestD = dd; best = i; }
+  for (let i = 1; i < loop.pts.length; i++) {
+    const a = loop.pts[i - 1], b = loop.pts[i];
+    const abx = b.gx - a.gx, aby = b.gy - a.gy;
+    const l2 = abx * abx + aby * aby || 1e-9;
+    const t = clamp(((gx - a.gx) * abx + (gy - a.gy) * aby) / l2, 0, 1);
+    const dx = a.gx + abx * t - gx, dy = a.gy + aby * t - gy;
+    const dd = dx * dx + dy * dy;
+    if (dd < bestD) { bestD = dd; best = loop.lens[i - 1] + t * (loop.lens[i] - loop.lens[i - 1]); }
   }
-  return loop.lens[best];
+  return best;
 }
 
-function toggleSwitch3D(rail) {
-  if (state.mode !== "ride") return false;
-  const oldPos = rail.pos;
-  rail.pos = oldPos === "branch" ? "straight" : "branch";
-  const loop = computeLoop();
-  if (!loop) {
-    rail.pos = oldPos;   // Zug würde entgleisen → zurückstellen
-    showMsg("⚠️ Da führt kein Gleis weiter – Weiche zurückgestellt!", 3.5);
-    return false;
+/* Zug-Front: Schritt (Schiene + Eintritts-Kante), in dem die Lok gerade steht */
+function frontStep() {
+  const L = ride.loop;
+  const d = clamp(ride.dist, 0, L.total);
+  for (const st of L.steps)
+    if (d <= st.d1) return st.step;
+  return L.steps[L.steps.length - 1].step;
+}
+
+/* Schienen HINTER der Zug-Front sammeln – über den bisher gefahrenen Pfad,
+   damit die Wagen auch auf einer offenen Strecke einen Platz haben. */
+function walkBack(firstStep, maxSteps) {
+  const oldSteps = new Map();
+  for (const st of ride.loop.steps) oldSteps.set(key(st.step.rail.x, st.step.rail.y), st.step);
+  const back = [];
+  let cur = firstStep.rail, out = firstStep.entry;
+  for (let i = 0; i < maxSteps; i++) {
+    const nb = railAt(cur.x + DIRS[out].dx, cur.y + DIRS[out].dy);
+    const facing = OPP[out];
+    if (!nb || !connsOf(nb).includes(facing)) break;
+    let entryEdge = null;
+    const cs = activeConns(nb);
+    if (cs.includes(facing)) entryEdge = cs[0] === facing ? cs[1] : cs[0];
+    const old = oldSteps.get(key(nb.x, nb.y));
+    if (old && old.exit === facing && connsOf(nb).includes(old.entry)) entryEdge = old.entry;
+    if (entryEdge === null) break;   // hinter dem Zug ist die Kette unterbrochen
+    back.push({ rail: nb, entry: entryEdge, exit: facing });
+    cur = nb; out = entryEdge;
   }
-  // Welt neu bauen, falls die neue Runde woanders liegt
-  if (!worldLoopCenter || worldLoopCenter.cgx !== loop.cgx || worldLoopCenter.cgy !== loop.cgy) {
-    buildWorld(loop);
-  }
-  // Zug nahtlos auf die neue Route umbuchen: nächstliegender Punkt auf dem neuen Pfad
+  return back.reverse();   // Reihenfolge: hinten → vorne
+}
+
+/* Zug nahtlos auf einen neuen Pfad umbuchen: nächstliegender Punkt der Front */
+function rebookPath(path) {
   const p = posAt(ride.loop, ride.dist);
   const gx = p.x / CELL + ride.loop.cgx;
   const gy = p.z / CELL + ride.loop.cgy;
-  ride.loop = loop;
-  ride.dist = nearestLoopDist(loop, gx, gy);
-  ride.prevPhase = ((ride.dist % loop.total) + loop.total) % loop.total;
-  ride.skipWrap = true;
-  showMsg("🔀 Weiche umgestellt: " + (rail.pos === "branch" ? "Abzweig" : "geradeaus"), 3);
+  ride.loop = path;
+  ride.dist = nearestLoopDist(path, gx, gy);
+  if (path.closed) {
+    ride.prevPhase = ((ride.dist % path.total) + path.total) % path.total;
+    ride.skipWrap = true;
+  }
+}
+
+/* Weiche während der Fahrt umschalten: Die Stellung bleibt IMMER gestellt.
+   Der Zug folgt der aktiven Route – endet sie, hält er einfach und wartet,
+   bis die Fahrstraße wieder geschlossen ist. */
+function toggleSwitch3D(rail) {
+  if (state.mode !== "ride") return false;
+  rail.pos = rail.pos === "branch" ? "straight" : "branch";
+  const posName = rail.pos === "branch" ? "Abzweig" : "geradeaus";
+
+  const front = frontStep();
+  // Weiche direkt unter der Zug-Front weggeklappt → der Zug kann nicht weiter
+  if (!activeConns(front.rail).includes(front.entry)) {
+    ride.stopped = true;
+    showMsg("🛑 Die Weiche führt vom Zug weg – er bleibt stehen, bis sie zurückgestellt ist!", 4.5);
+    return true;
+  }
+
+  const fw = walkRoute(front.rail, front.entry);
+
+  // Route läuft einmal herum → nahtlos auf die neue Runde umbuchen
+  if (fw.closed) {
+    const loop = buildPath(fw.seq, fw.startEntry, true);
+    // Welt neu bauen, falls die neue Runde woanders liegt
+    if (!worldLoopCenter || worldLoopCenter.cgx !== loop.cgx || worldLoopCenter.cgy !== loop.cgy)
+      buildWorld(loop);
+    rebookPath(loop);
+    ride.stopped = false;
+    showMsg("🔀 Weiche umgestellt: " + posName, 3);
+    return true;
+  }
+
+  // Keine geschlossene Runde mehr: offene Strecke bis zur Endkante – der Zug
+  // rollt nach und hält dort. Wagen hinter der Front bleiben auf ihrem Gleis.
+  const seq = walkBack(front, 4).concat(fw.seq);
+  const center = worldLoopCenter || { cgx: ride.loop.cgx, cgy: ride.loop.cgy };
+  const path = buildPath(seq, seq[0].entry, false, center);
+  const p = posAt(ride.loop, ride.dist);
+  const nd = nearestLoopDist(path, p.x / CELL + ride.loop.cgx, p.z / CELL + ride.loop.cgy);
+  if (path.total - nd < 0.05) {
+    // Die Front bekäme keinen Meter mehr: einfach stehen bleiben (altes Gleis behalten)
+    ride.stopped = true;
+    showMsg("🛑 Der Zug kann nicht weiter – er bleibt einfach stehen!", 4.5);
+    return true;
+  }
+  ride.loop = path;
+  ride.dist = nd;
+  ride.stopped = false;
+  showMsg("🔀 Weiche umgestellt: " + posName + " – vorausgefahren bis zum Gleisende!", 4);
   return true;
 }
 
@@ -1549,6 +1652,7 @@ window.__modellbahn = {
     const rail = railAt(x, y);
     return rail && rail.t === "W" ? rail.pos : null;
   },
+  stopped: () => ride.stopped,
   reset: resetPlan,
   railsCount: () => state.rails.size,
   loopClosed,
