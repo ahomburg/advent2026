@@ -52,10 +52,10 @@
             <p id="aktuell" class="aktuell"></p>
             <div id="wuerfel-anzeige" class="wuerfel-anzeige">🎲 ⚄ ⚅</div>
             <div class="aktion-buttons">
-              <button id="btn-wuerfeln" class="ch-btn ch-btn-primary ch-btn-sm" type="button" hidden>🎲 Würfeln</button>
-              <button id="btn-kaution" class="ch-btn ch-btn-ghost ch-btn-sm" type="button" hidden>💰 Kaution (50)</button>
-              <button id="btn-bauen" class="ch-btn ch-btn-ghost ch-btn-sm" type="button" hidden>🎄 Bauen</button>
-              <button id="btn-zugende" class="ch-btn ch-btn-primary ch-btn-sm" type="button" hidden>✅ Zug beenden</button>
+              <button id="btn-wuerfeln" class="ch-btn ch-btn-primary ch-btn-sm" type="button">🎲 Würfeln</button>
+              <button id="btn-kaution" class="ch-btn ch-btn-ghost ch-btn-sm" type="button">💰 Kaution (50)</button>
+              <button id="btn-bauen" class="ch-btn ch-btn-ghost ch-btn-sm" type="button">🎄 Bauen</button>
+              <button id="btn-zugende" class="ch-btn ch-btn-primary ch-btn-sm" type="button">✅ Zug beenden</button>
             </div>
           </div>
 
@@ -121,7 +121,7 @@ const FELDER = [
   { t:'str',          name:'Weihnachtsmarkt',  p:140, g:1, m:[10,50,150,450,625,750] },    // 7
   { t:'rast',         name:'Rastplatz', icon:'🅿️' },                                  // 8
   { t:'bahn',         name:'Skilift',          p:150 },                                // 9
-  { t:'str',          name:'Silvester-Boulevard', p:250, g:2, m:[26,130,390,900,1100,1450] }, // 10
+  { t:'str',          name:'Silvesterboulevard', p:250, g:2, m:[26,130,390,900,1100,1450] }, // 10
   { t:'gemeinschaft', name:'Gemeinschaft', icon:'🎁' },                              // 11
   { t:'gefaengnis',   name:'Zurück ins Zelt!', icon:'🚨' },                           // 12
   { t:'str',          name:'Hans’ Traumcamping-Platz', p:320, g:2, m:[50,200,600,1400,1700,2000] }, // 13
@@ -561,6 +561,16 @@ function seiteVon(i) {
   return 'rechts';
 }
 
+/* Lange Feldnamen an der Wortfuge umbrechen lassen (z. B. „Lichter·weg"),
+   damit Namen wie Tannenallee oder Lichterweg sauber über zwei Zeilen laufen
+   statt irgendwo auseinanderzubrechen. */
+const NAME_FUGEN = ['allee', 'weg', 'bude', 'markt', 'platz', 'steuer', 'lift', 'boulevard'];
+function nameHtml(name) {
+  let n = name;
+  NAME_FUGEN.forEach(f => { n = n.replaceAll(f, '\u200B' + f); });
+  return n;
+}
+
 function renderBrett() {
   let html = `<div class="mitte">
     <img src="images/logos/logo-hans-emblem.png" alt="Camper Hans" class="mitte-logo">
@@ -575,20 +585,20 @@ function renderBrett() {
     let inner = '';
     if (f.t === 'str') {
       inner = `<span class="strip" style="background:${GRUPPEN[f.g].farbe}"></span>
-        <span class="feld-name">${f.name}</span>
+        <span class="feld-name">${nameHtml(f.name)}</span>
         <span class="feld-preis">🪙 ${f.p}</span>
         <span class="haeuser">${f.tannen === 5 ? '🏕️' : '🎄'.repeat(f.tannen)}</span>`;
     } else if (istEcke || f.t === 'ereignis' || f.t === 'gemeinschaft') {
-      inner = `<span class="feld-icon">${f.icon || '🔥'}</span><span class="feld-name ecke">${f.name}</span>`;
+      inner = `<span class="feld-icon">${f.icon || '🔥'}</span><span class="feld-name ecke">${nameHtml(f.name)}</span>`;
     } else {
-      inner = `<span class="feld-icon">${f.icon || '🪙'}</span><span class="feld-name">${f.name}</span>
+      inner = `<span class="feld-icon">${f.icon || '🪙'}</span><span class="feld-name">${nameHtml(f.name)}</span>
         <span class="feld-preis">${f.t === 'steuer' ? '🪙 ' + f.betrag : '🪙 ' + f.p}</span>`;
     }
     const tokens = SPIELER.filter(s => s.pos === i && !s.pleite)
       .map(s => `<span class="token${s.id === aktiver && phase !== 'ende' ? ' token-aktiv' : ''}" style="background:${s.farbe}">${s.emoji}</span>`).join('');
     inner += `<span class="tokens">${tokens}</span>`;
     const ownerRing = f.besitzer != null ? `;box-shadow: inset 0 0 0 4px ${SPIELER[f.besitzer].farbe}` : '';
-    html += `<div class="feld ${seite} ${istEcke ? 'ecke' : ''}" style="grid-row:${p.r};grid-column:${p.c}${ownerRing}" onclick="feldInfo(${i})">${inner}</div>`;
+    html += `<div class="feld ${seite} ${f.t} ${istEcke ? 'ecke' : ''}" style="grid-row:${p.r};grid-column:${p.c}${ownerRing}" onclick="feldInfo(${i})">${inner}</div>`;
   }
   el('brett').innerHTML = html;
 }
@@ -621,10 +631,12 @@ function renderLog() {
 function renderButtons() {
   const s = SPIELER[aktiver];
   const jemandDran = !!s && !s.pleite;
-  el('btn-wuerfeln').hidden = !(jemandDran && phase === 'bereit');
-  el('btn-kaution').hidden = !(jemandDran && phase === 'bereit' && s.auszeit && s.geld >= 50);
-  el('btn-bauen').hidden = !(jemandDran && phase === 'zugende');
-  el('btn-zugende').hidden = !(jemandDran && phase === 'zugende');
+  /* Alle Aktions-Buttons bleiben immer sichtbar,
+     sind aber ausgegraut, wenn sie gerade nicht erlaubt sind. */
+  el('btn-wuerfeln').disabled = !(jemandDran && phase === 'bereit');
+  el('btn-kaution').disabled = !(jemandDran && phase === 'bereit' && s.auszeit && s.geld >= 50);
+  el('btn-bauen').disabled = !(jemandDran && phase === 'zugende');
+  el('btn-zugende').disabled = !(jemandDran && phase === 'zugende');
 }
 
 function renderAlles() {

@@ -137,6 +137,9 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   word-break: break-word;
+  /* Zwei Zeilen fest einplanen: Lange Namen (z. B. „Zurück ins Zelt!")
+     sollen Platz haben und weder Preis noch Spielfiguren verdrängen. */
+  min-height: 2.3em;
 }
 .feld-preis {
   font-size: clamp(0.55rem, 1.8vw, 0.9rem);
@@ -155,10 +158,13 @@
 /* Inhalt klar unter/hinter dem Farbstreifen halten:
    Padding-Prozenten beziehen sich auf die Feld-BREITE, Streifen-Prozenten
    auf die jeweilige Kante – deshalb hier großzügige Werte. */
-.unten.str  { padding-top: 20%; }
-.links.str  { padding-right: 17%; }
-.oben.str   { padding-bottom: 20%; }
-.rechts.str { padding-left: 17%; }
+.unten.str  { padding-top: 30%; }
+.links.str  { padding-right: 24%; }
+.oben.str   { padding-bottom: 28%; }
+.rechts.str { padding-left: 24%; }
+
+/* Zusätzlicher Abstand zwischen Farbstreifen und Name auf der unteren Kante */
+.unten.str .feld-name { margin-top: 5%; }
 
 .haeuser {
   position: absolute;

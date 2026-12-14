@@ -34,7 +34,7 @@ Komplett standalone: keine Abhängigkeiten, kein Build, kein Server nötig.
 |---|---|---|---|
 | 0 | 🔥 LOS | 8 | 🅿️ Rastplatz |
 | 1 | Tannenallee (60) | 9 | Skilift (150) |
-| 2 | ❄️ Ereignis | 10 | Silvester-Boulevard (250) |
+| 2 | ❄️ Ereignis | 10 | Silvesterboulevard (250) |
 | 3 | Lichterweg (60) | 11 | 🎁 Gemeinschaft |
 | 4 | ⛺ Auszeit-Zelt | 12 | 🚨 Zurück ins Zelt! |
 | 5 | Glühweinbude (120) | 13 | Hans’ Traumcamping-Platz (320) |
