@@ -83,7 +83,8 @@ advent2026/
 │   ├── hans-and-run/           – komplettes Spiel (eigenständig lauffähig, wird per iframe bei `typ: "spiel"` eingebettet)
 │   ├── gaensespiel/            – traditionelles Gänsespiel für 2 Spieler, Camper-Hans-Edition (Türchen 5, inkl. `test-smoke.js`)
 │   ├── weihnachtsmarkt/         – 3D-First-Person-Spiel "Quer durchs Gedränge", eigene WebGL-Engine (Türchen 8, inkl. `test-smoke.js`)
-│   └── hans-climb-racing/       – 2D-Physik-Rennspiel "Hans Climb Racing – X-mas Edition" (Türchen 7, inkl. `test-smoke.js`)
+│   ├── hans-climb-racing/       – 2D-Physik-Rennspiel "Hans Climb Racing – X-mas Edition" (Türchen 7, inkl. `test-smoke.js`)
+│   └── drummachine/             – Drummachine "Beat-Camper": 8 Pads, Loop-Aufnahme, 4 Beat-Slots (Türchen 19, inkl. `test-smoke.js`)
 ├── images/                     – Logos, Hans-Figuren, Hintergründe (aus der CI)
 └── README.md
 ```

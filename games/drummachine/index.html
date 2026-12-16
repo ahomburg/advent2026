@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Beat-Camper – Camper-Hans Drummachine</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Beat-Camper</h1>
+        <span class="kopf-unter">🥁 Hans’ Drummachine am Lagerfeuer</span>
+      </div>
+    </header>
+
+    <p class="ch-lead">Spiel die 8 Pads an (Maus oder Tasten <b>1–8</b>), drück <b>⏺ Aufnehmen</b> und leg deinen eigenen Beat in den Loop! Der Loop läuft über 16 Schritte – deine Pad-Hits landen automatisch im Takt. In <b>4 Beat-Slots</b> kannst du verschiedene Beats aufnehmen und live umschalten – oder alle nacheinander im <b>Ketten-Modus</b> abrocken lassen.</p>
+
+    <div class="transport ch-card ch-card-tight">
+      <button id="btn-start" class="ch-btn ch-btn-primary" type="button">▶ Start</button>
+      <button id="btn-rec" class="ch-btn ch-btn-ghost" type="button">⏺ Aufnehmen</button>
+      <label class="regler">🎼 Tempo <b id="bpm-wert">100</b> BPM
+        <input id="bpm" type="range" min="60" max="180" step="1" value="100">
+      </label>
+      <label class="regler">🔊 Lautstärke
+        <input id="vol" type="range" min="0" max="100" step="1" value="80">
+      </label>
+      <span id="anzeige-beat" class="ch-badge ch-badge-berry">🎵 Beat 1</span>
+    </div>
+
+    <section class="pads-bereich" aria-label="8 Drum-Pads">
+      <div id="pads" class="pads"></div>
+      <p class="tasten-tipp ch-hand">Tipp: Pads auch per Tastatur – <b>1</b> bis <b>8</b>, <b>Leertaste</b> = Start/Stop, <b>R</b> = Aufnahme</p>
+    </section>
+
+    <section class="sequenzer ch-card">
+      <div class="beats-kopf">
+        <span class="beats-label">Beats:</span>
+        <div id="beat-buttons" class="beat-buttons"></div>
+        <button id="btn-kette" class="ch-btn ch-btn-ghost ch-btn-sm" type="button" title="Alle 4 Beats nacheinander spielen">🔗 Kette</button>
+        <button id="btn-copy" class="ch-btn ch-btn-ghost ch-btn-sm" type="button" title="Aktuellen Beat in den nächsten Slot kopieren">📋 Duplizieren</button>
+        <button id="btn-clear" class="ch-btn ch-btn-ghost ch-btn-sm" type="button" title="Aktuellen Beat leeren">🗑 Leeren</button>
+      </div>
+      <div id="raster" class="raster"></div>
+      <div class="presets">
+        <span class="beats-label">Fertige Beats:</span>
+        <div id="preset-buttons" class="beat-buttons"></div>
+      </div>
+    </section>
+
+    <p class="ch-hand fuss-spruch">Hans sagt: Wer am Lagerfeuer den Takt schlägt, dem friert nicht mal der Fuß ein!</p>
+
+  </div>
+
+<script>
+/* ============================================================
+   Beat-Camper – Drummachine mit 8 Pads & Loop-Aufnahme
+   ------------------------------------------------------------
+   - 8 Sounds komplett synthetisiert (Web Audio, keine Dateien)
+   - 16-Schritt-Loop, Aufnahme mit Takt-Rasterung (Quantisierung)
+   - 4 Beat-Slots: verschiedene Beats aufnehmen, live umschalten,
+     im Ketten-Modus nacheinander abspielen
+   - Sounds / Beats werden in localStorage gespeichert
+   ============================================================ */
+
+const SCHRITTE = 16;
+const SLOTS = 4;
+
+/* Die 8 Pads – jeder Sound wird live berechnet */
+const PADS = [
+  { id: 'kick',  name: 'Camper-Kick',       emoji: '⛺', taste: '1' },
+  { id: 'snare', name: 'Zeltstock-Knall',  emoji: '🔨', taste: '2' },
+  { id: 'clap',  name: 'Feuer-Klatscher',  emoji: '👏', taste: '3' },
+  { id: 'hat',   name: 'Tassen-Chick',     emoji: '☕', taste: '4' },
+  { id: 'ohat',  name: 'Dampf-Pfiff',      emoji: '💨', taste: '5' },
+  { id: 'tom',   name: 'Regentropfen',     emoji: '🌧️', taste: '6' },
+  { id: 'cow',   name: 'Kuhglocke',         emoji: '🔔', taste: '7' },
+  { id: 'crash', name: 'Kochtopf-Crash',    emoji: '🍳', taste: '8' }
+];
+
+/* Fertige Beispiel-Beats: 8 Zeilen à 16 Zeichen, 'x' = Schlag */
+const PRESETS = [
+  { name: '🔥 Lagerfeuer', raster: [
+    'x-------x-------',   /* Kick        */
+    '----x-------x---',   /* Snare       */
+    '------------x---',   /* Clap        */
+    '--x---x---x---x-',   /* Hi-Hat      */
+    '----------x-----',   /* Open Hat    */
+    '-------------x--',   /* Tom         */
+    '----------------',   /* Cowbell     */
+    'x---------------' ] }, /* Crash     */
+  { name: '🥾 Camper-Disco', raster: [
+    'x---x---x---x---',
+    '----x-------x---',
+    '----x-------x---',
+    'x-x-x-x-x-x-x-x-',
+    '--x---x---x---x-',
+    '----------------',
+    '----------------',
+    'x---------------' ] },
+  { name: '🦢 Gänse-Marsch', raster: [
+    'x-------x-------',
+    '----x-------x---',
+    '----------------',
+    '----------------',
+    '----------------',
+    '--------x-------',
+    'x---x---x---x---',
+    'x---------------' ] },
+  { name: '🌧️ Regen-Groove', raster: [
+    'x-----x-----x---',
+    '----x-------x---',
+    '------x---------',
+    '--x---x---x---x-',
+    '-------x--------',
+    'x--x--x--x--x--x',
+    '----------------',
+    '----------------' ] }
+];
+
+/* ---------- Zustand ---------- */
+let beats = [];              /* SLOTS × 8 × SCHRITTE: 0/1 */
+let aktiverBeat = 0;
+let bpm = 100;
+let lautstaerke = 80;
+let spielend = false;
+let aufnahme = false;
+let kette = false;
+let uiSchritt = -1;
+
+function leeresRaster() {
+  const r = [];
+  for (let p = 0; p < PADS.length; p++) r.push(new Array(SCHRITTE).fill(0));
+  return r;
+}
+for (let s = 0; s < SLOTS; s++) beats.push(leeresRaster());
+
+/* ---------- Speichern / Laden (localStorage, fehlertolerant) ---------- */
+const SPEICHER_KEY = 'beatcamper-v1';
+function speichere() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(SPEICHER_KEY, JSON.stringify({ bpm, lautstaerke, beats }));
+  } catch (e) { /* privater Modus o. ä. – egal */ }
+}
+function lade() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const raw = localStorage.getItem(SPEICHER_KEY);
+    if (!raw) return;
+    const daten = JSON.parse(raw);
+    if (daten && Array.isArray(daten.beats) && daten.beats.length === SLOTS) {
+      for (let s = 0; s < SLOTS; s++) {
+        for (let p = 0; p < PADS.length; p++) {
+          const zeile = daten.beats[s] && daten.beats[s][p];
+          if (Array.isArray(zeile) && zeile.length === SCHRITTE) {
+            for (let t = 0; t < SCHRITTE; t++) beats[s][p][t] = zeile[t] ? 1 : 0;
+          }
+        }
+      }
+    }
+    if (daten && typeof daten.bpm === 'number') bpm = Math.min(180, Math.max(60, Math.round(daten.bpm)));
+    if (daten && typeof daten.lautstaerke === 'number') lautstaerke = Math.min(100, Math.max(0, Math.round(daten.lautstaerke)));
+  } catch (e) { /* kaputte Daten: einfach weiter */ }
+}
+
+/* ---------- Reine Beat-Logik ---------- */
+
+/* Anteil 0..1 im Loop → nächstliegender Schritt (0.51 → Schritt 8) */
+function schrittAusAnteil(anteil) {
+  const a = ((anteil % 1) + 1) % 1;
+  return Math.round(a * SCHRITTE) % SCHRITTE;
+}
+
+function umschalten(beat, pad, schritt) {
+  if (beat < 0 || beat >= SLOTS || pad < 0 || pad >= PADS.length) return false;
+  if (schritt < 0 || schritt >= SCHRITTE) return false;
+  beats[beat][pad][schritt] = beats[beat][pad][schritt] ? 0 : 1;
+  render();
+  speichere();
+  return true;
+}
+
+function setzeSchritt(beat, pad, schritt, wert) {
+  if (beat < 0 || beat >= SLOTS || pad < 0 || pad >= PADS.length) return false;
+  if (schritt < 0 || schritt >= SCHRITTE) return false;
+  beats[beat][pad][schritt] = wert ? 1 : 0;
+  return true;
+}
+
+function waehleBeat(beat) {
+  if (beat < 0 || beat >= SLOTS) return false;
+  aktiverBeat = beat;
+  render();
+  return true;
+}
+
+function leereBeat() {
+  beats[aktiverBeat] = leeresRaster();
+  render();
+  speichere();
+}
+
+/* Aktuellen Beat in den nächsten (leeren) Slot kopieren */
+function kopiereBeat() {
+  const ziel = (aktiverBeat + 1) % SLOTS;
+  beats[ziel] = beats[aktiverBeat].map(zeile => zeile.slice());
+  aktiverBeat = ziel;
+  render();
+  speichere();
+  return ziel;
+}
+
+/* Im Ketten-Modus: am Loop-Ende zum nächsten Beat weiterschalten */
+function ketteWeiter() {
+  aktiverBeat = (aktiverBeat + 1) % SLOTS;
+  render();
+  return aktiverBeat;
+}
+
+function ladePreset(idx) {
+  if (idx < 0 || idx >= PRESETS.length) return false;
+  const raster = PRESETS[idx].raster;
+  for (let p = 0; p < PADS.length && p < raster.length; p++) {
+    for (let t = 0; t < SCHRITTE; t++) {
+      setzeSchritt(aktiverBeat, p, t, raster[p].charAt(t) === 'x' ? 1 : 0);
+    }
+  }
+  render();
+  speichere();
+  return true;
+}
+
+function setzeBpm(wert) {
+  bpm = Math.min(180, Math.max(60, Math.round(wert)));
+  render();
+  speichere();
+  return bpm;
+}
+
+/* ---------- Audio (Web Audio API, lazy) ---------- */
+let actx = null, masterGain = null, rauschen = null;
+
+function audioStart() {
+  if (actx) {
+    if (actx.state === 'suspended' && typeof actx.resume === 'function') actx.resume();
+    return actx;
+  }
+  const AC = (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) ||
+             (typeof AudioContext !== 'undefined' ? AudioContext : null);
+  if (!AC) return null;
+  actx = new AC();
+  masterGain = actx.createGain();
+  masterGain.gain.value = (lautstaerke / 100) * 0.9;
+  masterGain.connect(actx.destination);
+  return actx;
+}
+
+function rauschPuffer() {
+  if (rauschen) return rauschen;
+  const len = actx.sampleRate;
+  rauschen = actx.createBuffer(1, len, actx.sampleRate);
+  const daten = rauschen.getChannelData(0);
+  for (let i = 0; i < len; i++) daten[i] = Math.random() * 2 - 1;
+  return rauschen;
+}
+
+function rauschQuelle(t) {
+  const q = actx.createBufferSource();
+  q.buffer = rauschPuffer();
+  q.loop = true;
+  q.start(t);
+  return q;
+}
+
+function verbinde(src, gainWert, t, dauer) {
+  const g = actx.createGain();
+  g.gain.setValueAtTime(gainWert, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dauer);
+  src.connect(g);
+  g.connect(masterGain);
+  return g;
+}
+
+/* Ein Pad klingen lassen – alles synthetisiert, keine Sounddateien */
+function playPadSound(padIdx, t) {
+  if (!actx) return;
+  t = (t === undefined) ? actx.currentTime + 0.001 : t;
+  const id = PADS[padIdx].id;
+
+  if (id === 'kick') {
+    const o = actx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    verbinde(o, 1.0, t, 0.3);
+    o.start(t); o.stop(t + 0.32);
+  } else if (id === 'snare') {
+    const o = actx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(190, t);
+    verbinde(o, 0.5, t, 0.12);
+    o.start(t); o.stop(t + 0.14);
+    const r = rauschQuelle(t);
+    const f = actx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.8;
+    r.connect(f);
+    verbinde(f, 0.7, t, 0.2);
+    r.stop(t + 0.22);
+  } else if (id === 'clap') {
+    for (let i = 0; i < 3; i++) {
+      const r = rauschQuelle(t + i * 0.01);
+      const f = actx.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.5;
+      r.connect(f);
+      verbinde(f, 0.5, t + i * 0.01, 0.1 + i * 0.02);
+      r.stop(t + i * 0.01 + 0.12);
+    }
+  } else if (id === 'hat' || id === 'ohat') {
+    const dauer = id === 'hat' ? 0.05 : 0.35;
+    const r = rauschQuelle(t);
+    const f = actx.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.value = 7000;
+    r.connect(f);
+    verbinde(f, id === 'hat' ? 0.4 : 0.35, t, dauer);
+    r.stop(t + dauer + 0.02);
+  } else if (id === 'tom') {
+    const o = actx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(130, t);
+    o.frequency.exponentialRampToValueAtTime(65, t + 0.2);
+    verbinde(o, 0.8, t, 0.25);
+    o.start(t); o.stop(t + 0.27);
+  } else if (id === 'cow') {
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    g.connect(masterGain);
+    [540, 800].forEach(freq => {
+      const o = actx.createOscillator();
+      o.type = 'square';
+      o.frequency.value = freq;
+      o.connect(g);
+      o.start(t); o.stop(t + 0.26);
+    });
+  } else if (id === 'crash') {
+    const r = rauschQuelle(t);
+    const f = actx.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.value = 5000;
+    r.connect(f);
+    verbinde(f, 0.5, t, 0.9);
+    r.stop(t + 1.0);
+  }
+}
+
+/* ---------- Loop-Taktgeber (Look-ahead-Scheduler) ---------- */
+const VORLAUF = 0.12;   /* Sekunden vorausschauen  */
+const TICK_MS = 25;     /* Scheduler-Takt           */
+let timerId = null, startZeit = 0, naechsteZeit = 0, naechsterSchritt = 0;
+
+function schrittDauer() { return 60 / bpm / 4; }
+function loopDauer() { return schrittDauer() * SCHRITTE; }
+
+/* Anteil 0..1: wo stehen wir gerade im Loop? */
+function aktuellerAnteil() {
+  if (!actx || !spielend) return 0;
+  const vergangen = actx.currentTime - startZeit;
+  return ((vergangen % loopDauer()) + loopDauer()) % loopDauer() / loopDauer();
+}
+
+function spaeter(ms, fn) {
+  if (typeof setTimeout === 'function') setTimeout(fn, ms);
+}
+
+function schedulerTick() {
+  if (!actx || !spielend) return;
+  while (naechsteZeit < actx.currentTime + VORLAUF) {
+    const s = naechsterSchritt, t = naechsteZeit;
+    for (let p = 0; p < PADS.length; p++) {
+      if (beats[aktiverBeat][p][s]) playPadSound(p, t);
+    }
+    naechsteZeit += schrittDauer();
+    naechsterSchritt = (naechsterSchritt + 1) % SCHRITTE;
+    if (naechsterSchritt === 0 && kette) {
+      /* Loop endet: Ketten-Modus schaltet pünktlich zum nächsten Beat */
+      ketteWeiter();
+    }
+  }
+  const fortschritt = (actx.currentTime - startZeit) / schrittDauer();
+  const s = Math.floor(fortschritt) % SCHRITTE;
+  if (s !== uiSchritt) { uiSchritt = s; schrittMarkieren(s); }
+}
+
+function starteLoop() {
+  if (spielend) return;
+  const ctx = audioStart();
+  if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
+  spielend = true;
+  uiSchritt = -1;
+  schrittMarkieren(-1);
+  if (!ctx) return;   /* kein Audio (z. B. Test) – Loop läuft „stumm“ weiter */
+  startZeit = actx.currentTime + 0.05;
+  naechsteZeit = startZeit;
+  naechsterSchritt = 0;
+  timerId = setInterval(schedulerTick, TICK_MS);
+}
+
+function stoppeLoop() {
+  spielend = false;
+  if (timerId !== null) { clearInterval(timerId); timerId = null; }
+  uiSchritt = -1;
+  schrittMarkieren(-1);
+}
+
+function toggleLoop() { spielend ? stoppeLoop() : starteLoop(); }
+
+/* ---------- Pad-Anschlüsse ---------- */
+
+/* Pad anschlagen: Sound + ggf. in den Loop aufnehmen (gerastert) */
+function schlagPad(padIdx, anteil) {
+  if (padIdx < 0 || padIdx >= PADS.length) return false;
+  audioStart();          /* erste User-Geste weckt die Audio-Engine */
+  playPadSound(padIdx);
+  padBlitzen(padIdx);
+  if (aufnahme && spielend) {
+    const a = (anteil === undefined) ? aktuellerAnteil() : anteil;
+    const schritt = schrittAusAnteil(a);
+    setzeSchritt(aktiverBeat, padIdx, schritt, 1);
+    render();
+    speichere();
+  }
+  return true;
+}
+
+function toggleAufnahme() { aufnahme = !aufnahme; render(); return aufnahme; }
+function toggleKette() { kette = !kette; render(); return kette; }
+
+/* ---------- UI aufbauen ---------- */
+const padsEl = document.getElementById('pads');
+const rasterEl = document.getElementById('raster');
+const beatBtnsEl = document.getElementById('beat-buttons');
+const presetBtnsEl = document.getElementById('preset-buttons');
+const startBtn = document.getElementById('btn-start');
+const recBtn = document.getElementById('btn-rec');
+const ketteBtn = document.getElementById('btn-kette');
+const clearBtn = document.getElementById('btn-clear');
+const copyBtn = document.getElementById('btn-copy');
+const bpmRegler = document.getElementById('bpm');
+const bpmWert = document.getElementById('bpm-wert');
+const volRegler = document.getElementById('vol');
+const anzeigeBeat = document.getElementById('anzeige-beat');
+
+let padEls = [];
+let zellen = [];          /* zellen[pad][schritt] – die Raster-Buttons */
+let schrittKopfEls = [];
+
+function bauePads() {
+  padEls = [];
+  for (let p = 0; p < PADS.length; p++) {
+    const pad = PADS[p];
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pad pad-' + p;
+    b.setAttribute('aria-label', pad.name + ' (Taste ' + pad.taste + ')');
+    b.innerHTML = '<span class="pad-emoji">' + pad.emoji + '</span>' +
+                  '<span class="pad-name">' + pad.name + '</span>' +
+                  '<span class="pad-taste">' + pad.taste + '</span>';
+    b.addEventListener('pointerdown', function () { schlagPad(p); });
+    padsEl.appendChild(b);
+    padEls.push(b);
+  }
+}
+
+function baueRaster() {
+  rasterEl.innerHTML = '';
+  zellen = [];
+  schrittKopfEls = [];
+  /* Kopfzeile: leere Ecke + 16 Schritt-Nummern */
+  const ecke = document.createElement('div');
+  ecke.className = 'raster-ecke';
+  rasterEl.appendChild(ecke);
+  for (let t = 0; t < SCHRITTE; t++) {
+    const k = document.createElement('div');
+    k.className = 'schritt-kopf' + (t % 4 === 0 ? ' vierer' : '');
+    k.textContent = String(t + 1);
+    rasterEl.appendChild(k);
+    schrittKopfEls.push(k);
+  }
+  /* Eine Zeile pro Pad */
+  for (let p = 0; p < PADS.length; p++) {
+    const label = document.createElement('div');
+    label.className = 'pad-label';
+    label.innerHTML = PADS[p].emoji + ' <span>' + PADS[p].name + '</span>';
+    rasterEl.appendChild(label);
+    zellen.push([]);
+    for (let t = 0; t < SCHRITTE; t++) {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'zelle' + (t % 4 === 0 ? ' vierer' : '');
+      c.setAttribute('aria-label', PADS[p].name + ', Schritt ' + (t + 1));
+      c.addEventListener('click', function () { umschalten(aktiverBeat, p, t); });
+      rasterEl.appendChild(c);
+      zellen[p].push(c);
+    }
+  }
+}
+
+function baueButtons() {
+  beatBtnsEl.innerHTML = '';
+  for (let s = 0; s < SLOTS; s++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'btn-beat-' + s;
+    b.className = 'ch-btn ch-btn-ghost ch-btn-sm beat-btn';
+    b.textContent = '🎵 Beat ' + (s + 1);
+    b.addEventListener('click', function () { waehleBeat(s); });
+    beatBtnsEl.appendChild(b);
+  }
+  presetBtnsEl.innerHTML = '';
+  for (let i = 0; i < PRESETS.length; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ch-btn ch-btn-ghost ch-btn-sm beat-btn';
+    b.textContent = PRESETS[i].name;
+    b.addEventListener('click', function () { ladePreset(i); });
+    presetBtnsEl.appendChild(b);
+  }
+}
+
+/* ---------- UI aktualisieren ---------- */
+function schrittMarkieren(schritt) {
+  for (let p = 0; p < PADS.length; p++) {
+    for (let t = 0; t < SCHRITTE; t++) {
+      const c = zellen[p] && zellen[p][t];
+      if (!c) continue;
+      if (t === schritt && spielend) c.classList.add('jetzt');
+      else c.classList.remove('jetzt');
+    }
+  }
+  for (let t = 0; t < SCHRITTE; t++) {
+    const k = schrittKopfEls[t];
+    if (!k) continue;
+    if (t === schritt && spielend) k.classList.add('jetzt');
+    else k.classList.remove('jetzt');
+  }
+}
+
+function render() {
+  /* Raster: an/aus */
+  for (let p = 0; p < PADS.length; p++) {
+    for (let t = 0; t < SCHRITTE; t++) {
+      const c = zellen[p] && zellen[p][t];
+      if (!c) continue;
+      if (beats[aktiverBeat][p][t]) c.classList.add('an');
+      else c.classList.remove('an');
+    }
+  }
+  /* Transport-Buttons */
+  if (startBtn) {
+    startBtn.textContent = spielend ? '⏹ Stop' : '▶ Start';
+    if (spielend) { startBtn.classList.add('ch-btn-primary'); startBtn.classList.remove('ch-btn-ghost'); }
+    else { startBtn.classList.remove('ch-btn-primary'); startBtn.classList.add('ch-btn-ghost'); }
+  }
+  if (recBtn) {
+    recBtn.textContent = aufnahme ? '⏺ Aufnahme läuft' : '⏺ Aufnehmen';
+    if (aufnahme) recBtn.classList.add('reco'); else recBtn.classList.remove('reco');
+  }
+  if (ketteBtn) {
+    if (kette) ketteBtn.classList.add('ch-btn-primary'); else ketteBtn.classList.remove('ch-btn-primary');
+  }
+  /* Beat-Slots */
+  for (let s = 0; s < SLOTS; s++) {
+    const b = document.getElementById('btn-beat-' + s);
+    if (!b) continue;
+    if (s === aktiverBeat) { b.classList.add('ch-btn-primary'); b.classList.remove('ch-btn-ghost'); }
+    else { b.classList.remove('ch-btn-primary'); b.classList.add('ch-btn-ghost'); }
+  }
+  if (anzeigeBeat) anzeigeBeat.textContent = '🎵 Beat ' + (aktiverBeat + 1);
+  if (bpmWert) bpmWert.textContent = String(bpm);
+  if (bpmRegler) bpmRegler.value = String(bpm);
+}
+
+function padBlitzen(padIdx) {
+  const b = padEls[padIdx];
+  if (!b) return;
+  b.classList.add('treffer');
+  spaeter(130, function () { b.classList.remove('treffer'); });
+}
+
+/* ---------- Eingaben verdrahten ---------- */
+startBtn.addEventListener('click', toggleLoop);
+recBtn.addEventListener('click', toggleAufnahme);
+ketteBtn.addEventListener('click', toggleKette);
+clearBtn.addEventListener('click', leereBeat);
+copyBtn.addEventListener('click', kopiereBeat);
+bpmRegler.addEventListener('input', function () { setzeBpm(parseFloat(bpmRegler.value)); });
+volRegler.addEventListener('input', function () {
+  lautstaerke = Math.min(100, Math.max(0, parseInt(volRegler.value, 10)));
+  if (masterGain) masterGain.gain.value = (lautstaerke / 100) * 0.9;
+  speichere();
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key >= '1' && e.key <= '8') {
+    schlagPad(parseInt(e.key, 10) - 1);
+  } else if (e.key === ' ' || e.code === 'Space') {
+    if (e.preventDefault) e.preventDefault();
+    toggleLoop();
+  } else if (e.key === 'r' || e.key === 'R') {
+    toggleAufnahme();
+  }
+});
+
+/* ---------- Los geht's ---------- */
+lade();
+bauePads();
+baueRaster();
+baueButtons();
+render();
+</script>
+</body>
+</html>

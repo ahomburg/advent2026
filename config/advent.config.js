@@ -16,7 +16,7 @@ window.ADVENT_CONFIG = {
 
   /* TESTMODUS: true = alle 24 Türchen sofort offen (zum Vorab-Testen).
      Vor dem 1. Dezember wieder auf false stellen! */
-  testmodus: false,
+  testmodus: true,
 
   /* Titel, der im Kopf der Seite angezeigt wird */
   titel: "Advents-Camping mit Hans",
@@ -159,9 +159,11 @@ window.ADVENT_CONFIG = {
       text: "Heute wird gebaut und gefahren! 🚂 Links in der Schienenkiste liegen 4 Kurven (in jede Richtung), gerade Schienen (waagerecht & senkrecht) und 4 Weichen – jede Schiene ist genau ein Feld groß und das Material ist endlos. Baue eine geschlossene Runde um den Christbaum, mit Abzweigen und Stumpfgleisen. Dann drück Play: Deine Anlage wird 3D und der Advent-Express fährt bei Nacht und Schneefall endlos seine Runden um den Baum! 🎄❄️ Und das Beste: Weichen stellst du in der 3D-Ansicht per Klick auf den Hebel um – der Zug nimmt sofort die neue Route!",
       hansSpruch: "Eine gute Anlage steht und fährt – wie ein Camper auf vier Rädern!" },
 
-    { nummer: 19, typ: "raetsel", titel: "Uhren-Rätsel",           emoji: "⏰", sticker: "⏰",
-      frage: "Was läuft und läuft, hat aber keine Beine?",
-      antwort: "Eine Uhr (oder das Wasser im Bach)!" },
+    { nummer: 19, typ: "spiel", titel: "Beat-Camper – Drummachine", emoji: "🥁", sticker: "🥁", farbe: "berry",
+      spiel: "games/drummachine/index.html",
+      urlText: "▶ Beat aufnehmen",
+      text: "Hans’ Drummachine am Lagerfeuer! 🥁 8 Pads (Kick, Snare, Kuhglocke, Kochtopf-Crash …), ein 16-Schritt-Loop und ein ⏺ Aufnahme-Modus: Spiel einfach drauflos – deine Hits landen automatisch im Takt. In 4 Beat-Slots kannst du verschiedene Beats aufnehmen und live umschalten, im 🔗 Ketten-Modus laufen alle nacheinander. Alle Sounds werden live im Browser gerechnet, und es gibt fertige Beats zum Abstauben!",
+      hansSpruch: "Wer am Lagerfeuer den Takt schlägt, dem friert nicht mal der Fuß ein!" },
 
     { nummer: 20, typ: "link",   titel: "Fails & Wins",           emoji: "🛹", sticker: "🛹", farbe: "sky",
       url: "https://www.youtube.com/results?search_query=beste+fails+2026", urlText: "Videos anschauen",

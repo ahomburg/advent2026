@@ -1,0 +1,199 @@
+/* Beat-Camper – Camper-Hans Drummachine */
+/* Nur ch-Tokens aus camper-hans.css, projektspezifische Klassen dazu */
+
+.spiel-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--ch-space-md) var(--ch-space-sm) var(--ch-space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ch-space-sm);
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-sm);
+  width: 100%;
+  justify-content: center;
+}
+.kopf-titel { text-align: center; }
+.kopf-titel .ch-h1 { margin: 0; font-size: clamp(1.75rem, 4.5vw, 2.5rem); }
+.kopf-unter {
+  font-family: var(--ch-font-hand);
+  font-size: 1.15rem;
+  color: var(--ch-wood);
+}
+.ch-sticker-klein img { height: 56px; width: auto; }
+
+.ch-lead { text-align: center; max-width: 640px; margin: 0; }
+
+/* ---------- Transportleiste ---------- */
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ch-space-xs);
+  width: 100%;
+  box-sizing: border-box;
+}
+.regler {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ch-night-soft);
+}
+.regler input[type="range"] { width: 130px; accent-color: var(--ch-forest); }
+
+#btn-rec.reco {
+  background: var(--ch-campfire);
+  color: #fff;
+  border-color: var(--ch-campfire-dark);
+}
+#btn-rec.reco::before { content: "⏺ "; }
+
+/* ---------- Pads ---------- */
+.pads-bereich { width: 100%; }
+.pads {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ch-space-xs);
+  max-width: 620px;
+  margin: 0 auto;
+}
+.pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 92px;
+  border-radius: var(--ch-radius-md);
+  border: 3px solid var(--ch-night-soft);
+  background: var(--ch-paper);
+  cursor: pointer;
+  font-family: var(--ch-font-body);
+  color: var(--ch-night);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.pad:active { transform: scale(0.94); }
+.pad:focus-visible { outline: 3px solid var(--ch-sky); outline-offset: 2px; }
+
+.pad-emoji { font-size: 1.9rem; line-height: 1.1; }
+.pad-name { font-size: 0.72rem; font-weight: 700; text-align: center; }
+.pad-taste {
+  position: absolute;
+  top: 4px; right: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ch-night-soft);
+  font-family: var(--ch-font-body);
+}
+
+/* Pad-Farben – jede Reihe eigenen CI-Akzent */
+.pad-0 { background: var(--ch-forest-soft); border-color: var(--ch-forest); }
+.pad-1 { background: var(--ch-fire-soft); border-color: var(--ch-campfire); }
+.pad-2 { background: var(--ch-sun-soft); border-color: var(--ch-sun-dark); }
+.pad-3 { background: var(--ch-wood-soft); border-color: var(--ch-wood); }
+.pad-4 { background: var(--ch-sky-soft); border-color: var(--ch-lake); }
+.pad-5 { background: var(--ch-sky-soft); border-color: var(--ch-sky); }
+.pad-6 { background: var(--ch-berry-soft); border-color: var(--ch-berry); }
+.pad-7 { background: #E8ECEF; border-color: var(--ch-night); }
+
+.pad.treffer {
+  transform: scale(0.92);
+  box-shadow: 0 0 0 6px rgba(255, 203, 60, 0.55);
+}
+
+.tasten-tipp { text-align: center; font-size: 1.05rem; color: var(--ch-wood); margin: 4px 0 0; }
+
+/* ---------- Sequenzer ---------- */
+.sequenzer {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ch-space-xs);
+}
+
+.beats-kopf, .presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ch-space-2xs);
+}
+.beats-label { font-weight: 700; font-size: 0.9rem; color: var(--ch-night-soft); }
+.beat-buttons { display: flex; flex-wrap: wrap; gap: var(--ch-space-2xs); }
+.presets { border-top: 2px dashed rgba(139, 90, 43, 0.25); padding-top: var(--ch-space-2xs); }
+
+.raster {
+  display: grid;
+  grid-template-columns: 120px repeat(16, minmax(26px, 1fr));
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: var(--ch-space-2xs);
+}
+.raster-ecke { display: none; }
+.schritt-kopf {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ch-night-soft);
+  border-radius: var(--ch-radius-sm);
+  padding: 2px 0;
+}
+.schritt-kopf.vierer { color: var(--ch-wood-dark); }
+.schritt-kopf.jetzt { background: var(--ch-sun-soft); color: var(--ch-wood-dark); }
+
+.pad-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ch-night-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zelle {
+  height: 30px;
+  border-radius: var(--ch-radius-sm);
+  border: 2px solid rgba(78, 157, 61, 0.25);
+  background: var(--ch-paper);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.08s ease, transform 0.08s ease;
+}
+.zelle.vierer { border-color: rgba(78, 157, 61, 0.55); }
+.zelle.an { background: var(--ch-forest); border-color: var(--ch-forest-dark); }
+.zelle.jetzt:not(.an) { background: var(--ch-sun-soft); }
+.zelle.an.jetzt { background: var(--ch-sun); border-color: var(--ch-sun-dark); }
+.zelle:focus-visible { outline: 2px solid var(--ch-sky); outline-offset: 1px; }
+
+.fuss-spruch { text-align: center; font-size: 1.2rem; color: var(--ch-wood); margin: 0; }
+
+/* ---------- Schmale Bildschirme ---------- */
+@media (max-width: 560px) {
+  .pads { grid-template-columns: repeat(4, 1fr); gap: var(--ch-space-2xs); }
+  .pad { min-height: 74px; }
+  .pad-emoji { font-size: 1.5rem; }
+  .pad-name { font-size: 0.6rem; }
+  .raster { grid-template-columns: 92px repeat(16, 26px); }
+  .pad-label span { display: none; }
+}
+
+/* Weniger Bewegung: Blitz-Effekte aus */
+@media (prefers-reduced-motion: reduce) {
+  .pad, .zelle { transition: none; }
+  .pad.treffer { transform: none; box-shadow: none; }
+  .ch-float { animation: none; }
+}
