@@ -54,7 +54,18 @@
           <button class="hud-btn" id="btn-plan" type="button">✏️ Planung</button>
         </div>
       </div>
-      <p class="tiny">Ziehen = Kamera drehen · Mausrad = Zoom · Weichenhebel anklicken = umstellen 🔀 · ESC = zurück zur Planung</p>
+      <p class="tiny" id="ride-hint">Ziehen = Kamera drehen · Mausrad = Zoom · Weichenhebel anklicken = umstellen 🔀 · Drehrad drehen = Tempo (Doppelklick = Auto) · 📣 Pfeife (Taste P) · ESC = zurück zur Planung</p>
+
+      <!-- Fahrstand: Pfeife + Drehrad (Fahrregler) -->
+      <div id="ride-controls">
+        <button class="hud-btn" id="btn-whistle" type="button" title="Zugpfeife – Taste P">📣 Pfeife</button>
+        <div class="throttle-wrap" title="Drehen = Tempo steuern · Doppelklick = Auto-Fahrer">
+          <div class="throttle" id="throttle">
+            <div class="throttle-knob" id="throttle-knob"></div>
+          </div>
+          <div class="throttle-readout" id="throttle-readout">23 km/h</div>
+        </div>
+      </div>
     </div>
 
     <!-- Start-Overlay -->

@@ -390,4 +390,41 @@ docKey({ key: "Escape", preventDefault: noop });
 frame(0.016);
 assert(G.state.mode === "plan", "Sound-Test: zurück in die Planung");
 
-console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen + Gegen-Weichen (2D + 3D-Reroute), Dampf-Sound (tuff tuff & schuuuu), Kreis/Oval/Ring, Endlos-Kiste, Kameras.");
+/* ---------- Szenario 9: Fahrstand – Zugpfeife & Drehrad (Fahrregler) ---------- */
+els["btn-play"].click();
+frame(0.016);
+assert(G.state.mode === "ride", "3D-Fahrt für den Fahrstand-Test läuft");
+/* Pfeifen-Button (und Taste P) */
+const w0 = G.audio.whistles;
+els["btn-whistle"].click();
+assert(G.audio.whistles === w0 + 1, "Pfeifen-Button betätigt die Zugpfeife");
+docKey({ key: "p", preventDefault: noop });
+assert(G.audio.whistles === w0 + 2, "Taste P pfeift ebenfalls");
+/* Drehrad: manuelles Tempo */
+assert(G.ride.manual === false, "Start im Auto-Fahrer-Modus");
+G.throttle(2.2);
+assert(G.ride.manual === true, "Drehrad stellt auf manuellen Fahrmodus um");
+for (let i = 0; i < 240; i++) frame(1 / 60);
+assert(G.ride.speed > 2.0, "Zug beschleunigt aufs Handtempo (ist " + G.ride.speed.toFixed(2) + " m/s)");
+assert(els["hud-speed"].textContent.indexOf(String(Math.round(G.ride.speed * 22))) >= 0,
+  "km/h-Anzeige im HUD folgt dem Tempo (" + els["hud-speed"].textContent + ")");
+assert(els["throttle-readout"].textContent.indexOf("km/h") >= 0,
+  "Drehrad-Anzeige zeigt Tempo (" + els["throttle-readout"].textContent + ")");
+/* Runter auf 0: Zug rollt aus, Takt pausiert */
+G.throttle(0);
+for (let i = 0; i < 240; i++) frame(1 / 60);
+assert(G.ride.speed < 0.15, "Drehrad auf Stopp: Zug rollt aus (ist " + G.ride.speed.toFixed(2) + " m/s)");
+const cStill = G.audio.chuffs;
+G.audio.ctx.currentTime += 2;
+frame(0.016); frame(0.016);
+assert(G.audio.chuffs === cStill, "Stehender Zug tschufft nicht");
+/* Doppelklick-Logik: Auto-Fahrer übernimmt wieder */
+G.autoThrottle();
+assert(G.ride.manual === false, "Auto-Fahrer ist wieder am Regler");
+for (let i = 0; i < 240; i++) frame(1 / 60);
+assert(G.ride.speed > 0.8 && G.ride.speed <= 1.5, "Tempo kehrt zum Auto-Takt zurück (ist " + G.ride.speed.toFixed(2) + " m/s)");
+docKey({ key: "Escape", preventDefault: noop });
+frame(0.016);
+assert(G.state.mode === "plan", "Fahrstand-Test: zurück in die Planung");
+
+console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen + Gegen-Weichen (2D + 3D-Reroute), Dampf-Sound, Pfeife & Fahrregler, Kreis/Oval/Ring, Endlos-Kiste, Kameras.");

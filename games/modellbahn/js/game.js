@@ -34,6 +34,8 @@ const planCanvas = el("plan"), rideCanvas = el("ride"), snowCanvas = el("snowfx"
 const planScreen = el("plan-screen"), rideScreen = el("ride-screen"), overlayStart = el("overlay-start");
 const btnStart = el("btn-start"), btnPlay = el("btn-play"), btnReset = el("btn-reset");
 const btnCam = el("btn-cam"), btnSound = el("btn-sound"), btnPlan = el("btn-plan");
+const btnWhistle = el("btn-whistle");
+const throttleEl = el("throttle"), throttleKnob = el("throttle-knob"), throttleReadout = el("throttle-readout");
 const hudRound = el("hud-round"), hudSpeed = el("hud-speed"), hudMsg = el("hud-msg");
 const statusBadge = el("plan-status-badge"), statusEl = el("plan-status");
 const paletteList = el("palette-list");
@@ -1107,6 +1109,8 @@ const ride = {
   dist: 0,
   round: 1,
   speed: 1.05,
+  manual: false,          // true = Tempo kommt vom Drehrad statt vom Auto-Fahrer
+  speedManual: 1.05,      // vom Drehrad gewähltes Zieltempo (m/s)
   stopped: false,          // Zug hält (Gleisende erreicht oder Fahrstraße weg)
   cam: "drone",             // 'drone' | 'chase'
   droneAng: 0.9,
@@ -1125,6 +1129,80 @@ function rideSpeed() {
   return Math.min(1.05 + (ride.round - 1) * 0.07, 1.5);
 }
 
+/* Zieltempo: Auto-Fahrer (pro Runde etwas schneller) oder Drehrad */
+function targetSpeed() {
+  return ride.manual ? ride.speedManual : rideSpeed();
+}
+
+/* ---------------- Fahrregler (Drehrad) & Zugpfeife ---------------- */
+
+const SPEED_MAX = 2.5;      // volle Kanne (m/s) ≈ 55 km/h
+const KNOB_RANGE = 135;     // Zeigerwinkel: -135° (Stopp) bis +135° (Vollgas)
+
+function throttleAngleFor(speed) {
+  return -KNOB_RANGE + clamp(speed / SPEED_MAX, 0, 1) * 2 * KNOB_RANGE;
+}
+function speedForThrottleAngle(ang) {
+  return clamp((ang + KNOB_RANGE) / (2 * KNOB_RANGE), 0, 1) * SPEED_MAX;
+}
+
+/* Drehrad per Hook/Drag auf ein Zieltempo stellen (manueller Fahrmodus) */
+function setManualSpeed(v) {
+  ride.manual = true;
+  ride.speedManual = clamp(v, 0, SPEED_MAX);
+}
+
+/* Doppelklick aufs Drehrad: Auto-Fahrer übernimmt wieder */
+function autoThrottle() {
+  ride.manual = false;
+}
+
+/* Zeigerstellung + km/h-Anzeige des Drehrads (jeden Frame aktualisiert) */
+function updateThrottleUI() {
+  const ang = throttleAngleFor(ride.manual ? ride.speedManual : ride.speed);
+  throttleKnob.style.transform = "translate(-50%, -100%) rotate(" + ang + "deg)";
+  throttleReadout.textContent =
+    Math.round(ride.speed * 22) + " km/h" + (ride.manual ? "" : " · Auto");
+}
+
+/* Pfeife manuell betätigen (Button oder Taste P) */
+function whistleManual() {
+  if (audio.ctx && audio.ctx.state === "suspended") audio.ctx.resume();
+  playWhistle(0.85, 0.12);
+}
+
+btnWhistle.addEventListener("click", whistleManual);
+
+/* Drehrad drehen: Zeiger folgt dem Finger, Tempo wird direkt gestellt */
+let throttling = false;
+throttleEl.addEventListener("pointerdown", (e) => {
+  throttling = true;
+  ride.manual = true;
+  throttleEl.classList.add("dragging");
+  throttleEl.setPointerCapture && throttleEl.setPointerCapture(e.pointerId);
+  applyThrottleFromEvent(e);
+});
+throttleEl.addEventListener("pointermove", (e) => {
+  if (!throttling) return;
+  applyThrottleFromEvent(e);
+});
+throttleEl.addEventListener("pointerup", () => {
+  throttling = false;
+  throttleEl.classList.remove("dragging");
+});
+throttleEl.addEventListener("dblclick", () => {
+  autoThrottle();
+  showMsg("🤖 Auto-Fahrer übernimmt wieder das Tempo!", 4);
+});
+
+function applyThrottleFromEvent(e) {
+  const rect = throttleEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  // Winkel um die Radmitte: 0° = oben, rechts = +
+  let ang = Math.atan2(e.clientX - cx, cy - e.clientY) * 180 / Math.PI;
+  setManualSpeed(speedForThrottleAngle(clamp(ang, -KNOB_RANGE, KNOB_RANGE)));
+}
+
 function startRide() {
   if (!state.loop) return false;
   if (!gl) initGL();
@@ -1138,6 +1216,8 @@ function startRide() {
   ride.droneAng = 0.9;
   updateCamBtn();
   hudRound.textContent = "🌀 Runde 1";
+  ride.manual = false;          // frische Fahrt: Auto-Fahrer am Regler
+  ride.speedManual = 1.05;
   hudSpeed.textContent = "🚂 " + Math.round(ride.speed * 22) + " km/h";
   showMsg("Der Advent-Express fährt endlos um den Christbaum! 🎄🚂", 6);
   state.mode = "ride";
@@ -1168,8 +1248,10 @@ function showMsg(text, secs) {
 
 function updateRide(dt) {
   ride.time += dt;
-  // Zieltempo pro Runde weich anfahren – kein Geschwindigkeitssprung
-  ride.speed += (rideSpeed() - ride.speed) * (1 - Math.exp(-dt * 1.6));
+  // Zieltempo weich anfahren – kein Geschwindigkeitssprung.
+  // Auto-Fahrer: pro Runde etwas schneller. Drehrad: folgt flink der Hand.
+  ride.speed += (targetSpeed() - ride.speed) *
+    (1 - Math.exp(-dt * (ride.manual ? 6 : 1.6)));
   if (!ride.stopped) {
     ride.dist += ride.speed * dt;
     // Offene Strecke (Weiche ins Leere gestellt): am Ende einfach stehen bleiben
@@ -1187,7 +1269,6 @@ function updateRide(dt) {
     if (phase < ride.prevPhase && !ride.skipWrap) {
       ride.round++;
       hudRound.textContent = "🌀 Runde " + ride.round;
-      hudSpeed.textContent = "🚂 " + Math.round(ride.speed * 22) + " km/h";
       if (ride.round === 5) { showMsg("Schneemann winkt! 👋 Fünf Runden geschafft!", 5); playWhistle(0.8, 0.11); }
       else if (ride.round === 10) { showMsg("Zehn Runden! Der Christbaum glitzert vor Freude ✨", 5); playWhistle(0.8, 0.11); }
       else if (ride.round === 25) { showMsg("25 Runden – du bist offiziell Lokführer! 🎖️", 5); playWhistle(1.2, 0.12); }
@@ -1233,6 +1314,10 @@ function updateRide(dt) {
   }
 
   if (msgTimer > 0) { msgTimer -= dt; if (msgTimer <= 0) hudMsg.textContent = ""; }
+
+  // HUD & Fahrstand: Tempo-Anzeige + Drehrad-Zeiger jeden Frame aktuell
+  hudSpeed.textContent = "🚂 " + Math.round(ride.speed * 22) + " km/h" + (ride.manual ? " ✋" : "");
+  updateThrottleUI();
 }
 
 function renderRide() {
@@ -1480,6 +1565,7 @@ const audio = {
   ctx: null, master: null, on: true,
   nextEvent: 0, tick: 0,    // Tschuff-Planung (4er-Takt pro Radumdrehung)
   chuffs: 0,               // gezählte Tschuffs (für Tests)
+  whistles: 0,             // gezählte Pfeifen (für Tests)
   rollGain: null,           // Roll-Brummen (Lautstärke folgt dem Tempo)
 };
 
@@ -1612,6 +1698,7 @@ function playDeparture() {
 /* Pfeife jetzt (z. B. bei Runden-Jubiläen) */
 function playWhistle(dur, vol) {
   if (!audio.ctx || !audio.on) return;
+  audio.whistles++;
   whistle(audio.ctx.currentTime + 0.02, dur, vol);
 }
 
@@ -1626,14 +1713,15 @@ function audioUpdate() {
   const now = audio.ctx.currentTime;
   // Roll-Brummen ans Tempo koppeln – stehender Zug ist leise
   if (audio.rollGain) {
-    const target = ride.stopped ? 0 : 0.035 + 0.045 * (ride.speed / 1.5);
+    const moving = !ride.stopped && ride.speed > 0.05;
+    const target = !moving ? 0 : 0.035 + 0.045 * (ride.speed / 1.5);
     audio.rollGain.gain.setTargetAtTime(target, now, 0.25);
   }
   const iv = chuffInterval();
   if (audio.nextEvent < now) audio.nextEvent = now + 0.02;
   while (audio.nextEvent < now + 0.15) {
     const t = audio.nextEvent;
-    if (!ride.stopped) {
+    if (!ride.stopped && ride.speed > 0.05) {
       // 4er-Takt pro Radumdrehung, 1. Beat betont: tuff-tuff-tuff-tuff
       const beat = audio.tick % 4;
       chuff(t, beat === 0 ? 1 : beat === 2 ? 0.85 : 0.7);
@@ -1693,6 +1781,7 @@ rideCanvas.addEventListener("wheel", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.mode === "ride") stopRide();
   if (e.key === "c" || e.key === "C") { ride.cam = ride.cam === "drone" ? "chase" : "drone"; updateCamBtn(); }
+  if ((e.key === "p" || e.key === "P") && state.mode === "ride") whistleManual();   // Zugpfeife
 });
 
 /* ---------------- Buttons: Play / Reset / Start ---------------- */
@@ -1822,4 +1911,6 @@ window.__modellbahn = {
   ride,
   audio,                              // Sound-Zustand (Tests)
   chuffInterval,                      // Takt im Fahrtempo (Tests)
+  throttle: setManualSpeed,           // Drehrad: Zieltempo stellen (Tests)
+  autoThrottle,                       // Drehrad: zurück zum Auto-Fahrer (Tests)
 };

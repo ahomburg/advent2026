@@ -38,6 +38,11 @@ kein Server nötig.
   einmal herum, dreht er weiter seine Runden; endet sie (z. B. Abzweig in ein
   Stumpfgleis), **rollt er bis zur Endkante nach und bleibt einfach stehen** –
   bis die Weiche zurückgestellt wird und die Fahrt automatisch weitergeht.
+- **Fahrstand (unten Mitte):** Der **📣 Pfeifen-Button** (oder Taste `P`)
+  betätigt die Zugpfeife. Das **Drehrad** ist der Fahrregler: Drehen stellt
+  das Tempo von 0 bis ca. 55 km/h selbst ein – der Zeiger folgt dabei der
+  Hand, und die km/h-Anzeige läuft mit. **Doppelklick aufs Drehrad** gibt
+  das Tempo zurück an den Auto-Fahrer (der pro Runde etwas schneller wird).
 - **Zwei Kameras** (Button oder Taste `C`): Drohne (Auto-Orbit, Ziehen drehen,
   Mausrad zoomen) und Zug-Kamera (Verfolgungsfahrt).
 - `ESC` oder ✏️ = zurück zur Planung; die Anlage kann jederzeit umgebaut werden.

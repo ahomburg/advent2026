@@ -229,6 +229,68 @@ html, body { margin: 0; padding: 0; height: 100%; }
 }
 .hud-btn:hover { background: rgba(40, 70, 110, 0.8); }
 
+/* ---------- Fahrstand: Pfeife + Drehrad (Fahrregler) ---------- */
+
+#ride-controls {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 6;
+  pointer-events: auto;
+}
+
+#btn-whistle { font-weight: 600; }
+
+.throttle-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.throttle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a4f6b, #16222f 72%);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  user-select: none;
+}
+.throttle:active { cursor: grabbing; }
+.throttle.dragging { border-color: #ffb84d; }
+
+.throttle-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 24px;
+  background: #ffb84d;
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) rotate(-45deg);
+  box-shadow: 0 0 7px rgba(255, 184, 77, 0.85);
+  pointer-events: none;
+}
+
+.throttle-readout {
+  font-size: 0.72rem;
+  color: #dce8f5;
+  background: rgba(10, 20, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
 #ride-hint {
   position: absolute;
   bottom: 8px;
