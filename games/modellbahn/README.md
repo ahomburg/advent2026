@@ -9,9 +9,12 @@ kein Server nötig.
 ### Phase 1 – Planung (Vogelperspektive, Canvas 2D)
 
 - Links steht die **Schienenkiste**: **4 Kurven** (in jede Richtung: NO, SO, SW, NW),
-  **Gerade** (waagerecht ↔ und senkrecht ↕) und **4 Weichen** (Abzweig in jede Richtung).
+  **Gerade** (waagerecht ↔ und senkrecht ↕) und **8 Weichen** – je Abzweigrichtung
+  (↑ → ↓ ←) eine normale Weiche und eine **Gegen-Weiche** (↖ ↗ ↘ ↙) mit gleichem
+  Abzweig, aber Bogen in der anderen Zell-Ecke – für die **andere Fahrtrichtung**.
   Jede Schiene ist **genau ein Feld groß**, das Material ist **endlos**.
-- Form per Klick auf die Kiste oder Tasten **1–0** wählen, dann aufs Brett klicken.
+- Form per Klick auf die Kiste oder Tasten **1–0** (Kurven, Gerade, Weichen)
+  bzw. **Q–R** (Gegen-Weichen) wählen, dann aufs Brett klicken.
   Erneuter Klick auf eine Schiene **dreht** 🔁 sie, Klick auf eine **Weiche wechselt
   ihre Stellung** (grünes Lämpchen = geradeaus, oranges = Abzweig), Rechtsklick
   **entfernt** sie.

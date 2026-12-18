@@ -182,8 +182,10 @@ assert(G.toggle(3, 1), "Weiche in 2D umstellen");
 assert(G.switchPos(3, 1) === "branch", "Weiche steht auf Abzweig");
 assert(!G.loopClosed(), "Abzweig ins Stumpfgleis: Runde offen");
 assert(els["btn-play"].disabled, "Play gesperrt bei offener Runde");
+assert(G.route(3, 1, 3) === null, "Normale Weiche: aus Westen befahrbar nur geradeaus (Abzweig sperrt)");
 assert(G.toggle(3, 1), "Weiche zurückstellen");
 assert(G.loopClosed(), "Runde wieder geschlossen");
+assert(G.route(3, 1, 3).seq[0].exit === 1, "Normale Weiche geradeaus: von West nach Ost");
 
 /* ---------- Szenario 5: 3D – Weiche aufs Stumpfgleis: Zug fährt nach und hält ---------- */
 /* Zweite Weiche in die Unterkante: Gerade O–W, Abzweig nach Süd (ins Leere) */
@@ -271,4 +273,68 @@ assert(P.sel.t === "C" && P.sel.r === 2, "Taste 3 wählt Kurve SW");
 docKey({ key: "1", preventDefault: noop });
 assert(P.sel.t === "C" && P.sel.r === 0, "Taste 1 wählt Kurve NO");
 
-console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen (2D + 3D-Reroute), Kreis/Oval/Ring, Endlos-Kiste, Kameras.");
+/* ---------- Szenario 7: Gegen-Weichen – Abzweig in die andere Fahrtrichtung ---------- */
+G.reset();
+/* Oval wie Szenario 4, aber oben eine GEGEN-Weiche: gleiche Gerade ↔, gleicher
+   Abzweig nach Nord – der Bogen liegt aber in der Nordwest- statt Nordost-Ecke,
+   damit der Abzweig aus Westen (Fahrtrichtung Ost) befahrbar ist. */
+G.place(1, 1, C(1)); G.place(4, 1, C(2)); G.place(4, 4, C(3)); G.place(1, 4, C(0));
+G.place(2, 1, S(1)); G.place(2, 4, S(1)); G.place(3, 4, S(1));
+G.place(1, 2, S(0)); G.place(1, 3, S(0)); G.place(4, 2, S(0)); G.place(4, 3, S(0));
+G.place(3, 1, { t: "W", r: 0, flip: true });   // Gegen-Weiche ↖ auf der Oval-Oberkante
+G.place(3, 0, C(1));                          // Stumpfgleis nach Norden
+assert(G.switchPos(3, 1) === "straight", "Gegen-Weiche startet auf geradeaus");
+if (!G.loopClosed())
+  throw new Error("Oval durch Gegen-Weiche (geradeaus) wird nicht als geschlossen erkannt");
+console.log("ok – Oval durch Gegen-Weiche geschlossen (geradeaus identisch zur normalen Weiche)");
+
+assert(G.toggle(3, 1), "Gegen-Weiche auf Abzweig stellen");
+assert(!G.loopClosed(), "Gegen-Weiche aufs Stumpfgleis: Runde offen");
+const gRoute = G.route(3, 1, 3);   // von Westen in die Gegen-Weiche
+assert(gRoute && gRoute.seq.length === 2, "Gegen-Weiche aus Westen befahrbar: Abzweig + Stumpfgleis");
+assert(gRoute.seq[0].exit === 0, "Abzweig führt nach Nord");
+assert(gRoute.seq[1].rail.x === 3 && gRoute.seq[1].rail.y === 0 && gRoute.seq[1].exit === 1,
+  "Route läuft ins Stumpfgleis und endet nach Ost");
+const arcMid = gRoute.pts.some(p => Math.hypot(p.gx - 3.3536, p.gy - 1.3536) < 0.03);
+assert(arcMid, "Abzweig-Bogen liegt in der Nordwest-Ecke (gespiegelte Geometrie)");
+assert(!gRoute.pts.some(p => Math.abs(p.gy - 1.5) < 1e-6 && p.gx > 3 && p.gx < 4),
+  "Auf Abzweig führt keine Gerade durch die Zelle – nur der Spiegelbogen");
+assert(G.toggle(3, 1), "Gegen-Weiche zurück auf geradeaus");
+assert(G.loopClosed(), "Zurück auf geradeaus: Runde wieder geschlossen");
+assert(G.route(3, 1, 3).seq[0].exit === 1, "Gegen-Weiche geradeaus: von West nach Ost");
+
+/* 3D: Gegen-Weiche umstellen – der Zug (aus Ost kommend) hält VOR der Weiche,
+   denn der Abzweig ist nur noch aus West befahrbar; zurückgestellt fährt er weiter. */
+els["btn-play"].click();
+frame(0.016);
+assert(G.state.mode === "ride", "3D-Fahrt mit Gegen-Weiche läuft");
+assert(G.toggle3d(3, 1) === true, "Gegen-Weiche in 3D auf Abzweig umgestellt");
+assert(G.switchPos(3, 1) === "branch", "Gegen-Weiche bleibt auf Abzweig gestellt");
+assert(G.ride.loop.closed === false, "Runde aufgebrochen – offene Strecke bis vor die Weiche");
+G.ride.dist = G.ride.loop.total - 0.02;
+frame(1 / 60); frame(1 / 60);
+assert(G.stopped() === true, "Aus Ost kommend hält der Zug vor der Weiche – Abzweig nur aus West befahrbar");
+const pW = G.posAt();
+assert(G.toggle3d(3, 1) === true, "Gegen-Weiche zurück auf geradeaus");
+assert(G.stopped() === false, "Weiche wieder geradeaus: Zug nimmt die Fahrt wieder auf");
+for (let i = 0; i < 2000; i++) frame(1 / 60);
+const pG2 = G.posAt();
+assert(Math.hypot(pG2.x - pW.x, pG2.z - pW.z) > 1, "Zug rollt nach der Rückstellung wieder los");
+assert(G.round() >= 2, "Zug dreht wieder volle Runden (Runde " + G.round() + ")");
+els["btn-plan"].click();
+frame(0.016);
+assert(G.state.mode === "plan", "Zurück in die Planung");
+
+/* Kisten-Auswahl: Gegen-Weichen per Tasten Q–R */
+docKey({ key: "q", preventDefault: noop });
+assert(P.sel.t === "W" && P.sel.r === 0 && P.sel.flip === true, "Taste Q wählt Gegen-Weiche ↖");
+docKey({ key: "W", preventDefault: noop });
+assert(P.sel.t === "W" && P.sel.r === 1 && P.sel.flip === true, "Taste W wählt Gegen-Weiche ↗");
+docKey({ key: "e", preventDefault: noop });
+assert(P.sel.t === "W" && P.sel.r === 2 && P.sel.flip === true, "Taste E wählt Gegen-Weiche ↘");
+docKey({ key: "r", preventDefault: noop });
+assert(P.sel.t === "W" && P.sel.r === 3 && P.sel.flip === true, "Taste R wählt Gegen-Weiche ↙");
+docKey({ key: "0", preventDefault: noop });
+assert(P.sel.t === "W" && P.sel.r === 3 && !P.sel.flip, "Taste 0 wählt weiterhin die normale Weiche ←");
+
+console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen + Gegen-Weichen (2D + 3D-Reroute), Kreis/Oval/Ring, Endlos-Kiste, Kameras.");

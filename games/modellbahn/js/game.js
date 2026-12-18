@@ -55,8 +55,10 @@ const DIRS = [
 ];
 const OPP = [2, 3, 0, 1]; // N<->S, E<->W
 
-/* Schienenkiste: 4 Kurven (je Richtung), Gerade (↔/↕) und 4 Weichen
-   (Abzweig je Richtung). Jede Schiene ist genau ein Feld groß – endlos entnehmbar. */
+/* Schienenkiste: 4 Kurven (je Richtung), Gerade (↔/↕), 4 Weichen (Abzweig je
+   Richtung) und 4 Gegen-Weichen (gleicher Abzweig, aber der Bogen liegt in der
+   anderen Zell-Ecke – für die andere Fahrtrichtung). Jede Schiene ist genau ein
+   Feld groß – endlos entnehmbar. */
 const PALETTE = [
   { t: "C", r: 0, name: "Kurve NO", key: "1" },  // verbindet Nord+Ost
   { t: "C", r: 1, name: "Kurve SO", key: "2" },  // verbindet Ost+Süd
@@ -68,6 +70,10 @@ const PALETTE = [
   { t: "W", r: 1, name: "Weiche →", key: "8" },  // Gerade N–S, Abzweig nach Ost
   { t: "W", r: 2, name: "Weiche ↓", key: "9" },  // Gerade O–W, Abzweig nach Süd
   { t: "W", r: 3, name: "Weiche ←", key: "0" },  // Gerade S–N, Abzweig nach West
+  { t: "W", r: 0, name: "Weiche ↖", key: "Q", flip: true },  // Gegen-Weiche zu ↑: Gerade W–O, Abzweig nach Nord (Bogen in der NW-Ecke)
+  { t: "W", r: 1, name: "Weiche ↗", key: "W", flip: true },  // Gegen-Weiche zu →: Gerade N–S, Abzweig nach Ost (Bogen in der NO-Ecke)
+  { t: "W", r: 2, name: "Weiche ↘", key: "E", flip: true },  // Gegen-Weiche zu ↓: Gerade O–W, Abzweig nach Süd (Bogen in der SO-Ecke)
+  { t: "W", r: 3, name: "Weiche ↙", key: "R", flip: true },  // Gegen-Weiche zu ←: Gerade S–N, Abzweig nach West (Bogen in der SW-Ecke)
 ];
 
 const state = {
@@ -84,10 +90,15 @@ const key = (x, y) => x + "," + y;
 /* Verbindungen einer Schiene (Kantennummern, physisch – für Anzeige/Kopplung).
    Kurve:   Rotation r verbindet Kanten r und (r+1)%4           (immer 90°, ein Feld)
    Gerade:  r=0 verbindet N+S, r=1 verbindet E+W                (ein Feld)
-   Weiche:  Kanten r (Abzweig), (r+1)%4 (Wurzel), (r+3)%4 (geradeaus) */
+   Weiche:  Kanten r (Abzweig), Wurzel, geradeaus.
+            Normal:    Wurzel (r+1)%4, geradeaus (r+3)%4  → Bogen um Ecke r
+            flip=true: Wurzel (r+3)%4, geradeaus (r+1)%4  → Bogen um Ecke (r+3)%4
+            (gleicher Abzweig, aber für die andere Fahrtrichtung durch die Gerade) */
 function connsOf(rail) {
   if (rail.t === "S") return rail.r === 0 ? [0, 2] : [1, 3];
-  if (rail.t === "W") return [rail.r, (rail.r + 1) % 4, (rail.r + 3) % 4];
+  if (rail.t === "W") return rail.flip
+    ? [rail.r, (rail.r + 3) % 4, (rail.r + 1) % 4]
+    : [rail.r, (rail.r + 1) % 4, (rail.r + 3) % 4];
   return [rail.r, (rail.r + 1) % 4];
 }
 
@@ -95,9 +106,9 @@ function connsOf(rail) {
    'branch' = Abzweig (r + Wurzel), 'straight' = geradeaus (Wurzel + gegenüber) */
 function activeConns(rail) {
   if (rail.t !== "W") return connsOf(rail);
-  return rail.pos === "branch"
-    ? [rail.r, (rail.r + 1) % 4]
-    : [(rail.r + 1) % 4, (rail.r + 3) % 4];
+  const root = rail.flip ? (rail.r + 3) % 4 : (rail.r + 1) % 4;
+  const through = rail.flip ? (rail.r + 1) % 4 : (rail.r + 3) % 4;
+  return rail.pos === "branch" ? [rail.r, root] : [root, through];
 }
 
 function rotCount(t) { return t === "S" ? 2 : 4; }
@@ -123,6 +134,13 @@ function cornerOf(x, y, r) {
   }
 }
 
+/* Ecke, um die der (ggf. gespiegelte) Abzweig-Bogen einer Schiene läuft:
+   Kurve und normale Weiche um Ecke r, Gegen-Weiche (flip) um Ecke (r+3)%4. */
+function arcCorner(rail) {
+  return cornerOf(rail.x, rail.y,
+    (rail.t === "W" && rail.flip) ? (rail.r + 3) % 4 : rail.r);
+}
+
 /* ---------------- Schienen-Logik ---------------- */
 
 function railAt(x, y) { return state.rails.get(key(x, y)); }
@@ -134,7 +152,10 @@ function placeRail(x, y, piece) {
   if (railAt(x, y)) return false;
   const p = piece || state.sel;
   const rec = { x, y, t: p.t, r: p.r };
-  if (p.t === "W") rec.pos = "straight";   // Weichen starten auf „geradeaus"
+  if (p.t === "W") {
+    rec.pos = "straight";        // Weichen starten auf geradeaus
+    if (p.flip) rec.flip = true; // Gegen-Weiche: Abzweig in der anderen Fahrtrichtung
+  }
   state.rails.set(key(x, y), rec);
   planChanged();
   return true;
@@ -233,7 +254,7 @@ function buildPath(seq, startEntry, closed, center) {
     }
     // Bogen: 90° um die gemeinsame Ecke (genau ein Feld) – Kurve oder Weichen-Abzweig
     const mIn = edgeMid(rail.x, rail.y, entry);
-    const C = cornerOf(rail.x, rail.y, rail.r);
+    const C = arcCorner(rail);
     const aIn = Math.atan2(mIn.gy - C.gy, mIn.gx - C.gx);
     const aOut = Math.atan2(mOut.gy - C.gy, mOut.gx - C.gx);
     let delta = aOut - aIn;
@@ -400,7 +421,7 @@ function renderRail(ctx, rail, cell, ox, oy, alpha, pulse) {
       const len = Math.hypot(dx, dy) || 1;
       ux = dx / len; uy = dy / len;
     } else {
-      const C = cornerOf(rail.x, rail.y, rail.r);
+      const C = arcCorner(rail);
       const cx = px(C.gx), cy = py(C.gy);
       const R = 0.5 * cell;
       const aA = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
@@ -457,7 +478,7 @@ function renderRail(ctx, rail, cell, ox, oy, alpha, pulse) {
 
   // Weichen-Stellungslämpchen am Abzweig (grün = geradeaus, orange = Abzweig)
   if (rail.t === "W") {
-    const C = cornerOf(rail.x, rail.y, rail.r);
+    const C = arcCorner(rail);
     const lgx = rail.x + 0.5 + (C.gx - rail.x - 0.5) * 0.45;
     const lgy = rail.y + 0.5 + (C.gy - rail.y - 0.5) * 0.45;
     ctx.globalAlpha = alpha;
@@ -536,7 +557,7 @@ function drawPlan(dt) {
 
   // Geister-Vorschau der ausgewählten Schiene
   if (state.hover && !railAt(state.hover.x, state.hover.y)) {
-    renderRail(pctx, { x: state.hover.x, y: state.hover.y, t: state.sel.t, r: state.sel.r },
+    renderRail(pctx, { x: state.hover.x, y: state.hover.y, t: state.sel.t, r: state.sel.r, flip: state.sel.flip },
       cellPx, gx2px(state.hover.x), gy2px(state.hover.y), 0.32, false);
   }
 
@@ -899,7 +920,7 @@ function buildWorld(loop) {
       const mA = edgeMid(rail.x, rail.y, cA), mB = edgeMid(rail.x, rail.y, cB);
       const ptsG = [{ gx: mA.gx, gy: mA.gy }];
       if (arcGeom) {
-        const C = cornerOf(rail.x, rail.y, rail.r);
+        const C = arcCorner(rail);
         const aIn = Math.atan2(mA.gy - C.gy, mA.gx - C.gx);
         const aOut = Math.atan2(mB.gy - C.gy, mB.gx - C.gx);
         let d = aOut - aIn;
@@ -1252,7 +1273,7 @@ function renderRide() {
 /* Position des Weichenhebels (Weltkoordinaten, in Richtung Abzweig versetzt) */
 function leverWorldPos(rail) {
   const loop = ride.loop || state.loop;
-  const C = cornerOf(rail.x, rail.y, rail.r);
+  const C = arcCorner(rail);
   const lgx = rail.x + 0.5 + (C.gx - rail.x - 0.5) * 0.55;
   const lgy = rail.y + 0.5 + (C.gy - rail.y - 0.5) * 0.55;
   return toWorld(loop, lgx, lgy);
@@ -1576,7 +1597,8 @@ function buildPalette() {
     const btn = document.createElement("button");
     btn.className = "palette-btn" + (idx === 0 ? " palette-btn-active" : "");
     btn.type = "button";
-    btn.title = p.name + " – Taste " + p.key;
+    btn.title = p.name + " – Taste " + p.key +
+      (p.flip ? " (Gegen-Weiche: gleicher Abzweig, aber für die andere Fahrtrichtung)" : "");
 
     const cv = document.createElement("canvas");
     cv.width = Math.round(size * dpr);
@@ -1589,7 +1611,7 @@ function buildPalette() {
     c.strokeStyle = "rgba(110,140,175,0.25)";
     c.lineWidth = 1;
     c.strokeRect(0.5, 0.5, size - 1, size - 1);
-    renderRail(c, { x: 0, y: 0, t: p.t, r: p.r }, size, 0, 0, 1, false);
+    renderRail(c, { x: 0, y: 0, t: p.t, r: p.r, flip: p.flip }, size, 0, 0, 1, false);
 
     const label = document.createElement("span");
     label.className = "palette-label";
@@ -1614,11 +1636,12 @@ function updatePaletteUI() {
 
 btnReset.addEventListener("click", () => { if (state.mode === "plan") resetPlan(); });
 
-/* Schienenauswahl per Tasten 1–0 */
+/* Schienenauswahl per Tasten 1–0 (Kurven/Gerade/Weichen) und Q–R (Gegen-Weichen) */
 document.addEventListener("keydown", (e) => {
   if (state.mode !== "plan") return;
-  const idx = e.key === "0" ? 9 : Number(e.key) - 1;
-  if (idx >= 0 && idx < PALETTE.length) selectPalette(idx);
+  const k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  const idx = PALETTE.findIndex(p => p.key === k);
+  if (idx >= 0) selectPalette(idx);
 });
 
 btnStart.addEventListener("click", () => {
@@ -1669,6 +1692,13 @@ window.__modellbahn = {
   switchPos: (x, y) => {
     const rail = railAt(x, y);
     return rail && rail.t === "W" ? rail.pos : null;
+  },
+  /* Route ab einer Schiene verfolgen (für Tests): Pfad inkl. Geometrie */
+  route: (x, y, entry) => {
+    const rail = railAt(x, y);
+    if (!rail || !activeConns(rail).includes(entry)) return null;
+    const w = walkRoute(rail, entry);
+    return buildPath(w.seq, w.startEntry, w.closed);
   },
   stopped: () => ride.stopped,
   reset: resetPlan,
