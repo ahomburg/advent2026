@@ -27,6 +27,27 @@ const ctx2dMock = new Proxy({}, {
   set() { return true; },
 });
 
+/* AudioContext-Mock: alle WebAudio-Parameter als no-ops – damit läuft der
+   komplette Dampf-Sound-Pfad (Tschuffs, schuuuu, Pfeife, Roll-Brummen) im Test. */
+const audioParam = () => ({
+  value: 0,
+  setValueAtTime() {}, linearRampToValueAtTime() {},
+  exponentialRampToValueAtTime() {}, setTargetAtTime() {},
+});
+const audioNode = () => {
+  const n = { connect() { return n; }, start() {}, stop() {}, loop: false, buffer: null, type: "" };
+  return n;
+};
+class MockAudioContext {
+  constructor() { this.currentTime = 0; this.state = "running"; this.sampleRate = 44100; this.destination = { connect() {} }; }
+  resume() {}
+  createGain() { return Object.assign(audioNode(), { gain: audioParam() }); }
+  createOscillator() { return Object.assign(audioNode(), { frequency: audioParam() }); }
+  createBiquadFilter() { return Object.assign(audioNode(), { frequency: audioParam(), Q: audioParam() }); }
+  createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len) }; }
+  createBufferSource() { return audioNode(); }
+}
+
 const listeners = { window: {}, document: {} };
 
 function makeEl(id) {
@@ -84,10 +105,11 @@ let rafCb = null;
 global.window = {
   addEventListener: (e, f) => { listeners.window[e] = f; },
   devicePixelRatio: 1,
-  AudioContext: undefined,
+  AudioContext: MockAudioContext,
   webkitAudioContext: undefined,
   requestAnimationFrame: cb => { rafCb = cb; return 1; },
 };
+global.AudioContext = MockAudioContext;   // für das typeof-Check in game.js
 global.document = documentMock;
 global.requestAnimationFrame = cb => { rafCb = cb; return 1; };
 
@@ -337,4 +359,35 @@ assert(P.sel.t === "W" && P.sel.r === 3 && P.sel.flip === true, "Taste R wählt 
 docKey({ key: "0", preventDefault: noop });
 assert(P.sel.t === "W" && P.sel.r === 3 && !P.sel.flip, "Taste 0 wählt weiterhin die normale Weiche ←");
 
-console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen + Gegen-Weichen (2D + 3D-Reroute), Kreis/Oval/Ring, Endlos-Kiste, Kameras.");
+/* ---------- Szenario 8: Dampf-Sound – tuff tuff & schuuuu (AudioContext-Mock) ---------- */
+els["btn-play"].click();
+frame(0.016);
+assert(G.state.mode === "ride", "3D-Fahrt für den Sound-Test läuft");
+assert(G.audio.ctx && G.audio.on, "Audio-Kontext läuft, Ton an");
+const ivS = G.chuffInterval();
+assert(ivS > 0.2 && ivS < 0.62,
+  "Tschuff-Takt folgt dem Fahrtempo (" + ivS.toFixed(2) + " s bei Tempo " + G.ride.speed.toFixed(2) + ")");
+/* „Audio-Uhr“ vergehen lassen – Tschuffs müssen laufend geplant werden */
+const c0 = G.audio.chuffs;
+G.audio.ctx.currentTime += 3;
+frame(0.016); frame(0.016);
+assert(G.audio.chuffs > c0, "Tschuffs laufen im Takt (tuff tuff): " + (G.audio.chuffs - c0) + " neue geplant");
+/* Halt: Takt pausiert, der Brems-Dampfstoß (schuuuu) darf nicht werfen */
+G.ride.stopped = true;
+const cS = G.audio.chuffs;
+G.audio.ctx.currentTime += 3;
+frame(0.016); frame(0.016);
+assert(G.audio.chuffs === cS, "Halt = Takt pausiert, keine Tschuffs mehr");
+G.ride.stopped = false;
+/* Ton stumm schalten und wieder an */
+els["btn-sound"].click();
+assert(G.audio.on === false && els["btn-sound"].textContent === "🔇 Stumm", "Ton aus (Stumm)");
+G.audio.ctx.currentTime += 2;
+frame(0.016);
+els["btn-sound"].click();
+assert(G.audio.on === true && els["btn-sound"].textContent === "🔊 Ton", "Ton wieder an");
+docKey({ key: "Escape", preventDefault: noop });
+frame(0.016);
+assert(G.state.mode === "plan", "Sound-Test: zurück in die Planung");
+
+console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen + Gegen-Weichen (2D + 3D-Reroute), Dampf-Sound (tuff tuff & schuuuu), Kreis/Oval/Ring, Endlos-Kiste, Kameras.");

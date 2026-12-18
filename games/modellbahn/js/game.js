@@ -1145,6 +1145,7 @@ function startRide() {
   rideScreen.classList.remove("hidden");
   resizeRide();
   audioStart();
+  playDeparture();   // „tü – tüüüü!“
   return true;
 }
 
@@ -1175,6 +1176,7 @@ function updateRide(dt) {
     if (!ride.loop.closed && ride.dist >= ride.loop.total) {
       ride.dist = ride.loop.total;
       ride.stopped = true;
+      playSchuu(1.5, 0.14);   // Brems-Dampfstoß: „schuuuu …“
       showMsg("🛑 Hier endet das Gleis – der Zug bleibt stehen. Weiche zurückstellen, dann fährt er weiter! 🔀", 6);
     }
   }
@@ -1186,9 +1188,9 @@ function updateRide(dt) {
       ride.round++;
       hudRound.textContent = "🌀 Runde " + ride.round;
       hudSpeed.textContent = "🚂 " + Math.round(ride.speed * 22) + " km/h";
-      if (ride.round === 5) showMsg("Schneemann winkt! 👋 Fünf Runden geschafft!", 5);
-      else if (ride.round === 10) showMsg("Zehn Runden! Der Christbaum glitzert vor Freude ✨", 5);
-      else if (ride.round === 25) showMsg("25 Runden – du bist offiziell Lokführer! 🎖️", 5);
+      if (ride.round === 5) { showMsg("Schneemann winkt! 👋 Fünf Runden geschafft!", 5); playWhistle(0.8, 0.11); }
+      else if (ride.round === 10) { showMsg("Zehn Runden! Der Christbaum glitzert vor Freude ✨", 5); playWhistle(0.8, 0.11); }
+      else if (ride.round === 25) { showMsg("25 Runden – du bist offiziell Lokführer! 🎖️", 5); playWhistle(1.2, 0.12); }
     }
     ride.skipWrap = false;
     ride.prevPhase = phase;
@@ -1197,7 +1199,7 @@ function updateRide(dt) {
   // Rauch aus dem Schornstein
   ride.puffTimer -= dt;
   if (ride.puffTimer <= 0) {
-    ride.puffTimer = 0.42;
+    ride.puffTimer = chuffInterval();   // Rauch im Takt der Tschuffs
     const p = posAt(ride.loop, ride.dist);
     // Schornstein liegt lokal bei (0.3, 0.96) → in Weltkoordinaten drehen
     const ca = Math.cos(p.yaw), sa = Math.sin(p.yaw);
@@ -1468,8 +1470,18 @@ function drawSnow(dt) {
 let snowOff = false;
 
 /* ---------------- Sound (WebAudio, klein & synthetisch) ---------------- */
+/* Dampflok-Sound statt Glocken-Gedudel: rhythmische „tuff tuff“-Tschuffs
+   im Tempo des Zuges (4 pro Radumdrehung), dazu alle paar Takte ein langer
+   Dampfstoß „schuuuu“, ein leises Roll-Brummen während der Fahrt, eine
+   weiche Zugpfeife bei Abfahrt & Runden-Jubiläen und ein Dampfstoß
+   beim Bremsen am Gleisende. Alles live gerechnet – keine Dateien. */
 
-const audio = { ctx: null, master: null, on: true, nextEvent: 0, tick: 0 };
+const audio = {
+  ctx: null, master: null, on: true,
+  nextEvent: 0, tick: 0,    // Tschuff-Planung (4er-Takt pro Radumdrehung)
+  chuffs: 0,               // gezählte Tschuffs (für Tests)
+  rollGain: null,           // Roll-Brummen (Lautstärke folgt dem Tempo)
+};
 
 function audioInit() {
   if (audio.ctx || typeof AudioContext === "undefined" && typeof webkitAudioContext === "undefined") return;
@@ -1479,6 +1491,25 @@ function audioInit() {
   audio.master = audio.ctx.createGain();
   audio.master.gain.value = 0.35;
   audio.master.connect(audio.ctx.destination);
+
+  // Roll-Brummen: leises tiefes Dauerrauschen (Räder auf Schienen),
+  // läuft lautlos mit – die Lautstärke steuert audioUpdate() ans Tempo
+  const len = Math.floor(audio.ctx.sampleRate * 1.5);
+  const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    last = clamp(last + (Math.random() * 2 - 1) * 0.03, -1, 1);
+    d[i] = last * 0.9;
+  }
+  const src = audio.ctx.createBufferSource();
+  src.buffer = buf; src.loop = true;
+  const f = audio.ctx.createBiquadFilter();
+  f.type = "lowpass"; f.frequency.value = 160;
+  audio.rollGain = audio.ctx.createGain();
+  audio.rollGain.gain.value = 0;
+  src.connect(f); f.connect(audio.rollGain); audio.rollGain.connect(audio.master);
+  src.start(0);
 }
 
 function audioStart() {
@@ -1489,50 +1520,130 @@ function audioStart() {
   btnSound.textContent = "🔊 Ton";
 }
 
-function audioStop() { audio.on = false; }
-
-function bell(t, freq, vol) {
-  const c = audio.ctx;
-  const o = c.createOscillator(), g = c.createGain();
-  o.type = "triangle";
-  o.frequency.value = freq;
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
-  o.connect(g); g.connect(audio.master);
-  o.start(t); o.stop(t + 0.45);
+function audioStop() {
+  audio.on = false;
+  if (audio.rollGain) audio.rollGain.gain.value = 0;
 }
 
-function chuff(t) {
+/* Tschuff-Takt: 4 pro Radumdrehung – schneller Zug = schneller Takt */
+function chuffInterval() {
+  return clamp(0.46 * (1.05 / Math.max(0.25, ride.speed)), 0.2, 0.62);
+}
+
+/* Ein „tuff“: dumpfer Tiefton-Impuls plus hauchiger Dampfstoß */
+function chuff(t, vol) {
   const c = audio.ctx;
-  const dur = 0.14;
+  const dur = 0.16;
+  // Tiefton (Kolben-Dumpf)
+  const o = c.createOscillator();
+  o.type = "sine";
+  o.frequency.setValueAtTime(115, t);
+  o.frequency.exponentialRampToValueAtTime(52, t + dur);
+  const og = c.createGain();
+  og.gain.setValueAtTime(0.4 * vol, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(og); og.connect(audio.master);
+  o.start(t); o.stop(t + dur + 0.02);
+  // Dampf-Hauch
   const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
   const d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  const src = c.createBufferSource();
-  src.buffer = buf;
+  const src = c.createBufferSource(); src.buffer = buf;
   const f = c.createBiquadFilter();
-  f.type = "lowpass"; f.frequency.value = 420;
+  f.type = "bandpass"; f.frequency.value = 320 + Math.random() * 160; f.Q.value = 0.9;
   const g = c.createGain();
-  g.gain.setValueAtTime(0.5, t);
+  g.gain.setValueAtTime(0.24 * vol, t);
   g.gain.exponentialRampToValueAtTime(0.01, t + dur);
   src.connect(f); f.connect(g); g.connect(audio.master);
   src.start(t);
 }
 
+/* Langer Dampfstoß „schuuuu“: weicher Druckaufbau, steigend, langer Ausklang */
+function schuu(t, dur, vol) {
+  const c = audio.ctx;
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) {
+    const x = i / d.length;
+    d[i] = (Math.random() * 2 - 1) * Math.min(1, x * 18) * Math.pow(1 - x, 1.3);
+  }
+  const src = c.createBufferSource(); src.buffer = buf;
+  const f = c.createBiquadFilter();
+  f.type = "bandpass"; f.Q.value = 1.0;
+  f.frequency.setValueAtTime(850, t);
+  f.frequency.linearRampToValueAtTime(2400, t + dur);   // steigt: „schuuuUUU“
+  const g = c.createGain();
+  g.gain.value = vol;
+  src.connect(f); f.connect(g); g.connect(audio.master);
+  src.start(t);
+}
+
+/* Weiche Zugpfeife „tüüüü“: Zwei-Chord-Ton mit Vibrato */
+function whistle(t, dur, vol) {
+  const c = audio.ctx;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.06);
+  g.gain.setValueAtTime(vol, t + dur * 0.65);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  g.connect(audio.master);
+  const lfo = c.createOscillator();
+  lfo.frequency.value = 6.5;
+  const lg = c.createGain(); lg.gain.value = 5;
+  lfo.connect(lg);
+  for (const f0 of [740, 988]) {          // Zweiklang, leicht schwebend
+    const o = c.createOscillator();
+    o.type = "sine"; o.frequency.value = f0;
+    lg.connect(o.frequency);
+    o.connect(g);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  lfo.start(t); lfo.stop(t + dur + 0.05);
+}
+
+/* Abfahrts-Pfeife: „tü – tüüüü!“ */
+function playDeparture() {
+  if (!audio.ctx || !audio.on) return;
+  const t = audio.ctx.currentTime + 0.02;
+  whistle(t, 0.26, 0.1);
+  whistle(t + 0.4, 0.85, 0.12);
+}
+
+/* Pfeife jetzt (z. B. bei Runden-Jubiläen) */
+function playWhistle(dur, vol) {
+  if (!audio.ctx || !audio.on) return;
+  whistle(audio.ctx.currentTime + 0.02, dur, vol);
+}
+
+/* Dampfstoß jetzt (z. B. Bremsen am Gleisende) */
+function playSchuu(dur, vol) {
+  if (!audio.ctx || !audio.on) return;
+  schuu(audio.ctx.currentTime + 0.05, dur, vol);
+}
+
 function audioUpdate() {
   if (!audio.ctx || !audio.on) return;
   const now = audio.ctx.currentTime;
+  // Roll-Brummen ans Tempo koppeln – stehender Zug ist leise
+  if (audio.rollGain) {
+    const target = ride.stopped ? 0 : 0.035 + 0.045 * (ride.speed / 1.5);
+    audio.rollGain.gain.setTargetAtTime(target, now, 0.25);
+  }
+  const iv = chuffInterval();
   if (audio.nextEvent < now) audio.nextEvent = now + 0.02;
   while (audio.nextEvent < now + 0.15) {
     const t = audio.nextEvent;
-    chuff(t);
-    if (audio.tick % 2 === 0) {
-      // Jingle Bells: zwei Glocken pro Schlag
-      bell(t, 1568, 0.16);
-      bell(t + 0.09, 1318, 0.13);
+    if (!ride.stopped) {
+      // 4er-Takt pro Radumdrehung, 1. Beat betont: tuff-tuff-tuff-tuff
+      const beat = audio.tick % 4;
+      chuff(t, beat === 0 ? 1 : beat === 2 ? 0.85 : 0.7);
+      audio.chuffs++;
+      // Nach jedem 4. Takt: ab und zu ein langer „schuuuu“-Dampfstoß
+      if (beat === 3 && (audio.tick >> 2) % 4 === 3)
+        schuu(t + iv * 0.5, 1.0 + Math.random() * 0.4, 0.11);
     }
     audio.tick++;
-    audio.nextEvent += 0.42;
+    audio.nextEvent += iv;
   }
 }
 
@@ -1709,4 +1820,6 @@ window.__modellbahn = {
   posAt: () => posAt(ride.loop, ride.dist),
   round: () => ride.round,
   ride,
+  audio,                              // Sound-Zustand (Tests)
+  chuffInterval,                      // Takt im Fahrtempo (Tests)
 };

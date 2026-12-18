@@ -29,8 +29,8 @@ kein Server nötig.
   (auch Nebengleise) mit Schwellen und Schotter, Christbaum mit Lichterkugeln und
   Stern, Geschenke, Schneemann.
 - Der **Advent-Express** (Lok + 3 Wagen, u. a. Flachwagen mit Bäumchen) fährt
-  **endlos** seine Runden – mit Glockenbimmeln, Tschuff-Takt und Rauch aus dem
-  Schornstein.
+  **endlos** seine Runden – mit „tuff tuff“-Tschuffs im Fahrtempo, langen
+  „schuuuu“-Dampfstößen, weicher Zugpfeife und Rauch aus dem Schornstein.
 - **Weichen umschalten 🔀:** Jede Weiche hat in der 3D-Ansicht einen kleinen Hebel
   mit Lampe (grün = geradeaus, orange = Abzweig). Ein Klick stellt sie um – die
   Stellung **bleibt immer erhalten**. Der Zug wird nahtlos auf die aktive Route
@@ -52,7 +52,9 @@ kein Server nötig.
 - **3D:** rohes WebGL mit eingebaketem Licht (Mond + warmer Christbaum-Stern),
   Distanznebel, pro Frame nur Modell-Matrizen – komplett abhängigkeitsfrei.
 - **Schnee/Sterne/Mond:** 2D-Canvas-Overlay über dem WebGL-Canvas.
-- **Sound:** WebAudio-Synthesizer (Glocken + Dampf-Tschuff), kein Audio-Dateien.
+- **Sound:** WebAudio-Synthesizer – Dampf-Tschuffs im Tempo des Zuges (4 pro
+  Radumdrehung), gelegentliche „schuuuu“-Dampfstöße, Roll-Brummen, Zugpfeife
+  (Abfahrt & Jubiläums-Runden) – alles live gerechnet, keine Audio-Dateien.
 - `test-smoke.js`: spielbarer Smoke-Test ohne Browser (`node test-smoke.js`).
 
 ## Testen
