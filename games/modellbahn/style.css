@@ -301,6 +301,42 @@ html, body { margin: 0; padding: 0; height: 100%; }
   z-index: 5;
 }
 
+/* ---------- Teilen-Overlay ---------- */
+
+.share-card { max-width: 520px; }
+
+.share-hint { text-align: left; margin: 8px 0 10px; }
+
+.share-code {
+  width: 100%;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border: 2px solid #b8c4d4;
+  border-radius: 10px;
+  resize: vertical;
+  color: #15191f;
+  background: #fff;
+}
+.share-code:focus { outline: none; border-color: #2e7d4f; }
+
+.share-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 12px 0 4px;
+}
+
+.share-msg {
+  min-height: 1.3em;
+  font-weight: 600;
+  color: #1c5c38;
+  margin: 6px 0 10px;
+}
+
 /* ---------- Start-Overlay ---------- */
 
 .overlay {

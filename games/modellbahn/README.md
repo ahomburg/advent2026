@@ -47,6 +47,34 @@ kein Server nötig.
   Mausrad zoomen) und Zug-Kamera (Verfolgungsfahrt).
 - `ESC` oder ✏️ = zurück zur Planung; die Anlage kann jederzeit umgebaut werden.
 
+## Anlage speichern & teilen 💾
+
+Über **💾 Teilen / Laden** (Planungsansicht) lässt sich die eigene Anlage als
+kompakter **Code** speichern und mit anderen teilen:
+
+- Die **6×6-Matrix** wird zeilenweise in einen **String** geschrieben – **je
+  Zeichen ein Feld**. `0` = leeres Feld, die Gleistypen bekommen **Ziffern
+  1–9** – reichen die Ziffern nicht, geht es mit **a, b, c …** weiter.
+- Symboltabelle (Kleinbuchstaben gelten für die Stellung *Abzweig* bzw. die
+  Gegen-Weichen):
+
+  | Zeichen | Bedeutung |
+  |---|---|
+  | `0` | leeres Feld |
+  | `1`–`4` | Kurve NO / SO / SW / NW |
+  | `5`, `6` | Gerade ↔ / ↕ |
+  | `7`–`9`, `a` | Weiche ↑ → ↓ ← (geradeaus) |
+  | `b`–`e` | Gegen-Weiche ↖ ↗ ↘ ↙ (geradeaus) |
+  | `f`–`i` | Weiche ↑ → ↓ ← auf **Abzweig** |
+  | `j`–`m` | Gegen-Weiche ↖ ↗ ↘ ↙ auf **Abzweig** |
+
+- **📋 Code kopieren** legt den Code in die Zwischenablage, **📥 Code laden**
+  baut die Anlage aus einem eingefügten Code wieder auf (Leerzeichen und
+  Zeilenumbrüche stören nicht). Ungültige Codes werden abgewiesen und lassen
+  das Brett unangetastet.
+- **🔗 Link kopieren** erzeugt eine URL mit `?bahn=<Code>` – öffnet der
+  Empfänger den Link, steht die Anlage sofort auf dem Brett.
+
 ## Technisches
 
 - **Geometrie-Modell:** Jede Kurve verbindet die Mittelpunkte zweier benachbarter
@@ -69,4 +97,5 @@ node test-smoke.js
 ```
 
 baut den Kreis automatisch, startet die Fahrt und prüft, dass der Zug tatsächlich
-Runden dreht.
+Runden dreht – inklusive Anlagen-Code (Round-Trip Encode/Decode, Overlay,
+ungültige Codes).

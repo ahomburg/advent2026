@@ -427,4 +427,65 @@ docKey({ key: "Escape", preventDefault: noop });
 frame(0.016);
 assert(G.state.mode === "plan", "Fahrstand-Test: zurück in die Planung");
 
-console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen + Gegen-Weichen (2D + 3D-Reroute), Dampf-Sound, Pfeife & Fahrregler, Kreis/Oval/Ring, Endlos-Kiste, Kameras.");
+/* ---------- Szenario 10: Teilen – Anlage als Code (Matrix → String) ---------- */
+G.reset();
+assert(G.encode() === "0".repeat(36), "Leeres Brett → Code aus 36 Nullen");
+/* Oval mit Weiche auf Abzweig + Stumpfgleis – alles muss im Code landen */
+G.place(1, 1, C(1)); G.place(4, 1, C(2)); G.place(4, 4, C(3)); G.place(1, 4, C(0));
+G.place(2, 1, S(1)); G.place(2, 4, S(1)); G.place(3, 4, S(1));
+G.place(1, 2, S(0)); G.place(1, 3, S(0)); G.place(4, 2, S(0)); G.place(4, 3, S(0));
+G.place(3, 1, W(0));   // Weiche auf der Oval-Oberkante
+G.toggle(3, 1);        // auf Abzweig – die Stellung muss erhalten bleiben
+const code10 = G.encode();
+assert(code10.length === 36 && /^[0-9a-z]+$/.test(code10), "Code: 36 Zeichen (6×6), Ziffern + a,b,c …");
+assert(code10[7] === "2", "Feld (1,1) = Kurve SO → Ziffer 2");
+assert(code10[9] === "f", "Feld (3,1) = Weiche ↑ auf Abzweig → Buchstabe f (Ziffern reichen nicht)");
+assert(code10.indexOf("0") >= 0, "Leere Felder bleiben 0 im Code");
+G.reset();
+assert(G.railsCount() === 0, "Brett leergefegt");
+assert(G.decode(code10) === true, "Code lädt die Anlage zurück aufs Brett");
+assert(G.railsCount() === 12, "12 Schienen wiederhergestellt");
+assert(G.switchPos(3, 1) === "branch", "Weichenstellung (Abzweig) im Code erhalten");
+assert(G.encode() === code10, "Round-Trip: erneut encodieren ergibt denselben Code");
+assert(!G.loopClosed(), "Runde offen wie im Original (Weiche auf Abzweig)");
+assert(G.toggle(3, 1) && G.loopClosed(), "Weiche zurückgestellt – geladene Anlage ist fahrklar");
+/* Zeilenumbrüche/Leerzeichen im Code werden ignoriert */
+assert(G.decode(code10.slice(0, 18) + "\n" + code10.slice(18) + " ") === true,
+  "Code mit Leerzeichen/Zeilenumbrüchen wird akzeptiert");
+assert(G.encode() === code10, "Bereinigter Code ergibt dieselbe Anlage");
+/* Gegen-Weiche (flip) im Code */
+assert(G.decode("b" + "0".repeat(35)) === true, "Einzelne Gegen-Weiche aus Code geladen");
+const flipRail = P.rails.get("0,0");
+assert(flipRail && flipRail.flip === true, "Gegen-Weiche (flip) bleibt im Code erhalten");
+assert(G.encode()[0] === "b", "Gegen-Weiche → Buchstabe b");
+/* Ungültige Codes werden abgewiesen und ändern nichts */
+assert(G.decode("abc") === false, "Zu kurzer Code wird abgelehnt");
+assert(G.decode(code10 + "0") === false, "Zu langer Code wird abgelehnt");
+assert(G.decode(code10.slice(0, 35) + "!") === false, "Unbekanntes Zeichen wird abgelehnt");
+assert(G.railsCount() === 1, "Ungültige Codes lassen das Brett unangetastet");
+/* Teilen-Overlay: Code zeigen, Feedback, laden, Fehlerfall */
+els["btn-share"].click();
+assert(!els["overlay-share"].classList.contains("hidden"), "Teilen-Overlay öffnet");
+assert(els["share-code"].value === G.encode(), "Code-Feld zeigt den Anlagen-Code");
+els["btn-share-copy"].click();
+assert(els["share-msg"].textContent.length > 0, "Code-Kopieren gibt Feedback");
+const url10 = G.shareURL();
+assert(url10.indexOf("?bahn=" + G.encode()) >= 0, "Teilen-Link trägt die Anlage als ?bahn=…");
+els["btn-share-link"].click();
+assert(els["share-msg"].textContent.length > 0, "Link-Kopieren gibt Feedback");
+/* Code ins Feld einfügen und laden */
+els["share-code"].value = code10;
+els["btn-share-load"].click();
+assert(G.railsCount() === 12 && !G.loopClosed(), "Anlage aus dem Eingabefeld geladen (Weiche auf Abzweig)");
+assert(els["overlay-share"].classList.contains("hidden"), "Overlay schließt nach dem Laden");
+/* Ungültiger Code im Overlay: bleibt offen, Meldung, Anlage unverändert */
+els["btn-share"].click();
+els["share-code"].value = "kaputt";
+els["btn-share-load"].click();
+assert(!els["overlay-share"].classList.contains("hidden"), "Ungültiger Code: Overlay bleibt offen");
+assert(els["share-msg"].textContent.length > 0, "Fehlermeldung erscheint");
+assert(G.railsCount() === 12, "Ungültiger Code im Overlay ändert die Anlage nicht");
+els["btn-share-close"].click();
+assert(els["overlay-share"].classList.contains("hidden"), "Schließen-Button schließt das Overlay");
+
+console.log("\n✅ Smoke-Test bestanden: Kurven, Gerade, Weichen + Gegen-Weichen (2D + 3D-Reroute), Dampf-Sound, Pfeife & Fahrregler, Kreis/Oval/Ring, Endlos-Kiste, Kameras, Teilen (Anlagen-Code).");

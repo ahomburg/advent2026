@@ -39,6 +39,10 @@ const throttleEl = el("throttle"), throttleKnob = el("throttle-knob"), throttleR
 const hudRound = el("hud-round"), hudSpeed = el("hud-speed"), hudMsg = el("hud-msg");
 const statusBadge = el("plan-status-badge"), statusEl = el("plan-status");
 const paletteList = el("palette-list");
+const btnShare = el("btn-share"), overlayShare = el("overlay-share");
+const shareCodeEl = el("share-code"), shareMsgEl = el("share-msg");
+const btnShareCopy = el("btn-share-copy"), btnShareLink = el("btn-share-link");
+const btnShareLoad = el("btn-share-load"), btnShareClose = el("btn-share-close");
 
 /* ---------------- Konstanten & Zustand ---------------- */
 
@@ -350,6 +354,90 @@ function planChanged() {
     statusEl.className = "plan-status";
   }
   btnPlay.disabled = !state.loop;
+}
+
+/* ---------------- Anlagen-Code: Matrix als String (Teilen & Speichern) ---------------- */
+
+/* Die 6×6-Matrix wird zeilenweise in einen String geschrieben: JEDES Zeichen
+   ist ein Feld. '0' = leeres Feld, die Gleistypen bekommen Ziffern 1–9 –
+   reichen die Ziffern nicht, geht es mit a, b, c … weiter.
+   Reihenfolge: 4 Kurven, 2 Gerade, 4 Weichen, 4 Gegen-Weichen, danach
+   dieselben Weichen in Stellung „Abzweig“ – so bleibt beim Teilen auch
+   die Weichenstellung erhalten. */
+const CODE_EMPTY = "0";
+const CODE_SYMBOLS = "123456789abcdefghijklmnopqrstuvwxyz";
+const CODE_TYPES = [
+  { t: "C", r: 0 }, { t: "C", r: 1 }, { t: "C", r: 2 }, { t: "C", r: 3 },   // 1–4: Kurven
+  { t: "S", r: 1 }, { t: "S", r: 0 },                                          // 5–6: Gerade ↔ ↕
+  { t: "W", r: 0 }, { t: "W", r: 1 }, { t: "W", r: 2 }, { t: "W", r: 3 },    // 7–9, a: Weichen
+  { t: "W", r: 0, flip: true }, { t: "W", r: 1, flip: true },                  // b–e: Gegen-Weichen
+  { t: "W", r: 2, flip: true }, { t: "W", r: 3, flip: true },
+  { t: "W", r: 0, pos: "branch" }, { t: "W", r: 1, pos: "branch" },           // f–i: Weichen auf Abzweig
+  { t: "W", r: 2, pos: "branch" }, { t: "W", r: 3, pos: "branch" },
+  { t: "W", r: 0, flip: true, pos: "branch" },                                 // j–m: Gegen-Weichen auf Abzweig
+  { t: "W", r: 1, flip: true, pos: "branch" },
+  { t: "W", r: 2, flip: true, pos: "branch" },
+  { t: "W", r: 3, flip: true, pos: "branch" },
+];
+
+/* Typ-Index einer platzierten Schiene (−1 = unbekannt) */
+function codeIndexOf(rail) {
+  for (let i = 0; i < CODE_TYPES.length; i++) {
+    const p = CODE_TYPES[i];
+    if (p.t !== rail.t || p.r !== rail.r) continue;
+    if (rail.t === "W") {
+      if (!!p.flip !== !!rail.flip) continue;
+      const branch = (rail.pos || "straight") === "branch";
+      if ((p.pos === "branch") !== branch) continue;
+    }
+    return i;
+  }
+  return -1;
+}
+
+/* Anlage → Code (36 Zeichen, zeilenweise) */
+function encodePlan() {
+  let code = "";
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const rail = railAt(x, y);
+      const idx = rail ? codeIndexOf(rail) : -1;
+      code += idx >= 0 ? CODE_SYMBOLS[idx] : CODE_EMPTY;
+    }
+  }
+  return code;
+}
+
+/* Code → Anlage. Ungültige Codes lassen das Brett unangetastet (false). */
+function decodePlan(input) {
+  if (typeof input !== "string") return false;
+  const code = input.toLowerCase().replace(/[\s._-]/g, "");
+  if (code.length !== COLS * ROWS) return false;
+  const rails = new Map();
+  for (let i = 0; i < code.length; i++) {
+    if (code[i] === CODE_EMPTY) continue;
+    const idx = CODE_SYMBOLS.indexOf(code[i]);
+    if (idx < 0 || idx >= CODE_TYPES.length) return false;
+    const p = CODE_TYPES[idx];
+    const x = i % COLS, y = Math.floor(i / COLS);
+    const rec = { x, y, t: p.t, r: p.r };
+    if (p.t === "W") {
+      rec.pos = p.pos === "branch" ? "branch" : "straight";
+      if (p.flip) rec.flip = true;
+    }
+    rails.set(key(x, y), rec);
+  }
+  state.rails = rails;
+  planChanged();
+  return true;
+}
+
+/* Teilen-Link: gleiche Seite + ?bahn=<Code> – öffnet beim Empfänger die Anlage */
+function shareURL() {
+  const code = encodePlan();
+  let base = "";
+  try { base = window.location.href.split(/[?#]/)[0]; } catch (e) { /* kein location (Tests) */ }
+  return (base || "") + "?bahn=" + code;
 }
 
 /* ---------------- 2D-Zeichnung (Planung) ---------------- */
@@ -1836,6 +1924,76 @@ function updatePaletteUI() {
 
 btnReset.addEventListener("click", () => { if (state.mode === "plan") resetPlan(); });
 
+/* ---------------- Teilen-Overlay: Code kopieren / laden ---------------- */
+
+function openShare() {
+  if (state.mode !== "plan") return;
+  shareCodeEl.value = encodePlan();
+  shareMsgEl.textContent = "";
+  overlayShare.classList.remove("hidden");
+}
+
+function closeShare() { overlayShare.classList.add("hidden"); }
+
+function shareFeedback(text) { shareMsgEl.textContent = text; }
+
+/* Text in die Zwischenablage – mit Fallback für ältere Browser / file:// */
+function copyToClipboard(text, okMsg) {
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus && ta.focus();
+      ta.select && ta.select();
+      const done = document.execCommand && document.execCommand("copy");
+      ta.remove && ta.remove();
+      shareFeedback(done ? okMsg : "⚠️ Automatisches Kopieren klappt hier nicht – Code markieren und Strg+C drücken!");
+    } catch (e) {
+      shareFeedback("⚠️ Automatisches Kopieren klappt hier nicht – Code markieren und Strg+C drücken!");
+    }
+  };
+  if (typeof navigator === "object" && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => shareFeedback(okMsg), fallback);
+  } else {
+    fallback();
+  }
+}
+
+/* Eingefügten Code laden (überschreibt die aktuelle Anlage) */
+function loadFromShare() {
+  const val = shareCodeEl.value;
+  if (decodePlan(val)) {
+    closeShare();
+    statusEl.textContent = "📦 Anlage aus dem Code geladen – fertig zum Fahren! 🚂";
+  } else {
+    shareFeedback("⚠️ Das ist kein gültiger Anlagen-Code (36 Zeichen aus 0–9 und a–m nötig).");
+  }
+}
+
+/* Geteilte Anlage direkt aus der URL laden (?bahn=<Code>) */
+function loadSharedFromURL() {
+  let code = null;
+  try {
+    code = new URLSearchParams(window.location.search).get("bahn");
+  } catch (e) { return; }   // kein location (z. B. Test-Umgebung)
+  if (code && decodePlan(code)) {
+    overlayStart.classList.add("hidden");   // geteilte Anlage direkt zeigen
+  }
+}
+
+btnShare.addEventListener("click", openShare);
+btnShareClose.addEventListener("click", closeShare);
+overlayShare.addEventListener("click", (e) => { if (e.target === overlayShare) closeShare(); });
+btnShareCopy.addEventListener("click", () => copyToClipboard(encodePlan(), "📋 Code kopiert – schick ihn an deine Freunde!"));
+btnShareLink.addEventListener("click", () => copyToClipboard(shareURL(), "🔗 Link kopiert – öffnet die Anlage direkt beim Empfänger!"));
+btnShareLoad.addEventListener("click", loadFromShare);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !overlayShare.classList.contains("hidden")) closeShare();
+});
+
 /* Schienenauswahl per Tasten 1–0 (Kurven/Gerade/Weichen) und Q–R (Gegen-Weichen) */
 document.addEventListener("keydown", (e) => {
   if (state.mode !== "plan") return;
@@ -1876,6 +2034,7 @@ function frame(t) {
 buildPalette();
 resizePlan();
 planChanged();
+loadSharedFromURL();   // geteilte Anlage aus ?bahn=<Code> laden
 window.requestAnimationFrame(frame);
 
 /* ---------------- Test-Hook (Smoke-Test) ---------------- */
@@ -1913,4 +2072,7 @@ window.__modellbahn = {
   chuffInterval,                      // Takt im Fahrtempo (Tests)
   throttle: setManualSpeed,           // Drehrad: Zieltempo stellen (Tests)
   autoThrottle,                       // Drehrad: zurück zum Auto-Fahrer (Tests)
+  encode: encodePlan,                 // Anlage → Code-String (Tests)
+  decode: decodePlan,                 // Code-String → Anlage (Tests)
+  shareURL,                           // Teilen-Link mit ?bahn= (Tests)
 };

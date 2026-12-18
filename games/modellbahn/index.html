@@ -29,9 +29,10 @@
           <canvas id="plan"></canvas>
         </div>
       </div>
-      <p class="plan-hint tiny">Klick = Schiene setzen · nochmal klicken = drehen 🔁 · Klick auf Weiche = Stellung wechseln · Rechtsklick = entfernen · Tasten 1–0 &amp; Q–R = Schiene wählen</p>
+      <p class="plan-hint tiny">Klick = Schiene setzen · nochmal klicken = drehen 🔁 · Klick auf Weiche = Stellung wechseln · Rechtsklick = entfernen · Tasten 1–0 &amp; Q–R = Schiene wählen · 💾 Teilen = Anlage als Code verschenken</p>
       <div id="plan-buttons">
         <button id="btn-reset" class="ch-btn" type="button">🔄 Zurücksetzen</button>
+        <button id="btn-share" class="ch-btn ch-btn-sky" type="button">💾 Teilen / Laden</button>
         <button id="btn-play" class="ch-btn ch-btn-fire ch-btn-lg" type="button" disabled>▶ Play – Zug starten!</button>
       </div>
     </div>
@@ -68,6 +69,26 @@
       </div>
     </div>
 
+    <!-- Teilen-Overlay: Anlage als Code speichern, versenden & laden -->
+    <div id="overlay-share" class="overlay hidden">
+      <div class="ch-card ch-card-sun ch-card-tight overlay-card share-card">
+        <span class="ch-sticker ch-float">💾</span>
+        <h2 class="ch-h2">Anlage teilen 🚂</h2>
+        <p class="tiny share-hint">Deine Anlage als <strong>Code</strong>: 6×6 Zeichen, je Feld eins –
+          <strong>0</strong> = leer, <strong>1–9</strong> = Gleistyp, und wenn die Ziffern nicht
+          reichen, geht es mit <strong>a, b, c …</strong> weiter. Schick den Code an Freunde –
+          oder füge unten einen erhaltenen Code ein und lade die Anlage.</p>
+        <textarea id="share-code" class="share-code ch-textarea" spellcheck="false" rows="3"></textarea>
+        <div class="share-actions">
+          <button id="btn-share-copy" class="ch-btn" type="button">📋 Code kopieren</button>
+          <button id="btn-share-link" class="ch-btn" type="button">🔗 Link kopieren</button>
+          <button id="btn-share-load" class="ch-btn ch-btn-forest" type="button">📥 Code laden</button>
+        </div>
+        <p class="tiny share-msg" id="share-msg"></p>
+        <button id="btn-share-close" class="ch-btn" type="button">✖ Schließen</button>
+      </div>
+    </div>
+
     <!-- Start-Overlay -->
     <div id="overlay-start" class="overlay">
       <div class="ch-card ch-card-sun ch-card-tight overlay-card">
@@ -91,6 +112,7 @@
           <span class="ch-badge ch-badge-sky">3D-Fahrt</span>
           <span class="ch-badge ch-badge-sun">🎄 Christbaum in der Mitte</span>
           <span class="ch-badge ch-badge-berry">Endlose Runden</span>
+          <span class="ch-badge ch-badge-sky">💾 Anlage als Code teilen</span>
         </div>
         <button id="btn-start" class="ch-btn ch-btn-forest" type="button">🚂 Los geht's!</button>
       </div>
