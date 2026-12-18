@@ -1,0 +1,258 @@
+# Hans v2 — detailed cartoon grandpa tourist, from the character turnaround sheet.
+# Units: metres, Z-up. Faces +X. His left side = +Y (holds the suitcase).
+# v2: bigger head, belly loft, collar flaps, buttons, pockets, striped sleeves,
+#     suspender buckles, belt loops, thumbs, tattoos, sandal straps, suitcase trim.
+# v2.1: stockier build (wider torso/hips/stance), sleeves merged into shoulders,
+#       suspenders hug the shoulder surface, elongated tattoo patches.
+
+# ===================== HEAD =====================
+head = sphere(0.187, segs=32) | scale(1.0, 0.92, 1.05) | move(0.01, 0, 1.52)
+  | mat("skin", color=(0.95, 0.78, 0.64), roughness=0.60)
+
+nose = sphere(0.0495, segs=20) | scale(1.25, 0.95, 0.85) | move(0.186, 0, 1.4925)
+  | mat("skin_nose", color=(0.96, 0.72, 0.60), roughness=0.55)
+
+ears = union([
+  sphere(0.0418, segs=16) | scale(0.5, 0.8, 1.05) | move(0.0562, 0.1738, 1.4925),
+  sphere(0.0418, segs=16) | scale(0.5, 0.8, 1.05) | move(0.0562, -0.1738, 1.4925)
+]) | mat("skin", color=(0.95, 0.78, 0.64), roughness=0.60)
+
+# Grey horseshoe hair: thin shell, multi-cutter hairline (curved in every view)
+_hair = sphere(0.197, segs=32) | scale(1.0, 0.93, 1.05) | move(0.01, 0, 1.52)
+_hair_inner = sphere(0.189, segs=32) | scale(1.0, 0.92, 1.05) | move(0.01, 0, 1.52)
+_front_cut = cyl(0.22, 1.0, segs=48) | move(0.30, 0, 1.52)
+_temple_cut = box(0.8, 0.7, 0.7) | rot(0, 38.66, 0) | move(0.513, 0, 1.426)
+_top_cut = sphere(0.55, segs=32) | move(0.10, 0, 2.15)
+_bot_cut = box(0.7, 0.7, 0.4) | move(0, 0, 1.23)
+# Small tufts along the nape edge to break the straight cut line
+_tufts = union([
+  sphere(0.024, segs=12) | scale(1.0, 1.0, 0.45) | move(-0.081, 0.146, 1.445),
+  sphere(0.024, segs=12) | scale(1.0, 1.0, 0.45) | move(-0.148, 0.085, 1.445),
+  sphere(0.026, segs=12) | scale(1.0, 1.0, 0.45) | move(-0.172, 0, 1.445),
+  sphere(0.024, segs=12) | scale(1.0, 1.0, 0.45) | move(-0.148, -0.085, 1.445),
+  sphere(0.024, segs=12) | scale(1.0, 1.0, 0.45) | move(-0.081, -0.146, 1.445)
+])
+hair = _hair | cut(_hair_inner) | cut(_front_cut) | cut(_temple_cut) | cut(_top_cut) | cut(_bot_cut) | add(_tufts)
+  | mat("hair", color=(0.62, 0.60, 0.57), roughness=0.85)
+
+brows = union([
+  sphere(0.0308, segs=16) | scale(0.5, 1.25, 0.45) | rot(-10, 0, 0) | move(0.164, 0.0715, 1.6245),
+  sphere(0.0308, segs=16) | scale(0.5, 1.25, 0.45) | rot(10, 0, 0) | move(0.164, -0.0715, 1.6245)
+]) | mat("brow", color=(0.55, 0.52, 0.48), roughness=0.85)
+
+# Handlebar mustache with curled tips
+mustache = union([
+  sphere(0.055, segs=20) | scale(0.75, 1.05, 0.32) | rot(-12, 0, 0) | move(0.1728, 0.048, 1.430),
+  sphere(0.055, segs=20) | scale(0.75, 1.05, 0.32) | rot(12, 0, 0) | move(0.1728, -0.048, 1.430),
+  sphere(0.030, segs=16) | scale(1.2, 1.0, 0.55) | move(0.170, 0, 1.428),
+  tube([(0.1728, 0.098, 1.421), (0.170, 0.114, 1.432), (0.164, 0.120, 1.446)], r=0.009),
+  tube([(0.1728, -0.098, 1.421), (0.170, -0.114, 1.432), (0.164, -0.120, 1.446)], r=0.009)
+]) | mat("mustache", color=(0.52, 0.44, 0.36), roughness=0.80)
+
+# Round black glasses: two rings + bridge + temples
+glasses = union([
+  torus(0.0572, 0.0099, segs=24, rings=10) | rot(0, 90, 0) | move(0.2025, 0.0682, 1.553),
+  torus(0.0572, 0.0099, segs=24, rings=10) | rot(0, 90, 0) | move(0.2025, -0.0682, 1.553),
+  cyl(0.0088, 0.0385, segs=12, axis=y) | move(0.2025, 0, 1.553),
+  tube([(0.2025, 0.1254, 1.553), (0.109, 0.154, 1.5475), (0.032, 0.165, 1.5365)], r=0.0077),
+  tube([(0.2025, -0.1254, 1.553), (0.109, -0.154, 1.5475), (0.032, -0.165, 1.5365)], r=0.0077)
+]) | mat("glasses", color=(0.06, 0.06, 0.07), roughness=0.45)
+
+eyes = union([
+  sphere(0.033, segs=16) | scale(0.55, 0.9, 0.9) | move(0.175, 0.0682, 1.553),
+  sphere(0.033, segs=16) | scale(0.55, 0.9, 0.9) | move(0.175, -0.0682, 1.553)
+]) | mat("eye_white", color=(0.97, 0.97, 0.95), roughness=0.30)
+
+# Pupils shifted slightly to his left, like the reference sheet
+pupils = union([
+  sphere(0.0132, segs=12) | move(0.1882, 0.0762, 1.553),
+  sphere(0.0132, segs=12) | move(0.1882, -0.0602, 1.553)
+]) | mat("pupil", color=(0.10, 0.08, 0.06), roughness=0.30)
+
+mouth = tube([(0.158, -0.035, 1.405), (0.164, 0, 1.396), (0.158, 0.035, 1.405)], r=0.005)
+  | mat("mouth", color=(0.45, 0.20, 0.16), roughness=0.50)
+
+# ===================== TORSO / SHIRT =====================
+neck = cyl(0.055, 0.12, segs=20) | move(0, 0, 1.34)
+  | mat("skin", color=(0.95, 0.78, 0.64), roughness=0.60)
+
+collar = cyl(1.0, 0.04, segs=32) | scale(0.065, 0.075, 1.0) | move(0, 0, 1.312)
+  | mat("shirt", color=(0.93, 0.91, 0.84), roughness=0.70)
+
+collar_flaps = union([
+  box(0.014, 0.042, 0.06) | rot(25, 0, 0) | move(0.150, 0.038, 1.24),
+  box(0.014, 0.042, 0.06) | rot(-25, 0, 0) | move(0.150, -0.038, 1.24)
+]) | mat("shirt", color=(0.93, 0.91, 0.84), roughness=0.70)
+
+# Belly-shaped torso: smooth loft through three elliptical sections (stocky)
+def ell(a, b) = [(a * cos(2 * pi * i / 48), b * sin(2 * pi * i / 48)) for i in range(48)]
+torso = loft([(0.93, ell(0.158, 0.238)), (1.08, ell(0.163, 0.243)), (1.30, ell(0.148, 0.228))], segs=48)
+  | bevel(top_rim, 0.05, segs=2)
+  | mat("shirt", color=(0.93, 0.91, 0.84), roughness=0.70)
+
+# Vertical shirt stripes: thin tangent boxes hugging the torso
+def stripe(t) = box(0.030, 0.016, 0.25) | rot(0, 0, atan2(0.239 * cos(t), -0.159 * sin(t)) * 180 / pi) | move(0.159 * cos(t), 0.239 * sin(t), 1.075)
+shirt_stripes = union([stripe(pi / 12 + k * pi / 6) for k in range(12)])
+  | mat("stripe", color=(0.45, 0.53, 0.60), roughness=0.70)
+
+buttons = cyl(0.009, 0.008, segs=12, axis=x,
+  at=[(0.160, 0, 1.00), (0.163, 0, 1.09), (0.157, 0, 1.16), (0.153, 0, 1.22)])
+  | mat("button", color=(0.70, 0.68, 0.62), roughness=0.40)
+
+# Chest patch pockets with flaps (stripes run over them, as on the sheet)
+pockets = union([
+  box(0.016, 0.070, 0.060) | move(0.151, 0.085, 1.13),
+  box(0.016, 0.070, 0.060) | move(0.151, -0.085, 1.13),
+  box(0.016, 0.076, 0.018) | move(0.146, 0.085, 1.165),
+  box(0.016, 0.076, 0.018) | move(0.146, -0.085, 1.165)
+]) | mat("shirt", color=(0.93, 0.91, 0.84), roughness=0.70)
+
+# Leather suspenders: front -> hug shoulder -> diagonal X-cross on back
+suspenders = union([
+  tube([(0.148, 0.100, 0.930), (0.152, 0.100, 1.10), (0.144, 0.105, 1.22),
+        (0.148, 0.108, 1.255), (0.146, 0.112, 1.285), (0.122, 0.115, 1.300),
+        (0.060, 0.118, 1.313), (-0.030, 0.120, 1.313),
+        (-0.122, 0.115, 1.300), (-0.146, 0.112, 1.285), (-0.148, 0.108, 1.255),
+        (-0.144, 0.090, 1.22), (-0.156, -0.020, 1.10), (-0.155, -0.100, 0.930)], r=0.013),
+  tube([(0.148, -0.100, 0.930), (0.152, -0.100, 1.10), (0.144, -0.105, 1.22),
+        (0.148, -0.108, 1.255), (0.146, -0.112, 1.285), (0.122, -0.115, 1.300),
+        (0.060, -0.118, 1.313), (-0.030, -0.120, 1.313),
+        (-0.122, -0.115, 1.300), (-0.146, -0.112, 1.285), (-0.148, -0.108, 1.255),
+        (-0.144, -0.090, 1.22), (-0.156, 0.020, 1.10), (-0.155, 0.100, 0.930)], r=0.013)
+]) | mat("leather", color=(0.42, 0.26, 0.13), roughness=0.55)
+
+# Brass clips at the belt + adjustment buckles on the front straps
+clips = union([
+  box(0.020, 0.030, 0.040) | move(0.152, 0.100, 0.965),
+  box(0.020, 0.030, 0.040) | move(0.152, -0.100, 0.965),
+  box(0.024, 0.034, 0.030) | move(0.156, 0.100, 1.15),
+  box(0.024, 0.034, 0.030) | move(0.156, -0.100, 1.15)
+]) | mat("brass", color=(0.75, 0.60, 0.28), metallic=0.85, roughness=0.30)
+
+belt = cyl(1.0, 0.05, segs=48) | scale(0.168, 0.248, 1.0) | move(0, 0, 0.925)
+  | mat("belt", color=(0.38, 0.23, 0.12), roughness=0.50)
+
+buckle = box(0.022, 0.055, 0.042) | move(0.172, 0, 0.925)
+  | mat("brass", color=(0.75, 0.60, 0.28), metallic=0.85, roughness=0.30)
+
+belt_loops = union([
+  box(0.024, 0.030, 0.050) | move(0.142, 0.140, 0.925),
+  box(0.024, 0.030, 0.050) | move(0.142, -0.140, 0.925),
+  box(0.030, 0.024, 0.050) | move(0, 0.252, 0.925),
+  box(0.030, 0.024, 0.050) | move(0, -0.252, 0.925),
+  box(0.024, 0.030, 0.050) | move(-0.142, 0.140, 0.925),
+  box(0.024, 0.030, 0.050) | move(-0.142, -0.140, 0.925)
+]) | mat("denim", color=(0.31, 0.41, 0.53), roughness=0.85)
+
+# ===================== LEGS =====================
+hips = cyl(1.0, 0.18, segs=48) | scale(0.140, 0.215, 1.0) | move(0, 0, 0.83)
+  | mat("denim", color=(0.31, 0.41, 0.53), roughness=0.85)
+
+fly = box(0.012, 0.018, 0.10) | move(0.141, 0, 0.84)
+  | mat("denim_dark", color=(0.26, 0.35, 0.46), roughness=0.85)
+
+pant_legs = union([
+  cyl(0.082, 0.38, segs=24) | move(0, 0.115, 0.61),
+  cyl(0.082, 0.38, segs=24) | move(0, -0.115, 0.61)
+]) | mat("denim", color=(0.31, 0.41, 0.53), roughness=0.85)
+
+cuffs = union([
+  cyl(0.092, 0.07, segs=24) | move(0, 0.115, 0.435),
+  cyl(0.092, 0.07, segs=24) | move(0, -0.115, 0.435)
+]) | mat("denim_cuff", color=(0.36, 0.46, 0.58), roughness=0.85)
+
+calves = union([
+  cyl(0.054, 0.35, segs=20) | move(0.005, 0.115, 0.255),
+  cyl(0.054, 0.35, segs=20) | move(0.005, -0.115, 0.255)
+]) | mat("skin", color=(0.95, 0.78, 0.64), roughness=0.60)
+
+feet = union([
+  sphere(0.06, segs=20) | scale(1.5, 0.85, 0.5) | move(0.05, 0.115, 0.055),
+  sphere(0.06, segs=20) | scale(1.5, 0.85, 0.5) | move(0.05, -0.115, 0.055)
+]) | mat("skin", color=(0.95, 0.78, 0.64), roughness=0.60)
+
+soles = union([
+  box(0.23, 0.115, 0.03) | bevel(all, 0.012, segs=2) | move(0.05, 0.115, 0.015),
+  box(0.23, 0.115, 0.03) | bevel(all, 0.012, segs=2) | move(0.05, -0.115, 0.015)
+]) | mat("sole", color=(0.30, 0.19, 0.10), roughness=0.70)
+
+# Sandals: instep strap, toe strap + toe post, ankle strap
+sandal_straps = union([
+  tube([(0.055, 0.065, 0.045), (0.055, 0.115, 0.093), (0.055, 0.165, 0.045)], r=0.009),
+  tube([(0.055, -0.065, 0.045), (0.055, -0.115, 0.093), (0.055, -0.165, 0.045)], r=0.009),
+  tube([(0.115, 0.075, 0.038), (0.115, 0.115, 0.082), (0.115, 0.155, 0.038)], r=0.007),
+  tube([(0.115, -0.075, 0.038), (0.115, -0.115, 0.082), (0.115, -0.155, 0.038)], r=0.007),
+  cyl(0.058, 0.02, segs=20) | move(0.005, 0.115, 0.10),
+  cyl(0.058, 0.02, segs=20) | move(0.005, -0.115, 0.10),
+  cyl(0.006, 0.05, segs=10) | move(0.115, 0.115, 0.055),
+  cyl(0.006, 0.05, segs=10) | move(0.115, -0.115, 0.055)
+]) | mat("sandal", color=(0.46, 0.29, 0.16), roughness=0.55)
+
+# ===================== ARMS =====================
+sleeves = union([
+  cyl(0.068, 0.24, segs=24) | move(0, 0.25, 1.17),
+  cyl(0.068, 0.24, segs=24) | move(0, -0.25, 1.17)
+]) | mat("shirt", color=(0.93, 0.91, 0.84), roughness=0.70)
+
+sleeve_cuffs = union([
+  cyl(0.073, 0.035, segs=24) | move(0, 0.25, 1.065),
+  cyl(0.073, 0.035, segs=24) | move(0, -0.25, 1.065)
+]) | mat("stripe", color=(0.45, 0.53, 0.60), roughness=0.70)
+
+# Stripes wrapped around each sleeve
+def sstripe(f, sy) = box(0.022, 0.012, 0.17) | rot(0, 0, (f + pi / 2) * 180 / pi) | move(0.072 * cos(f), sy + 0.072 * sin(f), 1.175)
+sleeve_stripes = union([sstripe((k % 6) * pi / 3, 0.25 - 0.50 * floor(k / 6)) for k in range(12)])
+  | mat("stripe", color=(0.45, 0.53, 0.60), roughness=0.70)
+
+forearms = union([
+  cyl(0.045, 0.27, segs=20) | move(0, 0.25, 0.935),
+  cyl(0.045, 0.27, segs=20) | move(0, -0.25, 0.935)
+]) | mat("skin", color=(0.95, 0.78, 0.64), roughness=0.60)
+
+# Tattoo patches on the forearms (elongated, irregular)
+tattoos = union([
+  sphere(0.024, segs=12) | scale(0.30, 1.5, 0.8) | move(0.041, 0.25, 0.87),
+  sphere(0.020, segs=12) | scale(0.30, 0.9, 1.6) | move(0.040, 0.26, 0.96),
+  sphere(0.018, segs=12) | scale(0.30, 1.2, 1.0) | move(0.042, 0.24, 1.03),
+  sphere(0.024, segs=12) | scale(0.30, 1.5, 0.8) | move(0.041, -0.25, 0.87),
+  sphere(0.020, segs=12) | scale(0.30, 0.9, 1.6) | move(0.040, -0.26, 0.96),
+  sphere(0.018, segs=12) | scale(0.30, 1.2, 1.0) | move(0.042, -0.24, 1.03),
+  sphere(0.022, segs=12) | scale(1.4, 0.30, 0.9) | move(0.005, 0.293, 0.93),
+  sphere(0.022, segs=12) | scale(1.4, 0.30, 0.9) | move(0.005, -0.293, 0.93)
+]) | mat("tattoo", color=(0.30, 0.32, 0.38), roughness=0.60)
+
+# Hands with thumbs
+hands = union([
+  sphere(0.048, segs=20) | scale(1.0, 0.85, 1.15) | move(0.02, 0.26, 0.760),
+  sphere(0.048, segs=20) | scale(1.0, 0.85, 1.15) | move(0, -0.25, 0.765),
+  sphere(0.020, segs=12) | scale(1.3, 0.9, 1.1) | move(0.062, 0.230, 0.775),
+  sphere(0.020, segs=12) | scale(1.3, 0.9, 1.1) | move(0.042, -0.220, 0.780)
+]) | mat("skin", color=(0.95, 0.78, 0.64), roughness=0.60)
+
+# ===================== SUITCASE (left hand) =====================
+suitcase = box(0.34, 0.11, 0.24) | bevel(all, 0.02, segs=2) | move(0.03, 0.29, 0.58)
+  | mat("case", color=(0.55, 0.34, 0.17), roughness=0.50)
+
+case_handle = tube([(0.085, 0.29, 0.695), (0.075, 0.29, 0.722), (0.03, 0.29, 0.735),
+                    (-0.015, 0.29, 0.722), (-0.025, 0.29, 0.695)], r=0.009)
+  | mat("leather", color=(0.42, 0.26, 0.13), roughness=0.55)
+
+case_latches = union([
+  box(0.018, 0.028, 0.022) | move(0.205, 0.262, 0.645),
+  box(0.018, 0.028, 0.022) | move(0.205, 0.318, 0.645)
+]) | mat("brass", color=(0.75, 0.60, 0.28), metallic=0.85, roughness=0.30)
+
+# Corner caps, middle trim band, handle mounts
+case_trim = union([
+  box(0.030, 0.030, 0.030) | move(0.196, 0.250, 0.475),
+  box(0.030, 0.030, 0.030) | move(0.196, 0.330, 0.475),
+  box(0.030, 0.030, 0.030) | move(0.196, 0.250, 0.685),
+  box(0.030, 0.030, 0.030) | move(0.196, 0.330, 0.685),
+  box(0.030, 0.030, 0.030) | move(-0.136, 0.250, 0.475),
+  box(0.030, 0.030, 0.030) | move(-0.136, 0.330, 0.475),
+  box(0.030, 0.030, 0.030) | move(-0.136, 0.250, 0.685),
+  box(0.030, 0.030, 0.030) | move(-0.136, 0.330, 0.685),
+  box(0.350, 0.120, 0.022) | move(0.03, 0.29, 0.56),
+  box(0.024, 0.028, 0.018) | move(0.085, 0.29, 0.694),
+  box(0.024, 0.028, 0.018) | move(-0.025, 0.29, 0.694)
+]) | mat("case_dark", color=(0.35, 0.20, 0.10), roughness=0.55)

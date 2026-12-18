@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dancing Hans – Hans' Tanzfläche</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Dancing Hans</h1>
+        <span class="kopf-unter">💃 Stell Hans' Tanzfolge zusammen – er tanzt sie endlos!</span>
+      </div>
+    </header>
+
+    <p class="ch-lead">Klick <b>rechts auf die Moves</b>, um sie an Hans' Tanzfolge anzuhängen – und drück <b>▶ Tanzen</b>. Der 3D-Hans tanzt deine Folge immer und immer wieder! 💃🕺</p>
+
+    <!-- 3D-Bühne + Move-Palette nebeneinander -->
+    <div class="stage-row">
+      <div class="stage-wrap ch-card">
+        <canvas id="gl"></canvas>
+        <canvas id="snow"></canvas>
+        <div class="stage-hud">
+          <span id="hud-move" class="ch-badge ch-badge-fire">🕺 bereit</span>
+          <span id="hud-loop" class="ch-badge ch-badge-sky">🔁 Loop 0</span>
+        </div>
+        <div id="stage-loading" class="stage-loading">⏳ Hans wird aus sculta geladen …</div>
+      </div>
+
+      <!-- Move-Palette (rechts neben Hans) -->
+      <section class="ch-card moves-card" aria-label="Moves wählen">
+        <h2 class="ch-h3 moves-titel">🎬 Moves</h2>
+        <p class="moves-hint">Klick = zur Folge hinzufügen</p>
+        <div id="moves" class="moves-grid"><!-- wird von game.js gefüllt --></div>
+      </section>
+    </div>
+
+    <!-- Tanzfolge -->
+    <section class="ch-card" aria-label="Tanzfolge">
+      <h2 class="ch-h3" style="margin-top:0;">💃 Deine Tanzfolge <span id="seq-count" class="ch-badge ch-badge-berry">0 Moves</span></h2>
+      <div id="seq" class="seq-bar">
+        <span class="seq-empty ch-text-muted" id="seq-empty">Noch leer – füg rechts bei den Moves etwas hinzu! (Klick auf einen Baustein entfernt ihn wieder ✖)</span>
+      </div>
+    </section>
+
+    <!-- Transport -->
+    <div class="transport ch-card ch-card-tight">
+      <button id="btn-play" class="ch-btn ch-btn-fire ch-btn-lg" type="button">▶ Tanzen!</button>
+      <button id="btn-stop" class="ch-btn ch-btn-ghost" type="button">⏹ Stopp</button>
+      <button id="btn-random" class="ch-btn ch-btn-sky" type="button">🎲 Zufalls-Tanz</button>
+      <button id="btn-clear" class="ch-btn ch-btn-ghost" type="button">🗑 Leeren</button>
+      <label class="regler">🎼 Tempo <b id="speed-wert">100</b> %
+        <input id="speed" type="range" min="50" max="200" step="5" value="100">
+      </label>
+      <button id="btn-sound" class="ch-btn ch-btn-ghost" type="button">🔊 Beat an</button>
+    </div>
+
+  </div>
+
+  <script src="js/dance-core.js"></script>
+  <script src="js/hans-model.js"></script><!-- eingebettetes GLB als Fallback für file:// -->
+  <script src="js/game.js"></script>
+</body>
+</html>

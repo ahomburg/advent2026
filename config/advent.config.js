@@ -165,9 +165,11 @@ window.ADVENT_CONFIG = {
       text: "Hans’ Drummachine am Lagerfeuer! 🥁 8 Pads (Kick, Snare, Kuhglocke, Kochtopf-Crash …), ein 16-Schritt-Loop und ein ⏺ Aufnahme-Modus: Spiel einfach drauflos – deine Hits landen automatisch im Takt. In 4 Beat-Slots kannst du verschiedene Beats aufnehmen und live umschalten, im 🔗 Ketten-Modus laufen alle nacheinander. Alle Sounds werden live im Browser gerechnet, und es gibt fertige Beats zum Abstauben!",
       hansSpruch: "Wer am Lagerfeuer den Takt schlägt, dem friert nicht mal der Fuß ein!" },
 
-    { nummer: 20, typ: "link",   titel: "Fails & Wins",           emoji: "🛹", sticker: "🛹", farbe: "sky",
-      url: "https://www.youtube.com/results?search_query=beste+fails+2026", urlText: "Videos anschauen",
-      text: "Die lustigsten Fails und krassesten Tricks aus dem Netz." },
+    { nummer: 20, typ: "spiel",  titel: "Dancing Hans",           emoji: "💃", sticker: "🕺", farbe: "berry",
+      spiel: "games/dancing-hans/index.html",
+      urlText: "▶ Hans tanzen lassen",
+      text: "Heute tanzt Hans! 💃🕺 In sculta gebauter 3D-Hans auf der Disco-Bühne: Klick dir aus 9 Moves (Winken, Kicks, Hüftschwung, Drehung, Jubel …) eine eigene Tanzfolge zusammen – Hans tanzt sie endlos im Loop! Mit Tempo-Regler, Zufalls-Tanz und Beat.",
+      hansSpruch: "Wer tanzt, dem friert nicht mal der Bart ein!" },
 
     { nummer: 21, typ: "witz",   titel: "Die wanderende Gurke",   emoji: "🥒", sticker: "🥒", farbe: "forest",
       text: "Was ist grün und rennt durch den Wald? Ein Rudel Gurken!" },

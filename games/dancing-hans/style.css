@@ -1,0 +1,184 @@
+/* Dancing Hans – nur ch-Tokens aus camper-hans.css, projektspezifische Klassen dazu */
+
+.spiel-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--ch-space-md) var(--ch-space-sm) var(--ch-space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ch-space-sm);
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-sm);
+  width: 100%;
+  justify-content: center;
+}
+.kopf-titel { text-align: center; }
+.kopf-titel .ch-h1 { margin: 0; font-size: clamp(1.75rem, 4.5vw, 2.5rem); }
+.kopf-unter {
+  font-family: var(--ch-font-hand);
+  font-size: 1.15rem;
+  color: var(--ch-wood);
+}
+.ch-sticker-klein img { height: 56px; width: auto; }
+
+.ch-lead { text-align: center; max-width: 680px; margin: 0; }
+
+/* ---------- 3D-Bühne + Moves nebeneinander ---------- */
+.stage-row {
+  display: flex;
+  gap: var(--ch-space-sm);
+  width: 100%;
+  align-items: stretch;
+}
+.stage-row .ch-card { width: auto; }
+.stage-row .stage-wrap {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.moves-card {
+  flex: 0 0 264px;
+  display: flex;
+  flex-direction: column;
+}
+.moves-titel { margin: 0; }
+.moves-hint {
+  margin: 2px 0 var(--ch-space-xs);
+  font-size: 0.8rem;
+  color: var(--ch-text-muted, #888);
+}
+.moves-card .moves-grid {
+  flex: 1;
+  align-content: start;
+}
+@media (max-width: 720px) {
+  .stage-row { flex-direction: column; }
+  .moves-card { flex: 1 1 auto; }
+}
+
+.stage-wrap {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+#gl, #snow {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 58vh, 520px);
+  touch-action: none;
+}
+#snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage-hud {
+  position: absolute;
+  top: var(--ch-space-xs);
+  left: var(--ch-space-xs);
+  right: var(--ch-space-xs);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ch-space-xs);
+  pointer-events: none;
+}
+.stage-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ch-font-hand);
+  font-size: 1.2rem;
+  color: #fff;
+  background: rgba(10, 12, 30, 0.55);
+}
+.stage-loading.hidden { display: none; }
+
+/* ---------- Transport ---------- */
+.transport {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ch-space-xs);
+}
+.regler {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-2xs);
+  font-size: 0.9rem;
+}
+.regler input[type="range"] { width: 110px; }
+
+/* ---------- Move-Palette ---------- */
+.moves-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* immer 3 Buttons nebeneinander */
+  gap: var(--ch-space-xs);
+}
+.move-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--ch-space-xs) var(--ch-space-2xs);
+  border: 2px solid var(--ch-wood);
+  border-radius: var(--ch-radius-md, 12px);
+  background: var(--ch-cream, #fff8ec);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+.move-btn:hover { transform: translateY(-2px) scale(1.04); background: #ffe9c9; }
+.move-btn:active { transform: scale(0.96); }
+.move-btn .move-emoji { font-size: 1.7rem; line-height: 1.1; }
+.move-btn .move-name { font-size: 0.78rem; font-weight: 700; overflow-wrap: break-word; text-align: center; }
+.move-btn .move-key {
+  font-size: 0.68rem;
+  color: var(--ch-text-muted, #888);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+/* ---------- Tanzfolge ---------- */
+.seq-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ch-space-2xs);
+  align-items: center;
+  min-height: 44px;
+}
+.seq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 999px;
+  background: var(--ch-sun, #ffd66b);
+  border: 2px solid var(--ch-wood);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  user-select: none;
+}
+.seq-chip:hover { background: #ffb3b3; }
+.seq-chip .seq-num {
+  font-size: 0.7rem;
+  background: rgba(0,0,0,0.18);
+  border-radius: 999px;
+  padding: 0 5px;
+}
+.seq-chip.seq-active {
+  outline: 3px solid var(--ch-fire, #e4572e);
+  transform: scale(1.08);
+}
+.ch-card { width: 100%; box-sizing: border-box; }
+.ch-h3 { font-size: 1.05rem; }
