@@ -172,7 +172,6 @@ const FIGUREN = [
 ];
 const WUERFEL = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 const START_GELD = 1500;
-const MAX_RUNDEN = 30;
 const ZELT_POS = 4;
 
 /* ---------- Zustand ---------- */
@@ -520,7 +519,6 @@ function zugBeenden() {
   if (next <= aktiver) RUNDEN++;
   aktiver = next;
   phase = 'bereit';
-  if (RUNDEN > MAX_RUNDEN) pruefeEnde();
   renderAlles();
 }
 
@@ -533,9 +531,6 @@ function pruefeEnde() {
   if (aktiv.length === 1) {
     grund = `${SPIELER.find(s => s.pleite).name} ist pleite! 💀`;
     sieger = aktiv[0];
-  } else if (RUNDEN > MAX_RUNDEN) {
-    grund = `Der Glühwein wird kalt – nach ${MAX_RUNDEN} Runden ist Schluss!`;
-    sieger = aktiv.slice().sort((a, b) => b.geld - a.geld)[0];
   }
   if (sieger) {
     phase = 'ende';

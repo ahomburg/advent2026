@@ -1,9 +1,9 @@
-/* Integrations-Test: komplette 2-Spieler-Partien mit Zufallswürfeln
+/* Integrations-Test: Spielende nur bei Pleite
    Aufruf: node test-runde.js
-   Spielt mehrere komplette Partien (beide Spieler mit Zufallsentscheidungen)
-   durch und prüft, dass jede regulär endet – ohne zu crashen oder
-   steckenzubleiben. */
+   Prüft, dass das Spiel NICHT mehr nach 30 Runden endet, sondern erst,
+   wenn ein Spieler pleite ist – und dass genau dann sofort Schluss ist. */
 "use strict";
+
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -15,6 +15,7 @@ function pruefe(bedingung, text) {
 }
 
 /* ---------- Mini-DOM-Stub (wie test-smoke.js) ---------- */
+
 function makeClassList() {
   const set = new Set();
   return {
@@ -75,19 +76,26 @@ const api = vm.runInContext(`({
   baueFeld, buildbar
 })`, ctx);
 
-/* ---------- komplette Partien spielen ---------- */
-const MAX_SCHRITTE = 6000;
+/* ---------- Partien mit Zufallsentscheidungen ---------- */
 
-function spielePartie(nr) {
+function startePartie() {
   documentStub.getElementById("name-1"); // Stubs für die Namensfelder anlegen
   documentStub.getElementById("name-2");
   els["name-1"].value = "Camper";
   els["name-2"].value = "Rentier";
   api.initSpiel();
+}
+
+// spielt bis das Spiel endet oder die Ziel-Runde überschritten ist;
+// ohne Runden-Limit darf das Spiel von allein nicht enden
+function spieleRunden(rundenZiel) {
+  startePartie();
   let schritte = 0;
+  const MAX_SCHRITTE = 20000;
   while (schritte < MAX_SCHRITTE) {
     const st = api.getState();
-    if (st.phase === "ende") return schritte;
+    if (st.phase === "ende") return { ende: true, haengen: false };
+    if (st.RUNDEN > rundenZiel) return { ende: false, haengen: false };
     switch (st.phase) {
       case "bereit":   api.ziehe(); break;
       case "kauf":    Math.random() < 0.85 ? api.kaufe() : api.lehneKaufAb(); break;
@@ -100,24 +108,39 @@ function spielePartie(nr) {
         api.zugBeenden();
         break;
       }
-      default: return -1; // unbekannte Phase = hängen geblieben
+      default: return { ende: false, haengen: true }; // unbekannte Phase = hängen geblieben
     }
     schritte++;
   }
-  return -2; // nicht regulär beendet
+  return { ende: false, haengen: true }; // nie beendet
 }
 
-console.log("Komplette Partien:");
-for (let i = 1; i <= 5; i++) {
-  const ergebnis = spielePartie(i);
+console.log("Spielende nur bei Pleite:");
+
+// 1) Mehrere Partien über 30 Runden hinaus: kein Ende nach 30 Runden mehr
+for (let i = 1; i <= 3; i++) {
+  const r = spieleRunden(40);
   const st = api.getState();
-  if (ergebnis >= 0) {
-    const stand = vm.runInContext("SPIELER.map(s => s.name + ': ' + s.geld + (s.pleite ? ' (pleite)' : ''))", ctx);
-    pruefe(true, `Partie ${i} endete regulär nach ${ergebnis} Aktionen in Runde ${st.RUNDEN} – ${stand.join(" · ")}`);
+  if (!r.ende) {
+    pruefe(!r.haengen && st.RUNDEN > 30 && st.phase !== "ende",
+      `Partie ${i}: läuft nach Runde ${st.RUNDEN} weiter – kein Ende nach 30 Runden`);
   } else {
-    pruefe(false, `Partie ${i} ist hängen geblieben (Code ${ergebnis})`);
+    const pleite = vm.runInContext("SPIELER.some(s => s.pleite)", ctx);
+    pruefe(pleite && st.phase === "ende",
+      `Partie ${i}: endete in Runde ${st.RUNDEN} ausschließlich durch Pleite`);
   }
 }
+
+// 2) Pleite beendet das Spiel sofort – der andere gewinnt
+startePartie();
+vm.runInContext("zahle(SPIELER[1], SPIELER[1].geld + 1)", ctx); // Spieler 2 kann nicht zahlen
+const st = api.getState();
+pruefe(st.phase === "ende", "Pleite beendet das Spiel sofort");
+const sieger = vm.runInContext("SPIELER.find(s => !s.pleite).name", ctx);
+pruefe(sieger === "Camper", `Spieler 1 (${sieger}) gewinnt, weil Spieler 2 pleite ist`);
+pruefe(els["ende-titel"].textContent.includes("Camper") && els["ende-titel"].textContent.includes("gewinnt"),
+  "Ende-Panel nennt Camper als Gewinner");
+pruefe(els["ende-text"].textContent.includes("pleite"), "Ende-Text nennt die Pleite als Grund");
 
 /* ---------- Ergebnis ---------- */
 console.log(fehler === 0 ? "\nAlle Runden-Tests bestanden ✅" : "\n" + fehler + " Runden-Test(s) fehlgeschlagen ❌");
