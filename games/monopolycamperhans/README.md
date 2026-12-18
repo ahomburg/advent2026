@@ -25,8 +25,8 @@ Komplett standalone: keine Abhängigkeiten, kein Build, kein Server nötig.
   Weihnachtsüberraschungen.
 - **Auszeit-Zelt ⛺ (Gefängnis):** Pasch würfeln, 50 Taler Kaution zahlen –
   oder nach 3 Versuchen zahlen und würfeln.
-- **Spielende:** Wer pleite ist, verliert sofort. Zusatz-Ende nach 30 Runden
-  (der Glühwein wird sonst kalt) – dann gewinnt der Reichste.
+- **Spielende:** Wer pleite ist, verliert sofort – das Spiel endet erst, wenn
+  ein Spieler kein Geld mehr hat. Der andere gewinnt.
 
 ## Übersicht: Die 16 Felder
 
