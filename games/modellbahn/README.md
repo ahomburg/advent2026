@@ -53,8 +53,14 @@ kein Server nötig.
 kompakter **Code** speichern und mit anderen teilen:
 
 - Die **6×6-Matrix** wird zeilenweise in einen **String** geschrieben – **je
-  Zeichen ein Feld**. `0` = leeres Feld, die Gleistypen bekommen **Ziffern
-  1–9** – reichen die Ziffern nicht, geht es mit **a, b, c …** weiter.
+  Zeichen ein Feld**, die **Zeilen mit `|` getrennt** (menschenlesbar).
+  `0` = leeres Feld, die Gleistypen bekommen **Ziffern 1–9** – reichen die
+  Ziffern nicht, geht es mit **a, b, c …** weiter. Beispiel (Oval mit Weiche
+  auf Abzweig):
+
+  ```
+  000000|025f30|060060|060060|015540|000000
+  ```
 - Symboltabelle (Kleinbuchstaben gelten für die Stellung *Abzweig* bzw. die
   Gegen-Weichen):
 
@@ -69,8 +75,9 @@ kompakter **Code** speichern und mit anderen teilen:
   | `j`–`m` | Gegen-Weiche ↖ ↗ ↘ ↙ auf **Abzweig** |
 
 - **📋 Code kopieren** legt den Code in die Zwischenablage, **📥 Code laden**
-  baut die Anlage aus einem eingefügten Code wieder auf (Leerzeichen und
-  Zeilenumbrüche stören nicht). Ungültige Codes werden abgewiesen und lassen
+  baut die Anlage aus einem eingefügten Code wieder auf. Der Trenner `|`,
+  Leerzeichen und Zeilenumbrüche stören nicht – ein Code ohne Trenner
+  funktioniert genauso. Ungültige Codes werden abgewiesen und lassen
   das Brett unangetastet.
 - **🔗 Link kopieren** erzeugt eine URL mit `?bahn=<Code>` – öffnet der
   Empfänger den Link, steht die Anlage sofort auf dem Brett.

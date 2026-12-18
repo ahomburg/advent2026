@@ -359,7 +359,8 @@ function planChanged() {
 /* ---------------- Anlagen-Code: Matrix als String (Teilen & Speichern) ---------------- */
 
 /* Die 6×6-Matrix wird zeilenweise in einen String geschrieben: JEDES Zeichen
-   ist ein Feld. '0' = leeres Feld, die Gleistypen bekommen Ziffern 1–9 –
+   ist ein Feld, die Zeilen sind mit '|' getrennt – so bleibt der Code für
+   Menschen lesbar. '0' = leeres Feld, die Gleistypen bekommen Ziffern 1–9 –
    reichen die Ziffern nicht, geht es mit a, b, c … weiter.
    Reihenfolge: 4 Kurven, 2 Gerade, 4 Weichen, 4 Gegen-Weichen, danach
    dieselben Weichen in Stellung „Abzweig“ – so bleibt beim Teilen auch
@@ -395,23 +396,27 @@ function codeIndexOf(rail) {
   return -1;
 }
 
-/* Anlage → Code (36 Zeichen, zeilenweise) */
+/* Anlage → Code: 6 Zeilen à 6 Zeichen, mit '|' getrennt (menschenlesbar) */
 function encodePlan() {
-  let code = "";
+  const rows = [];
   for (let y = 0; y < ROWS; y++) {
+    let row = "";
     for (let x = 0; x < COLS; x++) {
       const rail = railAt(x, y);
       const idx = rail ? codeIndexOf(rail) : -1;
-      code += idx >= 0 ? CODE_SYMBOLS[idx] : CODE_EMPTY;
+      row += idx >= 0 ? CODE_SYMBOLS[idx] : CODE_EMPTY;
     }
+    rows.push(row);
   }
-  return code;
+  return rows.join("|");
 }
 
-/* Code → Anlage. Ungültige Codes lassen das Brett unangetastet (false). */
+/* Code → Anlage. '|' (Zeilentrenner), Leerzeichen & Zeilenumbrüche werden
+   ignoriert – der Code funktioniert also auch ohne Trenner.
+   Ungültige Codes lassen das Brett unangetastet (false). */
 function decodePlan(input) {
   if (typeof input !== "string") return false;
-  const code = input.toLowerCase().replace(/[\s._-]/g, "");
+  const code = input.toLowerCase().replace(/[\s._|-]/g, "");
   if (code.length !== COLS * ROWS) return false;
   const rails = new Map();
   for (let i = 0; i < code.length; i++) {
@@ -432,12 +437,13 @@ function decodePlan(input) {
   return true;
 }
 
-/* Teilen-Link: gleiche Seite + ?bahn=<Code> – öffnet beim Empfänger die Anlage */
+/* Teilen-Link: gleiche Seite + ?bahn=<Code> – öffnet beim Empfänger die Anlage.
+   '|' wird URL-kodiert (%7C), damit der Link überall funktioniert. */
 function shareURL() {
   const code = encodePlan();
   let base = "";
   try { base = window.location.href.split(/[?#]/)[0]; } catch (e) { /* kein location (Tests) */ }
-  return (base || "") + "?bahn=" + code;
+  return (base || "") + "?bahn=" + encodeURIComponent(code);
 }
 
 /* ---------------- 2D-Zeichnung (Planung) ---------------- */
@@ -1969,7 +1975,7 @@ function loadFromShare() {
     closeShare();
     statusEl.textContent = "📦 Anlage aus dem Code geladen – fertig zum Fahren! 🚂";
   } else {
-    shareFeedback("⚠️ Das ist kein gültiger Anlagen-Code (36 Zeichen aus 0–9 und a–m nötig).");
+    shareFeedback("⚠️ Das ist kein gültiger Anlagen-Code – nötig: 6 Zeilen à 6 Zeichen aus 0–9 und a–m (mit | getrennt).");
   }
 }
 
