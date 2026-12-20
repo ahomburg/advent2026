@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Christbaum schmücken – 3D</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ch-body">
+  <div id="game-wrap">
+
+    <!-- ============ 3D-Szene ============ -->
+    <canvas id="scene"></canvas>
+    <canvas id="snow"></canvas>
+
+    <!-- Kopfzeile -->
+    <header id="top">
+      <h1 class="game-title">🎄 Christbaum schmücken <span class="xmas-tag">3D</span></h1>
+      <div class="badges">
+        <span class="ch-badge" id="badge-count">✨ 0 Schmuckstücke</span>
+        <span class="ch-badge ch-badge-sun" id="badge-lights">💡 Lichterkette aus</span>
+      </div>
+    </header>
+
+    <!-- Auswahlleiste links -->
+    <aside id="palette" aria-label="Schmuck-Auswahl">
+      <h2 class="palette-title">Schmuckkiste 🎀</h2>
+      <div id="palette-list"></div>
+      <p class="tiny palette-hint">Schmuck wählen, dann auf den Baum klicken 🌲<br>
+        Rechtsklick auf Schmuck = entfernen 🧹</p>
+    </aside>
+
+    <!-- Buttons rechts oben -->
+    <div id="hud-buttons">
+      <button id="btn-lights" class="hud-btn" type="button">💡 Lichterkette</button>
+      <button id="btn-reset" class="hud-btn" type="button">🔄 Zurücksetzen</button>
+      <button id="btn-share" class="hud-btn ch-btn ch-btn-sky" type="button">💾 Teilen / Laden</button>
+    </div>
+
+    <p class="tiny" id="hint">Ziehen = Kamera drehen 🖱️ · Mausrad = Zoom · Schmuck in der Kiste links wählen und auf den Baum klicken · Rechtsklick entfernt Schmuck · 💾 Baum als Code/LINK mit Freunden teilen</p>
+
+    <!-- Teilen-Overlay -->
+    <div id="overlay-share" class="overlay hidden">
+      <div class="ch-card ch-card-sun ch-card-tight overlay-card share-card">
+        <span class="ch-sticker ch-float">💾</span>
+        <h2 class="ch-h2">Christbaum teilen 🎄</h2>
+        <p class="tiny share-hint">Dein geschmückter Baum als <strong>Code</strong> – schick ihn an Freunde,
+          oder kopiere den <strong>Link</strong>: Er öffnet beim Empfänger direkt deinen Baum.
+          Umgekehrt: Füge unten einen erhaltenen Code ein und lade ihn.</p>
+        <textarea id="share-code" class="share-code ch-textarea" spellcheck="false" rows="3"></textarea>
+        <div class="share-actions">
+          <button id="btn-share-copy" class="ch-btn" type="button">📋 Code kopieren</button>
+          <button id="btn-share-link" class="ch-btn" type="button">🔗 Link kopieren</button>
+          <button id="btn-share-load" class="ch-btn ch-btn-forest" type="button">📥 Code laden</button>
+        </div>
+        <p class="tiny share-msg" id="share-msg"></p>
+        <button id="btn-share-close" class="ch-btn" type="button">✖ Schließen</button>
+      </div>
+    </div>
+
+    <!-- Start-Overlay -->
+    <div id="overlay-start" class="overlay">
+      <div class="ch-card ch-card-sun ch-card-tight overlay-card start-card">
+        <span class="ch-sticker ch-float">🎄</span>
+        <h2 class="ch-h2">Christbaum schmücken!</h2>
+        <p class="intro">In der Mitte steht ein großer <strong>Christbaum – noch ganz ohne Schmuck</strong> 🌲.
+          Wähle links in der <strong>Schmuckkiste</strong> eine <strong>Kugel</strong>, eine <strong>Kerze</strong>
+          oder einen <strong>Stern</strong> und <strong>klicke auf den Baum</strong>, um das Stück dort aufzuhängen.
+          Rechtsklick entfernt einen Schmuck wieder.</p>
+        <p class="intro">Mit <strong>💡 Lichterkette</strong> leuchtet der Baum festlich, und mit
+          <strong>💾 Teilen</strong> bekommst du einen <strong>Code oder Link</strong> – damit können
+          deine Freunde genau deinen Baum sehen! 🎁</p>
+        <div class="badges">
+          <span class="ch-badge ch-badge-forest">3D in Echtzeit</span>
+          <span class="ch-badge ch-badge-sky">Kugeln · Kerzen · Stern</span>
+          <span class="ch-badge ch-badge-sun">💡 Lichterkette</span>
+          <span class="ch-badge ch-badge-berry">💾 Baum teilen</span>
+        </div>
+        <button id="btn-start" class="ch-btn ch-btn-forest ch-btn-lg" type="button">🎄 Los geht's!</button>
+      </div>
+    </div>
+
+  </div>
+  <script src="js/game.js"></script>
+</body>
+</html>

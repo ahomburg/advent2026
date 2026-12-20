@@ -177,9 +177,11 @@ window.ADVENT_CONFIG = {
       text: "Heute wird geraclettet! 🧀♨️ Ein 3D-Raclette-Simulator in First-Person-Ansicht: Vor dir auf dem Tisch steht das Raclette-Gerät mit 8 Pfännchen. Wähle ein Pfännchen, leg Käse und Belag hinein und serviere, sobald der Käse goldbraun ist – perfekt gibt 5 Punkte, angebrannt −2! In 90 Sekunden so viele Raclettes wie möglich.",
       hansSpruch: "Käse nicht vergessen – sonst gibt's keine Punkte!" },
 
-    { nummer: 22, typ: "link",   titel: "Scratch-Projekte",       emoji: "🐱", sticker: "🐱",
-      url: "https://scratch.mit.edu/explore/projects/all", urlText: "Projekte entdecken",
-      text: "Von anderen Kids programmierte Spiele – spiel eins oder schau, wie es gebaut ist!" },
+    { nummer: 22, typ: "spiel",  titel: "Hans the Worm",          emoji: "🪱", sticker: "🪱", farbe: "forest",
+      spiel: "games/hans-the-worm/index.html",
+      urlText: "▶ Los klettern!",
+      text: "Ein Klon des Klassikers „Willy the Worm“ – als Camper-Hans-Edition! 🪱 Hans klettert über Plattformen und Leitern nach oben zum Zelt und entzündet das Lagerfeuer. Weiche dabei den Schneebällen ⛄, die vom Gipfel herabrollen, den gefallenen Eiszapfen ❄️ und den rutschenden Baumstämmen 🪵 aus, sammle Marshmallows 🍬 und stürme alle 8 Level – mit 3 Herzen ❤️ und Pfeiltasten (oder den Touch-Knöpfen).",
+      hansSpruch: "Immer nach oben – da wo das Lagerfeuer wartet!" },
 
     { nummer: 23, typ: "spiel",  titel: "Sauna-Simulator",      emoji: "🧖", sticker: "🧖‍♂️", farbe: "fire",
       spiel: "games/sauna-simulator/index.html",

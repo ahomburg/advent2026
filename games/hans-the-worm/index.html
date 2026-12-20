@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Hans the Worm – Willy-the-Worm-Klon</title>
+<link rel="stylesheet" href="css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ch-body">
+  <div id="game-wrap">
+
+    <header id="top">
+      <h1 class="game-title">🪱 Hans the Worm <span class="xmas-tag">Willy-the-Worm-Klon</span></h1>
+      <div class="badges">
+        <span class="ch-badge" id="badge-level">Level 1 / 8</span>
+        <span class="ch-badge ch-badge-sun" id="badge-score">🏕️ 0 Punkte</span>
+        <span class="ch-badge ch-badge-berry" id="badge-lives">❤️❤️❤️</span>
+        <span class="ch-badge ch-badge-forest" id="badge-best">🏆 Best: 0</span>
+      </div>
+    </header>
+
+    <div id="board-wrap">
+      <canvas id="board" width="616" height="616"></canvas>
+    </div>
+
+    <!-- Touch-Steuerung -->
+    <div id="touch" aria-label="Steuerung">
+      <button class="tbtn" id="t-left" type="button" aria-label="Links">◀</button>
+      <button class="tbtn" id="t-up" type="button" aria-label="Rauf">▲</button>
+      <button class="tbtn" id="t-down" type="button" aria-label="Runter">▼</button>
+      <button class="tbtn" id="t-right" type="button" aria-label="Rechts">▶</button>
+    </div>
+
+    <p class="tiny" id="hint">◀ ▶ laufen · ▲ ▼ Leiter klettern (Pfeiltasten oder WASD) · P = Pause · Ziel: Klettere nach oben zum Zelt und entzünde das Lagerfeuer – weiche Eiszapfen ❄️, Baumstämmen 🪵 und den Schneebällen ⛄ aus, die vom Gipfel rollen!</p>
+
+    <!-- Start-Overlay -->
+    <div id="overlay-start" class="overlay">
+      <div class="ch-card ch-card-sun ch-card-tight overlay-card start-card">
+        <span class="ch-sticker ch-float">🪱</span>
+        <h2 class="ch-h2">Hans the Worm!</h2>
+        <p class="intro">Ein Klon des Klassikers <strong>„Willy the Worm"</strong> (1985) – als
+          <strong>Camper-Hans-Edition</strong>: Hans klettert auf Plattformen und Leitern nach oben,
+          um <strong>am Zelt das Lagerfeuer zu entzünden</strong> 🔥. Weiche dazu den gefallenen
+          <strong>Eiszapfen</strong> ❄️, den rutschenden <strong>Baumstämmen</strong> 🪵 und den
+          <strong>Schneebällen</strong> ⛄ aus, die vom Gipfel über die Ebenen nach unten rollen –
+          ein Treffer kostet ein Herz! Auf dem Weg nach oben gibt es <strong>Marshmallows</strong> 🍬 zu sammeln.</p>
+        <p class="intro"><strong>8 Level</strong> voller Eiszapfen, Lücken und Baumstämme warten auf dich.
+          Steuerung: <strong>Pfeiltasten</strong> (oder WASD, oder die Touch-Knöpfe unten).
+          Mit <strong>P</strong> machst du Pause.</p>
+        <div class="badges">
+          <span class="ch-badge ch-badge-forest">8 Level</span>
+          <span class="ch-badge ch-badge-sky">Eiszapfen ❄️</span>
+          <span class="ch-badge ch-badge-sun">Schneebälle ⛄</span>
+          <span class="ch-badge ch-badge-sun">Marshmallows 🍬</span>
+          <span class="ch-badge ch-badge-berry">3 Herzen ❤️</span>
+        </div>
+        <button id="btn-start" class="ch-btn ch-btn-forest ch-btn-lg" type="button">🪱 Los klettern!</button>
+      </div>
+    </div>
+
+    <!-- Meldung (Level geschafft / Verloren / Pause / Gewonnen) -->
+    <div id="overlay-msg" class="overlay hidden">
+      <div class="ch-card ch-card-sun ch-card-tight overlay-card msg-card">
+        <span class="ch-sticker ch-float" id="msg-emoji">🏕️</span>
+        <h2 class="ch-h2" id="msg-title">Titel</h2>
+        <p class="intro" id="msg-text">Text</p>
+        <button id="btn-msg" class="ch-btn ch-btn-forest ch-btn-lg" type="button">Weiter</button>
+      </div>
+    </div>
+
+  </div>
+  <script src="js/game.js"></script>
+</body>
+</html>
