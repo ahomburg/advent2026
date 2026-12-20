@@ -1,0 +1,70 @@
+# Raclette-Grill mit 8 Pfännchen — Tischgerät mit Steinplatte, Grillrost,
+# Drehknopf, LED und Tragegriffen; Pfännchen mit Holzgriff im Kreis um das Gerät.
+# Units: mm, Z-up. Gerät zentriert auf Ursprung, Front = -Y, Aufstellfläche z=0.
+
+units("mm")
+
+# ===================== GERÄTEFUSS & GEHÄUSE =====================
+feet = cyl(14, 10, segs=20, z0=0,
+    at=[(-150, -110, 0), (150, -110, 0), (-150, 110, 0), (150, 110, 0)])
+  | mat("rubber", color=(0.05, 0.05, 0.055), roughness=0.95)
+
+housing = box(360, 280, 42, z0=8)
+  | bevel(vertical, 8, segs=3)
+  | mat("housing", color=(0.09, 0.09, 0.10), roughness=0.55)
+
+# Tragegriffe links/rechts
+side_handles = union([
+  box(14, 64, 12, at=(-176, 0, 36)),
+  box(14, 64, 12, at=(176, 0, 36))
+]) | bevel(all, 3, segs=2)
+  | mat("housing", color=(0.09, 0.09, 0.10), roughness=0.55)
+
+# ===================== GRILLPLATTE =====================
+rim = box(352, 272, 8, z0=50)
+  | bevel(all, 2, segs=2)
+  | mat("rim", color=(0.30, 0.31, 0.33), metallic=0.85, roughness=0.35)
+
+stone = box(336, 256, 8, z0=56)
+  | bevel(all, 3, segs=2)
+  | mat("stone", color=(0.52, 0.52, 0.50), roughness=0.92)
+
+bar_ys = [-112 + 32 * i for i in range(8)]
+bars = [box(320, 6, 4, z0=64, at=(0, y, 0)) for y in bar_ys]
+  | mat("bars", color=(0.14, 0.14, 0.15), metallic=0.9, roughness=0.30)
+
+# ===================== BEDIENUNG AN DER FRONT =====================
+knob = cyl(16, 16, segs=28, axis=y)
+  | move(140, -141, 30)
+  | mat("knob", color=(0.12, 0.12, 0.13), roughness=0.40)
+
+knob_marker = box(3, 2.5, 9, at=(140, -148.6, 35))
+  | mat("marker", color=(0.92, 0.92, 0.90), roughness=0.40)
+
+led = box(8, 2.5, 8, at=(100, -140.6, 30))
+  | mat("led", color=(0.8, 0.05, 0.05), roughness=0.3,
+        emissive=(1.0, 0.08, 0.06), emissive_strength=1.2)
+
+badge = text3d("RACLETTE", height=16, depth=3)
+  | rot(90, 0, 0)
+  | move(-48, -140.8, 22)
+  | mat("badge", color=(0.75, 0.76, 0.78), metallic=0.6, roughness=0.35)
+
+# ===================== PFÄNNCHEN (8x) =====================
+# Ein Pfännchen: Wanne 86x64x14 mm mit 3 mm Boden, Holzgriff in +X-Richtung
+_pan_body = box(86, 64, 14, z0=0)
+  | cut(box(74, 52, 20, z0=3))
+  | bevel(top_rim, 2, segs=2)
+  | mat("pan", color=(0.16, 0.16, 0.17), roughness=0.40)
+
+_pan_handle = box(100, 12, 7, at=(93, 0, 7))
+  | bevel(all, 2, segs=2)
+  | cut(cyl(3.5, 12, segs=12, at=(136, 0, 7)))
+  | mat("wood", color=(0.55, 0.36, 0.19), roughness=0.80)
+
+# 4 Pfännchen vorne (Griff nach -Y), 4 hinten (Griff nach +Y)
+pan_pos = [(-165, -230, -90), (-55, -230, -90), (55, -230, -90), (165, -230, -90),
+           (-165, 230, 90), (-55, 230, 90), (55, 230, 90), (165, 230, 90)]
+
+pan_bodies = union([_pan_body | rot(0, 0, rz) | move(x, y, 0) for (x, y, rz) in pan_pos])
+pan_handles = union([_pan_handle | rot(0, 0, rz) | move(x, y, 0) for (x, y, rz) in pan_pos])

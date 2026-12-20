@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Raclette-Simulator – Türchen 21</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+    <canvas id="confetti"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-corner hud-left">
+        <div class="hud-item" id="hud-score">⭐ 0</div>
+      </div>
+      <div class="hud-corner hud-center">
+        <div class="hud-item" id="hud-time">⏱ 90</div>
+        <div class="hud-item hud-msg" id="hud-msg"></div>
+      </div>
+      <div class="hud-corner hud-right">
+        <button class="hud-btn" id="btn-sound" type="button" title="Ton an/aus">🔊</button>
+      </div>
+    </div>
+
+    <p id="hint">Ziehen = umsehen &nbsp;·&nbsp; Klicken / Tippen = anfassen &nbsp;·&nbsp; alles mit 🏷️-Schild ist klickbar</p>
+
+    <!-- Titelbildschirm -->
+    <div id="ovl-title" class="ovl">
+      <div class="ovl-card">
+        <div class="ovl-emoji">🧀♨️🍽️</div>
+        <h1>Raclette-Simulator</h1>
+        <p class="ovl-sub">Türchen 21 – ein freistehender Raclette-Tisch unter freiem Sternenhimmel ❄️</p>
+        <p>In <strong>90 Sekunden</strong> so viele perfekte Raclettes wie möglich –
+           in der Ego-Perspektive direkt am Tisch.</p>
+        <div class="ctrl-grid">
+          <span class="k">Ziehen</span><span>umsehen</span>
+          <span class="k">Pfännchen anklicken</span><span>auswählen (leuchtet auf)</span>
+          <span class="k">Zutat anklicken</span><span>in das ausgewählte Pfännchen – Käse ist Pflicht! 🧀</span>
+          <span class="k">Gerät anklicken</span><span>Pfännchen auf den Grill stellen ♨️</span>
+          <span class="k">Warten …</span><span>der Käse gart nur auf dem Grill – das Pfännchen pulsiert, wenn er goldbraun ist</span>
+          <span class="k">Pfännchen anklicken</span><span>fertiges Raclette servieren &amp; punkten ⭐ (zu früh = zurück auf den Tisch)</span>
+          <span class="k">⚠️ angebrannt</span><span>Minuspunkte – Pfännchen anklicken = sauber machen</span>
+        </div>
+        <button id="btn-start" class="btn">♨️ Grill an!</button>
+      </div>
+    </div>
+
+    <!-- Endbildschirm -->
+    <div id="ovl-end" class="ovl hidden">
+      <div class="ovl-card">
+        <div class="ovl-emoji" id="end-emoji">🧀</div>
+        <h1 id="end-title">Runde vorbei!</h1>
+        <p id="end-text"></p>
+        <button id="btn-again" class="btn">🔁 Nochmal!</button>
+      </div>
+    </div>
+
+    <div id="fade"></div>
+  </div>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -16,7 +16,7 @@ window.ADVENT_CONFIG = {
 
   /* TESTMODUS: true = alle 24 Türchen sofort offen (zum Vorab-Testen).
      Vor dem 1. Dezember wieder auf false stellen! */
-  testmodus: false,
+  testmodus: true,
 
   /* Titel, der im Kopf der Seite angezeigt wird */
   titel: "Advents-Camping mit Hans",
@@ -171,8 +171,11 @@ window.ADVENT_CONFIG = {
       text: "Heute tanzt Hans! 💃🕺 In sculta gebauter 3D-Hans auf der Disco-Bühne: Klick dir aus 9 Moves (Winken, Kicks, Hüftschwung, Drehung, Jubel …) eine eigene Tanzfolge zusammen – Hans tanzt sie endlos im Loop! Mit Tempo-Regler, Zufalls-Tanz und Beat.",
       hansSpruch: "Wer tanzt, dem friert nicht mal der Bart ein!" },
 
-    { nummer: 21, typ: "witz",   titel: "Die wanderende Gurke",   emoji: "🥒", sticker: "🥒", farbe: "forest",
-      text: "Was ist grün und rennt durch den Wald? Ein Rudel Gurken!" },
+    { nummer: 21, typ: "spiel",  titel: "Raclette-Simulator",     emoji: "🧀", sticker: "🧀", farbe: "fire",
+      spiel: "games/raclette-simulator/index.html",
+      urlText: "▶ Raclette!",
+      text: "Heute wird geraclettet! 🧀♨️ Ein 3D-Raclette-Simulator in First-Person-Ansicht: Vor dir auf dem Tisch steht das Raclette-Gerät mit 8 Pfännchen. Wähle ein Pfännchen, leg Käse und Belag hinein und serviere, sobald der Käse goldbraun ist – perfekt gibt 5 Punkte, angebrannt −2! In 90 Sekunden so viele Raclettes wie möglich.",
+      hansSpruch: "Käse nicht vergessen – sonst gibt's keine Punkte!" },
 
     { nummer: 22, typ: "link",   titel: "Scratch-Projekte",       emoji: "🐱", sticker: "🐱",
       url: "https://scratch.mit.edu/explore/projects/all", urlText: "Projekte entdecken",
