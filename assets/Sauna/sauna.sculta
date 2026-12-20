@@ -1,0 +1,179 @@
+# ============================================================
+# Sauna interior — 2.4 x 2.4 x 2.3 m
+# Units: metres, Z-up.
+# Glass wall at +Y (front), two bench tiers along the back
+# wall (-Y), wood-fired stove with stones + chimney in the
+# +X/-Y corner, safety railing, bucket, ladle, towel, lamp.
+# ============================================================
+
+W = 2.4   # interior width  (X)
+D = 2.4   # interior depth  (Y)
+H = 2.3   # interior height (Z)
+
+# ---------------- floor ----------------
+floor_base = box(W + 0.2, D + 0.2, 0.02, z0=-0.04)
+  | mat("floor_base", color=(0.24, 0.16, 0.10), roughness=0.95)
+
+floor_planks = union([
+  box(W + 0.2, 0.115, 0.02, z0=-0.02, at=(0, -1.3 + 0.06 + 0.12 * i, 0))
+  | mat("fp_" + i, color=(0.56 + 0.07 * rand(i, 11), 0.41 + 0.05 * rand(i, 12), 0.26 + 0.04 * rand(i, 13)), roughness=0.85)
+  for i in range(21)
+])
+
+# ---------------- wooden walls: back (-Y), left (-X), right (+X) ----------------
+walls_backing = union([
+  box(W + 0.2, 0.02, H + 0.1, at=(0, -1.24, H / 2)),
+  box(0.02, D + 0.2, H + 0.1, at=(-1.24, 0, H / 2)),
+  box(0.02, D + 0.2, H + 0.1, at=(1.24, 0, H / 2))
+]) | mat("wall_backing", color=(0.28, 0.20, 0.12), roughness=0.95)
+
+wall_back = union([
+  box(0.115, 0.03, H + 0.1, at=(-1.3 + 0.06 + 0.12 * i, -1.215, H / 2))
+  | mat("wb_" + i, color=(0.62 + 0.06 * rand(i, 21), 0.47 + 0.05 * rand(i, 22), 0.30 + 0.04 * rand(i, 23)), roughness=0.85)
+  for i in range(22)
+])
+
+wall_left = union([
+  box(0.03, 0.115, H + 0.1, at=(-1.215, -1.3 + 0.06 + 0.12 * i, H / 2))
+  | mat("wl_" + i, color=(0.60 + 0.06 * rand(i, 24), 0.45 + 0.05 * rand(i, 25), 0.29 + 0.04 * rand(i, 26)), roughness=0.85)
+  for i in range(22)
+])
+
+wall_right = union([
+  box(0.03, 0.115, H + 0.1, at=(1.215, -1.3 + 0.06 + 0.12 * i, H / 2))
+  | mat("wr_" + i, color=(0.60 + 0.06 * rand(i, 27), 0.45 + 0.05 * rand(i, 28), 0.29 + 0.04 * rand(i, 29)), roughness=0.85)
+  for i in range(22)
+])
+
+# ---------------- ceiling ----------------
+ceiling_base = box(W + 0.2, D + 0.2, 0.02, z0=H + 0.02)
+  | mat("ceil_base", color=(0.26, 0.18, 0.11), roughness=0.95)
+
+ceiling_planks = union([
+  box(W + 0.2, 0.115, 0.02, z0=H, at=(0, -1.3 + 0.06 + 0.12 * i, 0))
+  | mat("cp_" + i, color=(0.66 + 0.06 * rand(i, 31), 0.51 + 0.05 * rand(i, 32), 0.33 + 0.04 * rand(i, 33)), roughness=0.85)
+  for i in range(21)
+])
+
+# ---------------- glass wall at +Y with wooden frame ----------------
+glass = box(W, 0.008, H, at=(0, 1.2, H / 2))
+  | mat("glass", color=(0.75, 0.85, 0.90), alpha=0.20, roughness=0.05, metallic=0.0, double_sided=true)
+
+glass_frame = union([
+  box(W + 0.1, 0.07, 0.07, at=(0, 1.2, 0.035)),
+  box(W + 0.1, 0.07, 0.09, at=(0, 1.2, H - 0.045)),
+  box(0.09, 0.09, H, at=(-(W / 2 - 0.045), 1.2, H / 2)),
+  box(0.09, 0.09, H, at=(W / 2 - 0.045, 1.2, H / 2)),
+  box(0.06, 0.06, H - 0.14, at=(0, 1.2, H / 2))
+]) | mat("glass_frame", color=(0.38, 0.27, 0.16), roughness=0.8)
+
+door_handle = cyl(0.018, 0.55, segs=14, axis=x, at=(0, 1.245, 1.05))
+  | mat("steel", color=(0.70, 0.72, 0.75), metallic=0.9, roughness=0.25)
+
+# ---------------- benches: two tiers along the back wall ----------------
+L = 1.64    # bench length along X
+cx = -0.37  # bench centre X  (spans -1.19 .. 0.45)
+ys5 = [-1.115 + 0.108 * i for i in range(5)]    # upper tier slats (against the wall)
+ys5l = [-0.555 + 0.108 * i for i in range(5)]   # lower tier slats, 0.56 m in front
+xs3 = [-1.1, -0.37, 0.36]                       # support positions along X
+
+bench_lower_seat = union([
+  box(L, 0.09, 0.045, at=(cx, y, 0.4425)) | bevel(all, 0.004, segs=1)
+  | mat("bench_wood", color=(0.76, 0.60, 0.40), roughness=0.75)
+  for y in ys5l
+])
+
+bench_lower_frame = union([
+  box(0.07, 0.5, 0.45, at=(x, -0.33, 0.225)) | bevel(all, 0.01, segs=1)
+  | mat("bench_frame", color=(0.52, 0.38, 0.24), roughness=0.85)
+  for x in xs3
+])
+
+bench_upper_seat = union([
+  box(L, 0.09, 0.045, at=(cx, y, 0.8925)) | bevel(all, 0.004, segs=1)
+  | mat("bench_wood", color=(0.76, 0.60, 0.40), roughness=0.75)
+  for y in ys5
+])
+
+bench_upper_frame = union([
+  box(0.05, 0.05, 0.90, at=(x, -0.66, 0.45)) | bevel(all, 0.008, segs=1)
+  for x in xs3
+] + [
+  box(L, 0.05, 0.14, at=(cx, -0.66, 0.82)) | bevel(all, 0.01, segs=1)
+]) | mat("bench_frame", color=(0.52, 0.38, 0.24), roughness=0.85)
+
+bench_backrest = union([
+  box(L, 0.03, 0.09) | rot(8, 0, 0) | move(cx, -1.16, 0.99 + 0.11 * k)
+  | mat("bench_wood", color=(0.74, 0.58, 0.38), roughness=0.75)
+  for k in range(4)
+])
+
+# ---------------- sauna stove in the +X/-Y corner ----------------
+sx = 0.85
+sy = -0.85
+
+stove_body = box(0.46, 0.46, 0.68, at=(sx, sy, 0.36)) | bevel(all, 0.03, segs=2)
+  | mat("stove", color=(0.09, 0.09, 0.10), metallic=0.7, roughness=0.35)
+
+stove_top = box(0.50, 0.50, 0.045, at=(sx, sy, 0.7225)) | bevel(all, 0.015, segs=2)
+  | mat("stove", color=(0.09, 0.09, 0.10), metallic=0.7, roughness=0.35)
+
+stones = icosphere(0.06, subdiv=1,
+  at=[(sx + 0.15 * (i % 3 - 1) + 0.035 * rand(i, 1),
+       sy + 0.15 * (floor(i / 3) - 1) + 0.035 * rand(i, 2), 0.76) for i in range(9)])
+  | mat("stone", color=(0.38, 0.37, 0.35), roughness=1.0)
+
+stove_door = box(0.28, 0.025, 0.36, at=(sx, sy + 0.245, 0.32)) | bevel(all, 0.01, segs=1)
+  | mat("stove_door", color=(0.06, 0.06, 0.07), metallic=0.75, roughness=0.3)
+
+stove_window = box(0.18, 0.02, 0.22, at=(sx, sy + 0.262, 0.34))
+  | mat("fire", color=(0.9, 0.35, 0.08), emissive=(1.0, 0.42, 0.10), emissive_strength=2.5, roughness=0.4)
+
+stove_handle = cyl(0.012, 0.24, segs=10, axis=x, at=(sx, sy + 0.278, 0.55))
+  | mat("steel", color=(0.70, 0.72, 0.75), metallic=0.9, roughness=0.25)
+
+chimney = cyl(0.075, 1.66, segs=24, z0=0.745, at=(sx, sy, 0))
+  | mat("chimney", color=(0.11, 0.11, 0.12), metallic=0.8, roughness=0.3)
+
+chimney_collar = cyl(0.11, 0.06, segs=24, z0=H - 0.01, at=(sx, sy, 0))
+  | mat("chimney", color=(0.11, 0.11, 0.12), metallic=0.8, roughness=0.3)
+
+stove_railing = union([
+  cyl(0.028, 0.78, segs=12, z0=0, at=(0.5, -0.5, 0)),
+  cyl(0.028, 0.78, segs=12, z0=0, at=(0.85, -0.42, 0)),
+  cyl(0.028, 0.78, segs=12, z0=0, at=(1.18, -0.5, 0)),
+  tube([(0.5, -0.5, 0.74), (0.85, -0.42, 0.74), (1.18, -0.5, 0.74)], r=0.025),
+  tube([(0.5, -0.5, 0.40), (0.85, -0.42, 0.40), (1.18, -0.5, 0.40)], r=0.022)
+]) | mat("rail_wood", color=(0.60, 0.45, 0.28), roughness=0.8)
+
+# ---------------- accessories ----------------
+bucket = cyl(0.135, 0.26, segs=20, z0=0, at=(0.70, -0.08, 0)) | shell(0.012, open_top=true)
+  | mat("bucket", color=(0.62, 0.47, 0.30), roughness=0.85)
+
+bucket_handle = arc_tube(center=(0.70, -0.08, 0.26), rx=0.135, rz=0.135, start=0, end=180, r=0.008)
+  | mat("bucket", color=(0.62, 0.47, 0.30), roughness=0.85)
+
+ladle = union([
+  tube([(0.92, -0.15, 0.02), (0.88, -0.15, 0.34)], r=0.009),
+  cyl(0.045, 0.045, segs=14, z0=0.33, at=(0.88, -0.15, 0))
+]) | mat("ladle_wood", color=(0.60, 0.45, 0.28), roughness=0.85)
+
+towel = cyl(0.05, 0.55, segs=16, axis=x, at=(-0.85, -0.85, 0.965))
+  | mat("towel", color=(0.93, 0.90, 0.84), roughness=0.95)
+
+# ---------------- hanging lamp ----------------
+lamp_cord = tube([(0, 0.35, H + 0.04), (0, 0.35, 2.18)], r=0.006)
+  | mat("cord", color=(0.08, 0.08, 0.08), roughness=0.9)
+
+lamp_shade = cone(0.17, 0.06, 0.14, z0=2.04, at=(0, 0.35, 0))
+  | mat("shade", color=(0.16, 0.13, 0.10), roughness=0.7)
+
+lamp_bulb = sphere(0.05, segs=20, at=(0, 0.35, 2.07))
+  | mat("bulb", color=(1.0, 0.85, 0.60), emissive=(1.0, 0.72, 0.40), emissive_strength=3.0, roughness=0.4)
+
+# ---------------- wall thermometer ----------------
+thermo_base = box(0.05, 0.015, 0.2, at=(-0.6, -1.1925, 1.78))
+  | mat("thermo_wood", color=(0.45, 0.33, 0.21), roughness=0.8)
+
+thermo_face = cyl(0.04, 0.012, segs=20, axis=y, at=(-0.6, -1.19, 1.78))
+  | mat("thermo_face", color=(0.95, 0.93, 0.88), roughness=0.4)

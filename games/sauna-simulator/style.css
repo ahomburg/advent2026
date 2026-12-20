@@ -1,0 +1,230 @@
+/* ============================================================
+   Sauna-Simulator – Türchen 23
+   Erweitert das Camper-Hans-CI-Stylesheet (../../css/camper-hans.css)
+   ============================================================ */
+
+.sauna-wrap {
+  max-width: 980px;
+  margin: 0 auto;               /* Sauna-Frame zentriert im Fenster */
+  padding: var(--ch-space-md, 16px) var(--ch-space-sm, 8px) var(--ch-space-lg, 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ch-space-sm, 8px);
+}
+
+/* Header: Logo links, Text daneben */
+.kopf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ch-space-sm, 8px);
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+.kopf-titel { text-align: left; }
+.kopf-titel .ch-h1 { margin: 0; }
+.kopf-unter { color: var(--ch-night-soft); font-weight: 600; }
+.ch-sticker-klein img { height: 56px; width: auto; }
+
+.stage-wrap { width: 100%; }
+
+/* ---------- 3D-Bühne ---------- */
+.stage-wrap {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border-radius: var(--ch-radius, 18px);
+}
+#gl, #steam {
+  display: block;
+  width: 100%;
+  height: min(62vh, 560px);
+  touch-action: none;
+}
+#steam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#gl { cursor: grab; }
+#gl:active { cursor: grabbing; }
+
+#heat-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center,
+    rgba(255, 60, 0, 0) 35%,
+    rgba(255, 60, 0, 0.35) 75%,
+    rgba(200, 20, 0, 0.75) 100%);
+  transition: opacity 0.4s linear;
+}
+
+.stage-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a120c;
+  color: var(--ch-cream);
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-align: center;
+  padding: 1rem;
+}
+.hidden { display: none !important; }
+
+/* ---------- HUD ---------- */
+.stage-hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.6rem 0.8rem;
+  pointer-events: none;
+  gap: 0.5rem;
+}
+.stage-hud .hud-right { pointer-events: auto; }
+
+.hud-timer { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; }
+#hud-time {
+  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.hud-progress {
+  position: relative;
+  width: min(46vw, 260px);
+  height: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#hud-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--ch-sun), var(--ch-campfire));
+  border-radius: 999px;
+  transition: width 0.3s linear;
+}
+.hud-progress-goal {
+  position: absolute;
+  right: 4px;
+  top: -1px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  line-height: 14px;
+}
+
+.hud-thermo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  pointer-events: none;
+}
+.thermo-track {
+  width: 16px;
+  height: 110px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 2px solid rgba(255, 246, 227, 0.5);
+}
+#thermo-fill {
+  width: 100%;
+  height: 20%;
+  background: linear-gradient(180deg, #ff3c00, var(--ch-sun) 60%, var(--ch-sky));
+  transition: height 0.3s linear;
+}
+#thermo-label {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-status {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  max-width: 86%;
+  text-align: center;
+  background: rgba(34, 51, 59, 0.82);
+  color: var(--ch-cream);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-door {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+}
+#btn-door.pulse { animation: doorpulse 0.9s ease-in-out infinite; }
+@keyframes doorpulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.ch-btn-klein { padding: 0.3rem 0.6rem; font-size: 1rem; }
+.ch-btn-lg { font-size: 1.2rem; padding: 0.8rem 1.6rem; }
+
+.sauna-hint {
+  text-align: center;
+  color: var(--ch-night-soft);
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+}
+
+/* ---------- Overlays ---------- */
+.ovl {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 18, 12, 0.78);
+  padding: 1rem;
+}
+.ovl-card {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  background: var(--ch-paper);
+  padding: 1.6rem 1.4rem;
+  border-radius: var(--ch-radius, 18px);
+  box-shadow: var(--ch-shadow-pop, 0 10px 0 rgba(34,51,59,0.9));
+  max-height: 92vh;
+  overflow: auto;
+}
+.ovl-emoji { font-size: 3rem; line-height: 1; margin-bottom: 0.4rem; }
+.ovl-card .ch-h1 { margin: 0 0 0.5rem; }
+.ovl-sub { color: var(--ch-night-soft); font-weight: 600; margin: 0 0 0.8rem; }
+.sauna-regeln {
+  background: var(--ch-sun-soft);
+  border: 2px dashed var(--ch-sun-dark);
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+.sauna-ps { margin: 0.8rem 0 0; font-size: 0.8rem; color: var(--ch-night-soft); }
+.sauna-ps code { background: rgba(34,51,59,0.1); padding: 0.1rem 0.35rem; border-radius: 6px; }
+#win-text, #burn-text { font-size: 1.05rem; line-height: 1.5; }
+#ovl-burn .ovl-card { border: 4px solid var(--ch-campfire); }

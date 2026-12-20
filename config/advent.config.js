@@ -181,9 +181,11 @@ window.ADVENT_CONFIG = {
       url: "https://scratch.mit.edu/explore/projects/all", urlText: "Projekte entdecken",
       text: "Von anderen Kids programmierte Spiele – spiel eins oder schau, wie es gebaut ist!" },
 
-    { nummer: 23, typ: "aktion", titel: "Kakao am Fenster",       emoji: "☕", sticker: "☕",
-      text: "Heute 5 Minuten mit warmem Kakao am Fenster sitzen und die Welt draußen beobachten.",
-      hansSpruch: "Die besten Pausen sind die draußen!" },
+    { nummer: 23, typ: "spiel",  titel: "Sauna-Simulator",      emoji: "🧖", sticker: "🧖‍♂️", farbe: "fire",
+      spiel: "games/sauna-simulator/index.html",
+      urlText: "▶ In die Sauna!",
+      text: "Hans sitzt schon in der Sauna – du musst einfach 15 Minuten schwitzen und NICHTS tun. Wer länger als 16 Minuten bleibt, verbrennt! 🔥",
+      hansSpruch: "Schwitzen ist auch Sport. Irgendwie." },
 
     { nummer: 24, typ: "link",   titel: "DAS FINALE!",            emoji: "🎄", sticker: "🎄", farbe: "fire",
       url: "https://www.youtube.com/results?search_query=weihnachtsfilme+kurz+2026", urlText: "Finale-Video",

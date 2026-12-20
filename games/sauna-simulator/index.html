@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sauna-Simulator – Türchen 23</title>
+<link rel="stylesheet" href="../../css/camper-hans.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="../../images/logos/logo-hans-emblem.png">
+</head>
+<body class="ch-body">
+  <div class="spiel-wrap sauna-wrap">
+
+    <header class="kopf">
+      <span class="ch-sticker ch-sticker-klein ch-float"><img src="../../images/logos/logo-hans-emblem.png" alt="Camper Hans"></span>
+      <div class="kopf-titel">
+        <h1 class="ch-h1">Sauna-Simulator</h1>
+        <span class="kopf-unter">🧖 15 Minuten sitzen. Nichts tun. Wer länger bleibt, verbrennt. 🔥</span>
+      </div>
+    </header>
+
+    <!-- 3D-Szene -->
+    <div class="stage-wrap ch-card">
+      <canvas id="gl"></canvas>
+      <canvas id="steam"></canvas>
+      <div id="heat-vignette"></div>
+
+      <div class="stage-hud">
+        <div class="hud-timer">
+          <span id="hud-time" class="ch-badge ch-badge-fire">0:00</span>
+          <div class="hud-progress"><div id="hud-progress-fill"></div><span class="hud-progress-goal">🎉 15:00</span></div>
+        </div>
+        <div class="hud-thermo" title="Sauna-Temperatur">
+          <div class="thermo-track"><div id="thermo-fill"></div></div>
+          <span id="thermo-label">80 °C</span>
+        </div>
+        <div class="hud-right">
+          <button id="btn-sound" class="ch-btn ch-btn-ghost ch-btn-klein" type="button" title="Ton an/aus">🔊</button>
+        </div>
+      </div>
+
+      <div id="hud-status" class="hud-status ch-badge ch-badge-sky">Hans sitzt schon auf der oberen Bank …</div>
+
+      <div class="hud-door">
+        <button id="btn-door" class="ch-btn ch-btn-fire" type="button">🚪 Raus aus der Sauna</button>
+      </div>
+
+      <div id="stage-loading" class="stage-loading">⏳ Sauna wird auf Temperatur gebracht …</div>
+    </div>
+
+    <p class="sauna-hint">Ziehen = umsehen (bringt genau gar nichts) · 🚪 erst nach 15:00 rausgehen · ⚠️ ab 16:00 verbrennt man</p>
+
+    <!-- Titelbildschirm -->
+    <div id="ovl-title" class="ovl">
+      <div class="ovl-card ch-card">
+        <div class="ovl-emoji">🧖‍♂️🔥♨️</div>
+        <h1 class="ch-h1">Sauna-Simulator</h1>
+        <p class="ovl-sub">Türchen 23 – die Sauna ist auf <strong>80 °C</strong> vorgeheizt, Hans sitzt schon auf der oberen Bank.</p>
+        <p class="sauna-regeln">Du musst einfach <strong>15 Minuten</strong> in der Sauna sitzen und <strong>NICHTS tun</strong>.<br>
+           🚪 Raus darfst du erst danach – sonst war's kein Saunagang.<br>
+           ⚠️ Wer länger als <strong>16 Minuten</strong> bleibt, <strong>verbrennt</strong>! 🔥</p>
+        <button id="btn-start" class="ch-btn ch-btn-fire ch-btn-lg" type="button">🧖 Hinsetzen &amp; schwitzen</button>
+        <p class="sauna-ps">PS: Zum Testen <code>?tempo=60</code> an die URL hängen = Zeitraffer ⏩</p>
+      </div>
+    </div>
+
+    <!-- Gewinnbildschirm -->
+    <div id="ovl-win" class="ovl hidden">
+      <div class="ovl-card ch-card">
+        <div class="ovl-emoji">🎉🧖</div>
+        <h1 class="ch-h1">15 Minuten geschafft!</h1>
+        <p id="win-text">Du hast brav geschwitzt und <strong>nichts getan</strong>. Hans ist stolz auf dich.</p>
+        <button id="btn-win-again" class="ch-btn ch-btn-sky" type="button">🔁 Nochmal schwitzen</button>
+      </div>
+    </div>
+
+    <!-- Verbrannt-Bildschirm -->
+    <div id="ovl-burn" class="ovl hidden">
+      <div class="ovl-card ch-card">
+        <div class="ovl-emoji">🔥😵‍💫🚒</div>
+        <h1 class="ch-h1">VERBRANNT!</h1>
+        <p id="burn-text">Du bist länger als 16 Minuten in der Sauna geblieben. Hans auch. Alle beide.</p>
+        <button id="btn-burn-again" class="ch-btn ch-btn-fire" type="button">🔁 Nochmal (und diesmal rausgehen!)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../dancing-hans/js/dance-core.js"></script>
+  <script src="js/sauna-logic.js"></script>
+  <script src="js/models-b64.js"></script><!-- eingebettete GLBs als Fallback für file:// -->
+  <script src="js/game.js"></script>
+</body>
+</html>
